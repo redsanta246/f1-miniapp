@@ -1,0 +1,4592 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Формула 1 — Мини-приложение</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --bg-elevated: #14141c;
+      --bg-card: #1a1a24;
+      --bg-card-soft: #222230;
+      --f1-red: #e10600;
+      --f1-red-bright: #ff241c;
+      --f1-red-dark: #a60400;
+      --f1-red-glow: rgba(225, 6, 0, 0.22);
+      --text: #f5f5f7;
+      --text-secondary: #b4b8c8;
+      --text-muted: #7b8094;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --gold: #f5c542;
+      --silver: #c9d1dc;
+      --bronze: #d98a4e;
+      --ok: #22c55e;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 68px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-image:
+        radial-gradient(circle at 85% -10%, rgba(225, 6, 0, 0.16), transparent 42%),
+        radial-gradient(circle at 10% 25%, rgba(225, 6, 0, 0.06), transparent 38%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: rgba(11, 11, 15, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-stripe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--f1-red) 0%, var(--f1-red-bright) 55%, transparent 100%);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 10px;
+      background: var(--f1-red);
+      color: #fff;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 16px;
+      letter-spacing: -0.04em;
+      border-radius: 8px 3px 8px 3px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px var(--f1-red-glow);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .btn-refresh-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-refresh-sm:active {
+      transform: scale(0.96);
+      background: var(--bg-card-soft);
+    }
+
+    .btn-refresh-sm:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .btn-refresh-sm svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-refresh-sm.is-loading svg {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main content */
+    .content {
+      flex: 1;
+      width: 100%;
+      padding: 16px 16px calc(var(--nav-height) + var(--safe-bottom) + 22px);
+    }
+
+    .panel {
+      display: none;
+      width: 100%;
+    }
+
+    .panel.is-active {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & typography */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-hero {
+      background:
+        linear-gradient(155deg, rgba(225, 6, 0, 0.16) 0%, rgba(26, 26, 36, 0.98) 46%, #14141c 100%);
+      border: 1px solid rgba(225, 6, 0, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--f1-red), var(--f1-red-bright));
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 2px 12px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-red {
+      background: var(--f1-red);
+      color: #fff;
+    }
+
+    .badge-offseason {
+      background: rgba(225, 6, 0, 0.16);
+      color: #ff6b66;
+      border: 1px solid rgba(225, 6, 0, 0.45);
+    }
+
+    .badge-muted {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .meta-item svg {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      color: var(--f1-red-bright);
+      flex-shrink: 0;
+    }
+
+    .meta-strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Countdown */
+    .countdown-wrap {
+      background: rgba(11, 11, 15, 0.65);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px 10px;
+      margin-top: 6px;
+    }
+
+    .countdown-caption {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .countdown-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+
+    .countdown-num {
+      display: block;
+      font-size: clamp(22px, 6.5vw, 30px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .countdown-label {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .countdown-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Offseason notice */
+    .offseason-box {
+      background: rgba(11, 11, 15, 0.55);
+      border: 1px dashed rgba(225, 6, 0, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-top: 4px;
+    }
+
+    .offseason-text {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Podium (Top-3 last race) */
+    .podium-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .podium-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border-strong);
+    }
+
+    .podium-item.pos-1 { border-left-color: var(--gold); }
+    .podium-item.pos-2 { border-left-color: var(--silver); }
+    .podium-item.pos-3 { border-left-color: var(--bronze); }
+
+    .pos-pill {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos-1 .pos-pill { background: rgba(245, 197, 66, 0.18); color: var(--gold); }
+    .pos-2 .pos-pill { background: rgba(201, 209, 220, 0.16); color: var(--silver); }
+    .pos-3 .pos-pill { background: rgba(217, 138, 78, 0.18); color: var(--bronze); }
+
+    .row-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .row-metric {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-metric-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Action buttons */
+    .actions-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-link:active {
+      transform: scale(0.98);
+    }
+
+    .btn-link-primary {
+      background: linear-gradient(90deg, var(--f1-red) 0%, #c80500 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      box-shadow: 0 6px 18px var(--f1-red-glow);
+    }
+
+    .btn-link-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .btn-link svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--f1-red);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--f1-red-glow);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+      background: var(--f1-red-dark);
+    }
+
+    /* Calendar list */
+    .calendar-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .race-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .race-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-soft);
+    }
+
+    .race-card:active {
+      transform: scale(0.985);
+    }
+
+    .race-card:focus-visible {
+      outline: 2px solid var(--f1-red-bright);
+      outline-offset: 2px;
+    }
+
+    .race-card.is-past {
+      opacity: 0.62;
+      background: #13131a;
+    }
+
+    .race-card.is-past:hover {
+      opacity: 0.85;
+      background: #191923;
+    }
+
+    .race-card.is-next {
+      border-color: rgba(225, 6, 0, 0.65);
+      background: linear-gradient(135deg, rgba(225, 6, 0, 0.14), var(--bg-card) 58%);
+      opacity: 1;
+    }
+
+    .race-chevron {
+      align-self: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .race-chevron svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .race-card:hover .race-chevron {
+      color: var(--text);
+      transform: translateX(2px);
+    }
+
+    /* Race Detail Screen */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 14px 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-back:hover {
+      background: var(--bg-card-soft);
+    }
+
+    .btn-back:active {
+      transform: scale(0.96);
+    }
+
+    .btn-back svg {
+      width: 18px;
+      height: 18px;
+      color: var(--f1-red-bright);
+      flex-shrink: 0;
+    }
+
+    .circuit-map-wrap {
+      margin: 0 0 14px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid rgba(225, 6, 0, 0.34);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(225, 6, 0, 0.12), transparent 68%),
+        linear-gradient(180deg, #0d0e15 0%, #09090e 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .circuit-map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .circuit-map-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1 1 130px;
+    }
+
+    .circuit-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .circuit-zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .circuit-zoom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 30px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .circuit-zoom-btn + .circuit-zoom-btn {
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .circuit-zoom-btn:hover:not(:disabled) {
+      background: rgba(225, 6, 0, 0.24);
+      color: #fff;
+    }
+
+    .circuit-zoom-btn:active:not(:disabled) {
+      background: rgba(225, 6, 0, 0.36);
+    }
+
+    .circuit-zoom-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .circuit-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(225, 6, 0, 0.45);
+      background: rgba(225, 6, 0, 0.14);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .circuit-toggle-btn.is-secondary {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .circuit-toggle-btn.is-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .circuit-toggle-btn:hover {
+      background: rgba(225, 6, 0, 0.24);
+      border-color: rgba(225, 6, 0, 0.72);
+    }
+
+    .circuit-toggle-btn:active {
+      transform: scale(0.96);
+    }
+
+    .circuit-toggle-btn[aria-pressed="true"] {
+      background: var(--f1-red);
+      border-color: var(--f1-red-bright);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(225, 6, 0, 0.38);
+    }
+
+    .circuit-toggle-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .circuit-3d-stage {
+      position: relative;
+      width: 100%;
+      height: 268px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #171a26 0%, #0d0e15 58%, #07080d 100%);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .circuit-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .circuit-3d-canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    .circuit-3d-note {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(7, 8, 13, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(180, 184, 200, 0.78);
+      pointer-events: none;
+    }
+
+    .circuit-map-stage {
+      perspective: 900px;
+      perspective-origin: 50% 48%;
+      padding: 12px 34px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 196px;
+      overflow: hidden;
+    }
+
+    .circuit-map-tilt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      transform: rotateX(52deg) rotateZ(-12deg);
+      transition: transform 0.5s ease;
+    }
+
+    .circuit-map-wrap.is-flat .circuit-map-tilt {
+      transform: rotateX(0deg) rotateZ(0deg);
+    }
+
+    .circuit-map-plane {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background-color: #10111a;
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(225, 6, 0, 0.14) 0%, rgba(16, 17, 26, 0.94) 66%, #0b0c12 100%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 20px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 20px);
+      border: 1.5px solid #e10600;
+      box-shadow:
+        0 0 22px rgba(225, 6, 0, 0.42),
+        inset 0 0 18px rgba(225, 6, 0, 0.16),
+        0 18px 28px rgba(0, 0, 0, 0.72);
+      transform-style: preserve-3d;
+      transform: rotateZ(0deg);
+      transition: transform 0.5s ease;
+      animation: circuitBreathe 8s ease-in-out infinite alternate;
+    }
+
+    .circuit-map-wrap.is-paused .circuit-map-plane {
+      animation-play-state: paused;
+    }
+
+    @keyframes circuitBreathe {
+      0% {
+        transform: rotateZ(0deg);
+      }
+      100% {
+        transform: rotateZ(6deg);
+      }
+    }
+
+    .circuit-map-media {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .circuit-map-img {
+      display: block;
+      max-width: 100%;
+      max-height: 205px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 6px;
+      user-select: none;
+      -webkit-user-drag: none;
+      filter:
+        drop-shadow(0 12px 14px rgba(0, 0, 0, 0.78))
+        drop-shadow(0 0 10px rgba(225, 6, 0, 0.25));
+    }
+
+    .circuit-map-img.is-svg-map {
+      filter:
+        invert(0.92)
+        hue-rotate(180deg)
+        contrast(1.08)
+        drop-shadow(0 10px 10px rgba(0, 0, 0, 0.82))
+        drop-shadow(0 0 8px rgba(225, 6, 0, 0.3));
+    }
+
+    .circuit-dot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border-radius: 50%;
+      background: #fff4f3;
+      border: 1.5px solid #ff3b33;
+      box-shadow:
+        0 0 6px 2px rgba(255, 72, 62, 0.95),
+        0 0 14px 4px rgba(225, 6, 0, 0.82),
+        0 0 24px 6px rgba(225, 6, 0, 0.42);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      will-change: transform;
+    }
+
+    .circuit-dot.is-ready {
+      opacity: 1;
+    }
+
+    .circuit-map-caption {
+      padding: 8px 12px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .spec-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .spec-item.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .spec-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .spec-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .inline-loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .spinner-sm {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, 0.14);
+      border-top-color: var(--f1-red);
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(225, 6, 0, 0.12), var(--bg-elevated) 60%);
+      border: 1px solid rgba(225, 6, 0, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .highlight-box.is-speed {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), var(--bg-elevated) 60%);
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+
+    .highlight-main {
+      min-width: 0;
+    }
+
+    .highlight-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .highlight-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .highlight-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sub-heading {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 16px 2px 10px;
+    }
+
+    .results-table-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .result-row .pos-pill {
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .result-metrics {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .result-pts {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-laps {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .future-notice {
+      background: rgba(11, 11, 15, 0.55);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-top:hover {
+      background: var(--bg-card-soft);
+    }
+
+    .btn-top:active {
+      transform: scale(0.98);
+    }
+
+    .btn-top svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .round-box {
+      min-width: 44px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .race-card.is-next .round-box {
+      background: var(--f1-red);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .round-prefix {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .race-card.is-next .round-prefix {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .round-num {
+      display: block;
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 3px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .race-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .race-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .race-name {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .race-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .race-tag-next {
+      background: var(--f1-red);
+      color: #fff;
+    }
+
+    .race-tag-past {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .race-circuit {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    .race-datetime {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    .race-card.is-past .race-datetime {
+      color: var(--text-secondary);
+    }
+
+    /* Standings tables */
+    .standings-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .standing-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .team-stripe {
+      width: 4px;
+      height: 30px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      background: var(--f1-red);
+    }
+
+    .pts-badge {
+      display: inline-block;
+      min-width: 54px;
+      text-align: right;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pts-unit {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 2px;
+    }
+
+    /* States: loading & error */
+    .state-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--f1-red);
+      animation: spin 0.8s linear infinite;
+    }
+
+    .state-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .state-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .error-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(225, 6, 0, 0.15);
+      color: var(--f1-red-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .error-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* About tab */
+    .about-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .about-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .about-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .about-value {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    /* Bottom Navigation */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(15, 15, 21, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-strong);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      height: var(--nav-height);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 6px 6px 4px;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      cursor: pointer;
+      padding: 4px 2px;
+      min-width: 0;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn span {
+      font-size: clamp(10px, 2.7vw, 12px);
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .nav-btn.is-active {
+      color: #fff;
+      background: rgba(225, 6, 0, 0.18);
+    }
+
+    .nav-btn.is-active svg {
+      color: var(--f1-red-bright);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-stripe" aria-hidden="true"></div>
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">F1</div>
+          <div class="brand-text">
+            <h1 class="brand-title">Формула 1</h1>
+            <div class="brand-sub" id="headerSub">Время по Киеву (Europe/Kyiv)</div>
+          </div>
+        </div>
+        <button type="button" class="btn-refresh-sm" id="btnRefresh" aria-label="Обновить данные">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span>Обновить</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Tab 1: Next race / Offseason -->
+      <section class="panel is-active" id="panel-next" role="tabpanel" aria-labelledby="tab-next"></section>
+
+      <!-- Tab 2: Calendar -->
+      <section class="panel" id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar"></section>
+
+      <!-- Detail Screen: Grand Prix Details -->
+      <section class="panel" id="panel-detail" aria-label="Детали Гран-при"></section>
+
+      <!-- Tab 3: Standings -->
+      <section class="panel" id="panel-standings" role="tabpanel" aria-labelledby="tab-standings"></section>
+
+      <!-- Tab 4: About -->
+      <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+        <div class="card card-hero">
+          <div class="hero-top">
+            <span class="badge badge-red">F1 Mini App</span>
+            <span class="badge badge-muted">Telegram</span>
+          </div>
+          <h2 class="hero-title">О приложении</h2>
+          <p class="offseason-text">
+            Лёгкое мини-приложение для отслеживания сезона Формулы 1: ближайший Гран-при с обратным отсчётом, календарь всех этапов и актуальные турнирные таблицы.
+          </p>
+
+          <div class="about-list">
+            <div class="about-item">
+              <div class="about-label">Источник данных</div>
+              <div class="about-value">Открытый API Jolpica-F1 (api.jolpi.ca) — расписание гонок, результаты этапов, личный зачёт и кубок конструкторов, а также Wikipedia API — схемы и характеристики трасс.</div>
+            </div>
+            <div class="about-item">
+              <div class="about-label">Часовой пояс</div>
+              <div class="about-value">Все даты и время старта автоматически пересчитываются по Киеву (Europe/Kyiv) с учётом сезонного перевода часов.</div>
+            </div>
+            <div class="about-item">
+              <div class="about-label">Автономность</div>
+              <div class="about-value">Один HTML-файл без сторонних библиотек и внешних шрифтов, с локальным кэшированием данных Wikipedia на 24 часа.</div>
+            </div>
+          </div>
+
+          <div class="actions-grid" id="aboutLinks"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="nav" role="tablist" aria-label="Навигация">
+      <div class="nav-inner">
+        <button type="button" class="nav-btn is-active" id="tab-next" role="tab" aria-selected="true" data-tab="next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+            <line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+          <span>Гонка</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="tab-calendar" role="tab" aria-selected="false" data-tab="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Календарь</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="tab-standings" role="tab" aria-selected="false" data-tab="standings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span>Зачёты</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="tab-about" role="tab" aria-selected="false" data-tab="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>О приложении</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="tracks.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const API = {
+        calendar: "https://api.jolpi.ca/ergast/f1/current.json",
+        next: "https://api.jolpi.ca/ergast/f1/current/next.json",
+        lastResults: "https://api.jolpi.ca/ergast/f1/current/last/results.json",
+        driverStandings: "https://api.jolpi.ca/ergast/f1/current/driverstandings.json",
+        constructorStandings: "https://api.jolpi.ca/ergast/f1/current/constructorstandings.json",
+        roundResults: function (round) {
+          return "https://api.jolpi.ca/ergast/f1/current/" + encodeURIComponent(round) + "/results.json";
+        }
+      };
+
+      const WIKI_CACHE_PREFIX = "f1_wiki_circuit_v2_";
+      const WIKI_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 часа
+
+      const WIKI_SPEC_FIELDS = [
+        { key: "length_km", label: "Длина круга", suffix: " км" },
+        { key: "turns", label: "Повороты" },
+        { key: "capacity", label: "Вместимость" },
+        { key: "opened", label: "Открыта" },
+        { key: "record_time", label: "Рекорд круга" },
+        { key: "record_year", label: "Год рекорда" },
+        { key: "record_driver", label: "Автор рекорда" },
+        { key: "record_car", label: "Болид рекорда" }
+      ];
+
+      const OFFICIAL_LINKS = [
+        { label: "F1 TV", url: "https://f1tv.formula1.com", primary: true },
+        { label: "Официальный сайт", url: "https://www.formula1.com", primary: false },
+        { label: "Хайлайты на YouTube", url: "https://www.youtube.com/@Formula1", primary: false }
+      ];
+
+      const TEAM_COLORS = {
+        mercedes: "#27f4d2",
+        ferrari: "#e8002d",
+        red_bull: "#3671c6",
+        mclaren: "#ff8000",
+        aston_martin: "#229971",
+        alpine: "#0093cc",
+        williams: "#64c4ff",
+        rb: "#6692ff",
+        haas: "#b6babd",
+        sauber: "#52e252",
+        audi: "#ff2d20",
+        cadillac: "#d4af37"
+      };
+
+      const KYIV_TZ = "Europe/Kyiv";
+
+      const state = {
+        activeTab: "next",
+        countdownTimer: null,
+        detailRace: null,
+        detailRequestId: 0,
+        calendarScrollY: 0,
+        circuitMapFlat: false,
+        circuitAnimCleanup: null,
+        cache: {
+          next: null,
+          calendar: null,
+          standings: null,
+          roundResults: {}
+        },
+        loading: {
+          next: false,
+          calendar: false,
+          standings: false,
+          detail: false
+        }
+      };
+
+      const panels = {
+        next: document.getElementById("panel-next"),
+        calendar: document.getElementById("panel-calendar"),
+        detail: document.getElementById("panel-detail"),
+        standings: document.getElementById("panel-standings"),
+        about: document.getElementById("panel-about")
+      };
+
+      const btnRefresh = document.getElementById("btnRefresh");
+      const headerSub = document.getElementById("headerSub");
+      const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
+
+      // Optional Telegram WebApp integration (without any external CDN script)
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+          if (typeof window.Telegram.WebApp.setHeaderColor === "function") {
+            window.Telegram.WebApp.setHeaderColor("#0b0b0f");
+          }
+          if (typeof window.Telegram.WebApp.setBackgroundColor === "function") {
+            window.Telegram.WebApp.setBackgroundColor("#0b0b0f");
+          }
+        }
+      } catch (e) {
+        // Ignore if not running inside Telegram WebView
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getTeamColor(constructorId) {
+        if (!constructorId) return "#e10600";
+        return TEAM_COLORS[String(constructorId).toLowerCase()] || "#e10600";
+      }
+
+      function parseRaceDate(dateStr, timeStr) {
+        if (!dateStr) return null;
+        const hasTime = Boolean(timeStr && String(timeStr).trim());
+        let iso;
+        if (hasTime) {
+          const cleanTime = String(timeStr).trim();
+          const utcTime = /z$|[+-]\d\d:\d\d$/i.test(cleanTime) ? cleanTime : cleanTime + "Z";
+          iso = dateStr + "T" + utcTime;
+        } else {
+          // Use noon UTC so calendar date doesn't shift across timezones when time is unknown
+          iso = dateStr + "T12:00:00Z";
+        }
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return null;
+        return { date: date, hasTime: hasTime };
+      }
+
+      function formatKyivDateTime(dateStr, timeStr) {
+        const parsed = parseRaceDate(dateStr, timeStr);
+        if (!parsed) {
+          return {
+            dateText: dateStr ? String(dateStr) : "Дата уточняется",
+            timeText: "время уточняется",
+            fullText: dateStr ? String(dateStr) + ", время уточняется" : "Дата уточняется",
+            dateObj: null,
+            hasTime: false
+          };
+        }
+
+        const dateFmt = new Intl.DateTimeFormat("ru-RU", {
+          timeZone: KYIV_TZ,
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+
+        const weekdayFmt = new Intl.DateTimeFormat("ru-RU", {
+          timeZone: KYIV_TZ,
+          weekday: "short"
+        });
+
+        const dateText = weekdayFmt.format(parsed.date) + ", " + dateFmt.format(parsed.date);
+
+        if (!parsed.hasTime) {
+          return {
+            dateText: dateText,
+            timeText: "время уточняется",
+            fullText: dateText + " · время уточняется",
+            dateObj: parsed.date,
+            hasTime: false
+          };
+        }
+
+        const timeFmt = new Intl.DateTimeFormat("ru-RU", {
+          timeZone: KYIV_TZ,
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+
+        const timeText = timeFmt.format(parsed.date) + " (Киев)";
+        return {
+          dateText: dateText,
+          timeText: timeText,
+          fullText: dateText + " · " + timeText,
+          dateObj: parsed.date,
+          hasTime: true
+        };
+      }
+
+      function isRacePast(race) {
+        if (!race || !race.date) return false;
+        const now = Date.now();
+        if (race.time) {
+          const parsed = parseRaceDate(race.date, race.time);
+          if (!parsed) return false;
+          // Consider a race past 3 hours after its scheduled start
+          return parsed.date.getTime() + 3 * 60 * 60 * 1000 < now;
+        }
+        const endOfDay = new Date(race.date + "T23:59:59Z");
+        return !Number.isNaN(endOfDay.getTime()) && endOfDay.getTime() < now;
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms);
+        });
+      }
+
+      async function fetchJson(url, attempt) {
+        const currentAttempt = attempt || 0;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller
+          ? setTimeout(function () { controller.abort(); }, 12000)
+          : null;
+
+        try {
+          const response = await fetch(url, {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: controller ? controller.signal : undefined
+          });
+
+          if (response.status === 429 && currentAttempt < 2) {
+            await sleep(900 * (currentAttempt + 1));
+            return fetchJson(url, currentAttempt + 1);
+          }
+
+          if (!response.ok) {
+            throw new Error("Сервер API ответил с кодом " + response.status);
+          }
+
+          const data = await response.json();
+          if (!data || !data.MRData) {
+            throw new Error("Некорректный формат данных от API");
+          }
+          return data;
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            throw new Error("Превышено время ожидания ответа от сервера");
+          }
+          if (err instanceof TypeError) {
+            throw new Error("Нет подключения к сети или сервер недоступен");
+          }
+          throw err;
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      }
+
+      function renderExternalLinksHtml() {
+        return OFFICIAL_LINKS.map(function (item) {
+          const cls = item.primary ? "btn-link btn-link-primary" : "btn-link";
+          return (
+            '<a class="' + cls + '" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">' +
+              '<span class="btn-link-left">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<polygon points="5 3 19 12 5 21 5 3"/>' +
+                '</svg>' +
+                '<span>' + escapeHtml(item.label) + '</span>' +
+              '</span>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+                '<polyline points="15 3 21 3 21 9"/>' +
+                '<line x1="10" y1="14" x2="21" y2="3"/>' +
+              '</svg>' +
+            '</a>'
+          );
+        }).join("");
+      }
+
+      function renderLoading(panel, text) {
+        panel.innerHTML =
+          '<div class="state-card">' +
+            '<div class="spinner" aria-hidden="true"></div>' +
+            '<div class="state-title">Загрузка…</div>' +
+            '<div class="state-desc">' + escapeHtml(text || "Получаем свежие данные Формулы 1") + '</div>' +
+          '</div>';
+      }
+
+      function renderError(panel, message, tabName) {
+        panel.innerHTML =
+          '<div class="state-card">' +
+            '<div class="error-icon" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<circle cx="12" cy="12" r="10"/>' +
+                '<line x1="12" y1="8" x2="12" y2="12"/>' +
+                '<line x1="12" y1="16" x2="12.01" y2="16"/>' +
+              '</svg>' +
+            '</div>' +
+            '<div class="state-title">Ошибка загрузки</div>' +
+            '<div class="state-desc">' + escapeHtml(message || "Не удалось получить данные. Проверьте интернет и попробуйте снова.") + '</div>' +
+            '<button type="button" class="btn-primary" data-retry="' + escapeHtml(tabName) + '">Обновить</button>' +
+          '</div>';
+      }
+
+      function stopCountdown() {
+        if (state.countdownTimer) {
+          clearInterval(state.countdownTimer);
+          state.countdownTimer = null;
+        }
+      }
+
+      function pad2(num) {
+        return num < 10 ? "0" + num : String(num);
+      }
+
+      function startCountdown(targetMs, hasTime) {
+        stopCountdown();
+
+        function update() {
+          const daysEl = document.getElementById("cd-days");
+          const hoursEl = document.getElementById("cd-hours");
+          const minsEl = document.getElementById("cd-mins");
+          const secsEl = document.getElementById("cd-secs");
+          const captionEl = document.getElementById("cd-caption");
+
+          if (!daysEl || !hoursEl || !minsEl || !secsEl) {
+            stopCountdown();
+            return;
+          }
+
+          const diff = targetMs - Date.now();
+          if (diff <= 0) {
+            daysEl.textContent = "00";
+            hoursEl.textContent = "00";
+            minsEl.textContent = "00";
+            secsEl.textContent = "00";
+            if (captionEl) {
+              captionEl.textContent = "Старт уже состоялся";
+            }
+            stopCountdown();
+            return;
+          }
+
+          const totalSeconds = Math.floor(diff / 1000);
+          const days = Math.floor(totalSeconds / 86400);
+          const hours = Math.floor((totalSeconds % 86400) / 3600);
+          const mins = Math.floor((totalSeconds % 3600) / 60);
+          const secs = totalSeconds % 60;
+
+          daysEl.textContent = String(days);
+          hoursEl.textContent = pad2(hours);
+          minsEl.textContent = pad2(mins);
+          secsEl.textContent = pad2(secs);
+
+          if (captionEl && !hasTime) {
+            captionEl.textContent = "До дня гонки (время старта уточняется)";
+          }
+        }
+
+        update();
+        state.countdownTimer = setInterval(update, 1000);
+      }
+
+      function renderLastRacePodiumCard(lastRace) {
+        if (!lastRace) {
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 8px">' +
+                '<h3 class="section-title">Последняя гонка</h3>' +
+              '</div>' +
+              '<p class="offseason-text">Результаты последней гонки пока недоступны.</p>' +
+            '</div>'
+          );
+        }
+
+        const results = Array.isArray(lastRace.Results) ? lastRace.Results.slice(0, 3) : [];
+        const circuit = lastRace.Circuit || {};
+        const loc = circuit.Location || {};
+        const dt = formatKyivDateTime(lastRace.date, lastRace.time);
+        const locationLine = [circuit.circuitName, loc.country].filter(Boolean).join(" · ");
+
+        let podiumHtml = '<p class="offseason-text">Итоги гонки ещё не опубликованы.</p>';
+        if (results.length > 0) {
+          podiumHtml =
+            '<div class="podium-list">' +
+              results.map(function (res, idx) {
+                const pos = res.position || String(idx + 1);
+                const driver = res.Driver || {};
+                const fullName = [driver.givenName, driver.familyName].filter(Boolean).join(" ") || "Пилот";
+                const constructorName = (res.Constructor && res.Constructor.name) || "Команда";
+                const finishTime = (res.Time && res.Time.time) || res.status || "";
+                const pts = res.points ? "+" + res.points + " очк." : "";
+                return (
+                  '<div class="podium-item pos-' + escapeHtml(pos) + '">' +
+                    '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
+                    '<div class="row-main">' +
+                      '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
+                      '<div class="row-sub">' + escapeHtml(constructorName) + '</div>' +
+                    '</div>' +
+                    '<div class="row-right">' +
+                      '<div class="row-metric">' + escapeHtml(finishTime) + '</div>' +
+                      (pts ? '<div class="row-metric-sub">' + escapeHtml(pts) + '</div>' : '') +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+        }
+
+        return (
+          '<div class="card">' +
+            '<div class="hero-top" style="margin-bottom:8px">' +
+              '<span class="badge badge-muted">Итоги последней гонки · Топ-3</span>' +
+              (lastRace.round ? '<span class="section-meta">Этап ' + escapeHtml(lastRace.round) + '</span>' : '') +
+            '</div>' +
+            '<h3 class="section-title" style="margin-bottom:4px">' + escapeHtml(lastRace.raceName || "Гран-при") + '</h3>' +
+            '<div class="race-circuit" style="margin-bottom:2px">' + escapeHtml(locationLine) + '</div>' +
+            '<div class="row-sub" style="margin-bottom:6px">' + escapeHtml(dt.fullText) + '</div>' +
+            podiumHtml +
+          '</div>'
+        );
+      }
+
+      function renderNextPanel(data) {
+        stopCountdown();
+
+        const nextTable = (data.nextData && data.nextData.MRData && data.nextData.MRData.RaceTable) || {};
+        const nextRaces = Array.isArray(nextTable.Races) ? nextTable.Races : [];
+        const nextRace = nextRaces[0] || null;
+
+        const lastTable = (data.lastData && data.lastData.MRData && data.lastData.MRData.RaceTable) || {};
+        const lastRaces = Array.isArray(lastTable.Races) ? lastTable.Races : [];
+        const lastRace = lastRaces[0] || null;
+
+        const seasonLabel = nextRace
+          ? "Сезон " + nextRace.season
+          : (lastRace && lastRace.season ? "Сезон " + lastRace.season + " завершён" : "Время по Киеву");
+        headerSub.textContent = seasonLabel + " · Киев (Europe/Kyiv)";
+
+        if (!nextRace) {
+          const upcomingSeason = nextTable.season ? " " + nextTable.season : "";
+          panels.next.innerHTML =
+            '<div class="card card-hero">' +
+              '<div class="hero-top">' +
+                '<span class="badge badge-offseason"><span class="badge-dot"></span>Межсезонье</span>' +
+                (upcomingSeason ? '<span class="badge badge-muted">Сезон' + escapeHtml(upcomingSeason) + '</span>' : '') +
+              '</div>' +
+              '<h2 class="hero-title">Будущих гонок пока нет</h2>' +
+              '<div class="offseason-box">' +
+                '<p class="offseason-text">' +
+                  'Календарь следующего сезона' + escapeHtml(upcomingSeason) + ' ещё не опубликован. Как только появится расписание, здесь автоматически запустится обратный отсчёт до старта.' +
+                '</p>' +
+              '</div>' +
+            '</div>' +
+            renderLastRacePodiumCard(lastRace) +
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 10px">' +
+                '<h3 class="section-title">Смотреть и следить</h3>' +
+              '</div>' +
+              '<div class="actions-grid" style="margin-top:0">' +
+                renderExternalLinksHtml() +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        const circuit = nextRace.Circuit || {};
+        const loc = circuit.Location || {};
+        const dt = formatKyivDateTime(nextRace.date, nextRace.time);
+        const countryText = [loc.locality, loc.country].filter(Boolean).join(", ") || "Страна уточняется";
+
+        let targetMs = null;
+        if (dt.dateObj && dt.hasTime) {
+          targetMs = dt.dateObj.getTime();
+        } else if (nextRace.date) {
+          const dayStart = new Date(nextRace.date + "T00:00:00Z");
+          if (!Number.isNaN(dayStart.getTime())) {
+            targetMs = dayStart.getTime();
+          }
+        }
+
+        let qualyHtml = "";
+        if (nextRace.Qualifying && nextRace.Qualifying.date) {
+          const qDt = formatKyivDateTime(nextRace.Qualifying.date, nextRace.Qualifying.time);
+          qualyHtml =
+            '<div class="meta-item">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' +
+              '</svg>' +
+              '<span>Квалификация: <span class="meta-strong">' + escapeHtml(qDt.fullText) + '</span></span>' +
+            '</div>';
+        }
+
+        panels.next.innerHTML =
+          '<div class="card card-hero">' +
+            '<div class="hero-top">' +
+              '<span class="badge badge-red"><span class="badge-dot"></span>Следующая гонка</span>' +
+              '<span class="badge badge-muted">Этап ' + escapeHtml(nextRace.round || "—") + ' · ' + escapeHtml(nextRace.season || "") + '</span>' +
+            '</div>' +
+            '<h2 class="hero-title">' + escapeHtml(nextRace.raceName || "Гран-при Формулы 1") + '</h2>' +
+            '<div class="meta-list">' +
+              '<div class="meta-item">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>' +
+                  '<line x1="4" y1="22" x2="4" y2="15"/>' +
+                '</svg>' +
+                '<span>Трасса: <span class="meta-strong">' + escapeHtml(circuit.circuitName || "Уточняется") + '</span></span>' +
+              '</div>' +
+              '<div class="meta-item">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
+                  '<circle cx="12" cy="10" r="3"/>' +
+                '</svg>' +
+                '<span>Страна: <span class="meta-strong">' + escapeHtml(countryText) + '</span></span>' +
+              '</div>' +
+              '<div class="meta-item">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<rect x="3" y="4" width="18" height="18" rx="2"/>' +
+                  '<line x1="16" y1="2" x2="16" y2="6"/>' +
+                  '<line x1="8" y1="2" x2="8" y2="6"/>' +
+                  '<line x1="3" y1="10" x2="21" y2="10"/>' +
+                '</svg>' +
+                '<span>Старт: <span class="meta-strong">' + escapeHtml(dt.fullText) + '</span></span>' +
+              '</div>' +
+              qualyHtml +
+            '</div>' +
+            '<div class="countdown-wrap">' +
+              '<div class="countdown-caption" id="cd-caption">До старта гонки</div>' +
+              '<div class="countdown-grid" aria-live="off">' +
+                '<div class="countdown-cell"><span class="countdown-num" id="cd-days">--</span><span class="countdown-label">Дни</span></div>' +
+                '<div class="countdown-cell"><span class="countdown-num" id="cd-hours">--</span><span class="countdown-label">Часы</span></div>' +
+                '<div class="countdown-cell"><span class="countdown-num" id="cd-mins">--</span><span class="countdown-label">Мин</span></div>' +
+                '<div class="countdown-cell"><span class="countdown-num" id="cd-secs">--</span><span class="countdown-label">Сек</span></div>' +
+              '</div>' +
+              (!dt.hasTime ? '<div class="countdown-note">Точное время старта в UTC ещё не опубликовано</div>' : '') +
+            '</div>' +
+            '<div class="actions-grid">' +
+              renderExternalLinksHtml() +
+            '</div>' +
+          '</div>' +
+          (lastRace ? renderLastRacePodiumCard(lastRace) : '');
+
+        if (targetMs !== null) {
+          startCountdown(targetMs, dt.hasTime);
+        }
+      }
+
+      function renderCalendarPanel(calendarData) {
+        const raceTable = (calendarData && calendarData.MRData && calendarData.MRData.RaceTable) || {};
+        const season = raceTable.season || "";
+        const races = Array.isArray(raceTable.Races) ? raceTable.Races : [];
+
+        if (races.length === 0) {
+          panels.calendar.innerHTML =
+            '<div class="state-card">' +
+              '<div class="state-title">Календарь пуст</div>' +
+              '<div class="state-desc">Гонки текущего сезона ещё не опубликованы в API.</div>' +
+              '<button type="button" class="btn-primary" data-retry="calendar">Обновить</button>' +
+            '</div>';
+          return;
+        }
+
+        let nextFound = false;
+        const itemsHtml = races.map(function (race) {
+          const past = isRacePast(race);
+          const isNext = !past && !nextFound;
+          if (isNext) nextFound = true;
+
+          const circuit = race.Circuit || {};
+          const loc = circuit.Location || {};
+          const dt = formatKyivDateTime(race.date, race.time);
+          const place = [circuit.circuitName, loc.country].filter(Boolean).join(" · ");
+
+          const cardClass = isNext
+            ? "race-card is-next"
+            : (past ? "race-card is-past" : "race-card");
+
+          const tagHtml = isNext
+            ? '<span class="race-tag race-tag-next">Следующая</span>'
+            : (past ? '<span class="race-tag race-tag-past">Прошла</span>' : '');
+
+          return (
+            '<article class="' + cardClass + '" data-race-round="' + escapeHtml(race.round) + '" role="button" tabindex="0" aria-label="Подробнее о ' + escapeHtml(race.raceName || "Гран-при") + '">' +
+              '<div class="round-box">' +
+                '<span class="round-prefix">Этап</span>' +
+                '<span class="round-num">' + escapeHtml(pad2(Number(race.round) || 0)) + '</span>' +
+              '</div>' +
+              '<div class="race-body">' +
+                '<div class="race-top">' +
+                  '<h3 class="race-name">' + escapeHtml(race.raceName || "Гран-при") + '</h3>' +
+                  tagHtml +
+                '</div>' +
+                '<div class="race-circuit">' + escapeHtml(place) + '</div>' +
+                '<div class="race-datetime">' + escapeHtml(dt.fullText) + '</div>' +
+              '</div>' +
+              '<div class="race-chevron" aria-hidden="true">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                  '<polyline points="9 18 15 12 9 6"/>' +
+                '</svg>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+
+        panels.calendar.innerHTML =
+          '<div class="section-head">' +
+            '<h2 class="section-title">Календарь ' + escapeHtml(season) + '</h2>' +
+            '<span class="section-meta">' + escapeHtml(races.length) + ' этапов · Киев</span>' +
+          '</div>' +
+          '<div class="calendar-list">' + itemsHtml + '</div>';
+      }
+
+      function renderStandingsPanel(data) {
+        const dTable = (data.driverData && data.driverData.MRData && data.driverData.MRData.StandingsTable) || {};
+        const dLists = Array.isArray(dTable.StandingsLists) ? dTable.StandingsLists : [];
+        const dList = dLists[0] || {};
+        const drivers = Array.isArray(dList.DriverStandings) ? dList.DriverStandings.slice(0, 10) : [];
+
+        const cTable = (data.constructorData && data.constructorData.MRData && data.constructorData.MRData.StandingsTable) || {};
+        const cLists = Array.isArray(cTable.StandingsLists) ? cTable.StandingsLists : [];
+        const cList = cLists[0] || {};
+        const constructors = Array.isArray(cList.ConstructorStandings) ? cList.ConstructorStandings.slice(0, 5) : [];
+
+        const season = dList.season || cList.season || dTable.season || "";
+        const round = dList.round || cList.round || "";
+        const metaText = [season ? "Сезон " + season : "", round ? "после " + round + " этапа" : ""].filter(Boolean).join(" · ");
+
+        let driversHtml = '<p class="offseason-text">Личный зачёт пока не сформирован.</p>';
+        if (drivers.length > 0) {
+          driversHtml =
+            '<div class="standings-list">' +
+              drivers.map(function (item, idx) {
+                const pos = item.position || String(idx + 1);
+                const posClass = Number(pos) <= 3 ? " pos-" + pos : "";
+                const drv = item.Driver || {};
+                const fullName = [drv.givenName, drv.familyName].filter(Boolean).join(" ") || "Пилот";
+                const cons = Array.isArray(item.Constructors) && item.Constructors[0] ? item.Constructors[0] : {};
+                const color = getTeamColor(cons.constructorId);
+                const wins = Number(item.wins) || 0;
+                const sub = [cons.name || "Команда", wins > 0 ? "побед: " + wins : ""].filter(Boolean).join(" · ");
+
+                return (
+                  '<div class="standing-row' + posClass + '">' +
+                    '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
+                    '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
+                    '<div class="row-main">' +
+                      '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
+                      '<div class="row-sub">' + escapeHtml(sub) + '</div>' +
+                    '</div>' +
+                    '<div class="pts-badge">' + escapeHtml(item.points || "0") + '<span class="pts-unit">очк</span></div>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+        }
+
+        let constructorsHtml = '<p class="offseason-text">Кубок конструкторов пока не сформирован.</p>';
+        if (constructors.length > 0) {
+          constructorsHtml =
+            '<div class="standings-list">' +
+              constructors.map(function (item, idx) {
+                const pos = item.position || String(idx + 1);
+                const posClass = Number(pos) <= 3 ? " pos-" + pos : "";
+                const cons = item.Constructor || {};
+                const color = getTeamColor(cons.constructorId);
+                const wins = Number(item.wins) || 0;
+                const sub = [cons.nationality || "", wins > 0 ? "побед: " + wins : ""].filter(Boolean).join(" · ") || "Команда Ф1";
+
+                return (
+                  '<div class="standing-row' + posClass + '">' +
+                    '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
+                    '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
+                    '<div class="row-main">' +
+                      '<div class="row-title">' + escapeHtml(cons.name || "Команда") + '</div>' +
+                      '<div class="row-sub">' + escapeHtml(sub) + '</div>' +
+                    '</div>' +
+                    '<div class="pts-badge">' + escapeHtml(item.points || "0") + '<span class="pts-unit">очк</span></div>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+        }
+
+        panels.standings.innerHTML =
+          '<div class="card">' +
+            '<div class="section-head" style="margin:0 0 12px">' +
+              '<h2 class="section-title">Топ-10 пилотов</h2>' +
+              (metaText ? '<span class="section-meta">' + escapeHtml(metaText) + '</span>' : '') +
+            '</div>' +
+            driversHtml +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="section-head" style="margin:0 0 12px">' +
+              '<h2 class="section-title">Топ-5 команд</h2>' +
+              '<span class="section-meta">Кубок конструкторов</span>' +
+            '</div>' +
+            constructorsHtml +
+          '</div>';
+      }
+
+      function extractWikiTitleFromUrl(url) {
+        if (!url) return null;
+        const str = String(url).trim();
+        const marker = "/wiki/";
+        const idx = str.indexOf(marker);
+        if (idx === -1) return null;
+        let raw = str.slice(idx + marker.length);
+        const hashIdx = raw.indexOf("#");
+        if (hashIdx !== -1) raw = raw.slice(0, hashIdx);
+        const queryIdx = raw.indexOf("?");
+        if (queryIdx !== -1) raw = raw.slice(0, queryIdx);
+        try {
+          raw = decodeURIComponent(raw);
+        } catch (e) {
+          raw = raw.replace(/%20/g, " ");
+        }
+        return raw.trim() || null;
+      }
+
+      function buildWikiApiUrl(articleTitle) {
+        return (
+          "https://en.wikipedia.org/w/api.php?action=query&titles=" +
+          encodeURIComponent(articleTitle) +
+          "&prop=pageimages|revisions&rvprop=content&rvslots=main&pithumbsize=1000&format=json&formatversion=2&origin=*&redirects=1"
+        );
+      }
+
+      function readWikiCache(articleTitle) {
+        try {
+          if (!window.localStorage) return null;
+          const raw = window.localStorage.getItem(WIKI_CACHE_PREFIX + articleTitle);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed.ts !== "number" || !parsed.data) return null;
+          if (Date.now() - parsed.ts > WIKI_CACHE_TTL_MS) {
+            window.localStorage.removeItem(WIKI_CACHE_PREFIX + articleTitle);
+            return null;
+          }
+          return parsed.data;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeWikiCache(articleTitle, data) {
+        try {
+          if (!window.localStorage) return;
+          window.localStorage.setItem(
+            WIKI_CACHE_PREFIX + articleTitle,
+            JSON.stringify({ ts: Date.now(), data: data })
+          );
+        } catch (e) {
+          // Ignore quota or storage restriction errors
+        }
+      }
+
+      function stripCommentsAndRefs(text) {
+        if (!text) return "";
+        return String(text)
+          .replace(/<!--[\s\S]*?-->/g, "")
+          .replace(/<ref\b[^>]*\/>/gi, "")
+          .replace(/<ref\b[^>]*>[\s\S]*?<\/ref>/gi, "");
+      }
+
+      function cleanWikiValue(raw) {
+        if (!raw) return "";
+        let s = stripCommentsAndRefs(raw);
+
+        // Preserve readable date from {{Start date...}} before stripping remaining {{...}}
+        s = s.replace(/\{\{\s*start\s+date(?:\s+and\s+age)?\s*\|([^{}]+)\}\}/gi, function (_, inner) {
+          const nums = inner
+            .split("|")
+            .map(function (part) { return part.trim(); })
+            .filter(function (part) { return /^\d+$/.test(part); });
+          if (nums.length >= 3) {
+            return pad2(Number(nums[2])) + "." + pad2(Number(nums[1])) + "." + nums[0];
+          }
+          if (nums.length === 2) {
+            return pad2(Number(nums[1])) + "." + nums[0];
+          }
+          if (nums.length === 1) {
+            return nums[0];
+          }
+          return "";
+        });
+
+        // Preserve numeric value inside {{convert|...}} or {{formatnum:...}} if present
+        s = s.replace(/\{\{\s*convert\s*\|\s*([0-9.,]+)(?:\|[^{}]*)?\}\}/gi, "$1");
+        s = s.replace(/\{\{\s*formatnum\s*:\s*([^{}]+)\}\}/gi, "$1");
+
+        // Line breaks inside infobox values
+        s = s.replace(/<br\s*\/?>/gi, "; ");
+
+        // Remove all remaining templates {{...}} (including nested)
+        let prev = "";
+        let guard = 0;
+        while (s !== prev && guard < 10) {
+          prev = s;
+          s = s.replace(/\{\{[^{}]*\}\}/g, "");
+          guard++;
+        }
+
+        // Convert wiki links: [[Link|Text]] -> Text, [[Text]] -> Text
+        s = s.replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, "$1");
+
+        // Remove leftover HTML tags and wiki emphasis quotes
+        s = s.replace(/<[^>]+>/g, "");
+        s = s.replace(/'{2,5}/g, "");
+
+        // Decode common HTML entities
+        s = s
+          .replace(/&nbsp;/gi, " ")
+          .replace(/&ndash;/gi, "–")
+          .replace(/&mdash;/gi, "—")
+          .replace(/&amp;/gi, "&")
+          .replace(/&quot;/gi, '"');
+
+        // Clean whitespace and dangling punctuation
+        s = s
+          .replace(/\s*;\s*;\s*/g, "; ")
+          .replace(/^\s*[;,–—-]+\s*/, "")
+          .replace(/\s*[;,–—-]+\s*$/, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+
+        return s;
+      }
+
+      function parseWikiCircuitWikitext(wikitext) {
+        const specs = {};
+        if (!wikitext) return specs;
+
+        const cleanedText = stripCommentsAndRefs(wikitext);
+        WIKI_SPEC_FIELDS.forEach(function (field) {
+          const re = new RegExp("^\\s*\\|\\s*" + field.key + "\\s*=\\s*(.+)$", "im");
+          const match = cleanedText.match(re);
+          if (match && match[1]) {
+            const val = cleanWikiValue(match[1]);
+            if (val) {
+              specs[field.key] = val;
+            }
+          }
+        });
+        return specs;
+      }
+
+      async function fetchWikiCircuit(circuitUrl, force) {
+        const title = extractWikiTitleFromUrl(circuitUrl);
+        if (!title) return null;
+
+        if (!force) {
+          const cached = readWikiCache(title);
+          if (cached) return cached;
+        }
+
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller
+          ? setTimeout(function () { controller.abort(); }, 10000)
+          : null;
+
+        try {
+          const response = await fetch(buildWikiApiUrl(title), {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: controller ? controller.signal : undefined
+          });
+          if (!response.ok) {
+            throw new Error("Wikipedia API HTTP " + response.status);
+          }
+
+          const json = await response.json();
+          const pages = json && json.query && Array.isArray(json.query.pages) ? json.query.pages : [];
+          const page = pages[0];
+          if (!page || page.missing) {
+            return null;
+          }
+
+          const thumbnail = page.thumbnail && page.thumbnail.source ? String(page.thumbnail.source) : null;
+          const wikitext =
+            page.revisions &&
+            page.revisions[0] &&
+            page.revisions[0].slots &&
+            page.revisions[0].slots.main &&
+            page.revisions[0].slots.main.content
+              ? String(page.revisions[0].slots.main.content)
+              : "";
+
+          const specs = parseWikiCircuitWikitext(wikitext);
+          const result = {
+            title: page.title || title,
+            thumbnail: thumbnail,
+            specs: specs
+          };
+
+          writeWikiCache(title, result);
+          return result;
+        } catch (err) {
+          console.warn("Не удалось загрузить данные Wikipedia для трассы:", title, err);
+          return null;
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      }
+
+      async function fetchRoundResults(round, force) {
+        const key = String(round);
+        if (!force && Object.prototype.hasOwnProperty.call(state.cache.roundResults, key)) {
+          return state.cache.roundResults[key];
+        }
+        try {
+          const data = await fetchJson(API.roundResults(key));
+          const races =
+            data && data.MRData && data.MRData.RaceTable && Array.isArray(data.MRData.RaceTable.Races)
+              ? data.MRData.RaceTable.Races
+              : [];
+          const raceWithResults = races[0] || null;
+          state.cache.roundResults[key] = raceWithResults;
+          return raceWithResults;
+        } catch (err) {
+          console.warn("Не удалось загрузить результаты этапа " + key + ":", err);
+          throw err;
+        }
+      }
+
+      function parseRaceTimeToHours(timeStr) {
+        if (!timeStr) return null;
+        const clean = String(timeStr).trim();
+        const parts = clean.split(":");
+        let totalSeconds = NaN;
+        if (parts.length === 3) {
+          totalSeconds = Number(parts[0]) * 3600 + Number(parts[1]) * 60 + Number(parts[2]);
+        } else if (parts.length === 2) {
+          totalSeconds = Number(parts[0]) * 60 + Number(parts[1]);
+        } else {
+          return null;
+        }
+        if (!Number.isFinite(totalSeconds) || totalSeconds <= 0) return null;
+        return totalSeconds / 3600;
+      }
+
+      function parseLengthKm(lengthStr) {
+        if (!lengthStr) return null;
+        const match = String(lengthStr).replace(",", ".").match(/(\d+(?:\.\d+)?)/);
+        if (!match) return null;
+        const num = Number(match[1]);
+        return Number.isFinite(num) && num > 0 ? num : null;
+      }
+
+      function calcAverageSpeedKmh(winner, lengthKmStr) {
+        if (!winner || !lengthKmStr) return null;
+        const laps = Number(winner.laps);
+        if (!Number.isFinite(laps) || laps <= 0) return null;
+        const lengthKm = parseLengthKm(lengthKmStr);
+        if (!lengthKm) return null;
+        const timeStr = winner.Time && winner.Time.time ? winner.Time.time : null;
+        const hours = parseRaceTimeToHours(timeStr);
+        if (!hours) return null;
+        const speed = (laps * lengthKm) / hours;
+        if (!Number.isFinite(speed) || speed <= 0) return null;
+        return {
+          speedText: speed.toFixed(1),
+          laps: laps,
+          lengthKm: lengthKm,
+          timeStr: timeStr
+        };
+      }
+
+      function findFastestLap(results) {
+        if (!Array.isArray(results) || results.length === 0) return null;
+
+        let best = results.find(function (res) {
+          return res && res.FastestLap && String(res.FastestLap.rank) === "1" && res.FastestLap.Time && res.FastestLap.Time.time;
+        });
+
+        if (!best) {
+          let bestSec = Infinity;
+          results.forEach(function (res) {
+            const flTime = res && res.FastestLap && res.FastestLap.Time && res.FastestLap.Time.time;
+            if (!flTime) return;
+            const hrs = parseRaceTimeToHours(flTime);
+            if (hrs !== null && hrs < bestSec) {
+              bestSec = hrs;
+              best = res;
+            }
+          });
+        }
+
+        if (!best || !best.FastestLap || !best.FastestLap.Time || !best.FastestLap.Time.time) {
+          return null;
+        }
+
+        const drv = best.Driver || {};
+        const name = [drv.givenName, drv.familyName].filter(Boolean).join(" ") || "Пилот";
+        return {
+          time: best.FastestLap.Time.time,
+          lap: best.FastestLap.lap || "",
+          driverName: name,
+          constructorName: (best.Constructor && best.Constructor.name) || ""
+        };
+      }
+
+      function isSvgThumbnailUrl(url) {
+        if (!url) return false;
+        return /\.svg(?:\.png|\.webp)?(?:[?#]|$)/i.test(String(url));
+      }
+
+      function getTrackDataForCircuit(circuit) {
+        if (!circuit || !window.TRACKS || typeof window.TRACKS !== "object") {
+          return null;
+        }
+        const cid = circuit.circuitId ? String(circuit.circuitId).trim() : "";
+        if (!cid) return null;
+        const entry = window.TRACKS[cid];
+        if (!entry || !Array.isArray(entry.points) || entry.points.length < 3) {
+          return null;
+        }
+        return { id: cid, data: entry };
+      }
+
+      function buildTrack3DGeometry(track) {
+        const raw = track.points || [];
+        const closed = Boolean(track.closed);
+        const cleaned = [];
+
+        for (let i = 0; i < raw.length; i++) {
+          const p = raw[i];
+          if (!Array.isArray(p) || p.length < 2) continue;
+          const x = Number(p[0]);
+          const y = Number(p[1]);
+          if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+          if (cleaned.length > 0) {
+            const prev = cleaned[cleaned.length - 1];
+            if (Math.hypot(x - prev[0], y - prev[1]) < 1e-5) continue;
+          }
+          cleaned.push([x, y]);
+        }
+
+        if (closed && cleaned.length > 2) {
+          const first = cleaned[0];
+          const last = cleaned[cleaned.length - 1];
+          if (Math.hypot(last[0] - first[0], last[1] - first[1]) < 1e-4) {
+            cleaned.pop();
+          }
+        }
+
+        const nRaw = cleaned.length;
+        if (nRaw < 3) return null;
+
+        let minX = Infinity;
+        let maxX = -Infinity;
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < nRaw; i++) {
+          const x = cleaned[i][0];
+          const y = cleaned[i][1];
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+        const midX = (minX + maxX) * 0.5;
+        const midY = (minY + maxY) * 0.5;
+        const span = Math.max(maxX - minX, maxY - minY, 0.001);
+
+        const centered = new Array(nRaw);
+        for (let i = 0; i < nRaw; i++) {
+          centered[i] = [
+            (cleaned[i][0] - midX) / span,
+            (cleaned[i][1] - midY) / span
+          ];
+        }
+
+        // Cumulative arc length along original polyline
+        const rawSegCount = closed ? nRaw : nRaw - 1;
+        const cumLen = new Float64Array(rawSegCount + 1);
+        for (let i = 0; i < rawSegCount; i++) {
+          const a = centered[i];
+          const b = centered[(i + 1) % nRaw];
+          cumLen[i + 1] = cumLen[i] + Math.hypot(b[0] - a[0], b[1] - a[1]);
+        }
+        const totalLen = cumLen[rawSegCount];
+        if (totalLen <= 1e-6) return null;
+
+        // Resample uniformly by arc length for smooth relief, even curbs, constant car speed & clean depth sort
+        const sampleCount = closed ? 260 : 180;
+        const cxArr = new Float32Array(sampleCount);
+        const cyArr = new Float32Array(sampleCount);
+        const czArr = new Float32Array(sampleCount);
+        const ELEV_AMPLITUDE = 0.06;
+
+        let rawIdx = 0;
+        for (let i = 0; i < sampleCount; i++) {
+          const u = closed ? i / sampleCount : i / (sampleCount - 1);
+          const targetS = u * totalLen;
+          while (rawIdx < rawSegCount - 1 && cumLen[rawIdx + 1] < targetS) {
+            rawIdx++;
+          }
+          const s0 = cumLen[rawIdx];
+          const s1 = cumLen[rawIdx + 1];
+          const segL = s1 - s0;
+          const t = segL > 1e-8 ? Math.max(0, Math.min(1, (targetS - s0) / segL)) : 0;
+          const p0 = centered[rawIdx];
+          const p1 = centered[(rawIdx + 1) % nRaw];
+          cxArr[i] = p0[0] + (p1[0] - p0[0]) * t;
+          cyArr[i] = p0[1] + (p1[1] - p0[1]) * t;
+          // Smooth periodic hills/valleys along arc length (2 waves per lap)
+          czArr[i] = ELEV_AMPLITUDE * Math.sin(Math.PI * 4 * u);
+        }
+
+        // Build ribbon edges (asphalt width = 0.035 of size) and outer curbs
+        const HALF_W = 0.035 * 0.5;
+        const CURB_W = 0.0072;
+        const OUTER_W = HALF_W + CURB_W;
+
+        const lxArr = new Float32Array(sampleCount);
+        const lyArr = new Float32Array(sampleCount);
+        const rxArr = new Float32Array(sampleCount);
+        const ryArr = new Float32Array(sampleCount);
+        const clxArr = new Float32Array(sampleCount);
+        const clyArr = new Float32Array(sampleCount);
+        const crxArr = new Float32Array(sampleCount);
+        const cryArr = new Float32Array(sampleCount);
+
+        for (let i = 0; i < sampleCount; i++) {
+          const iPrev = closed ? (i - 1 + sampleCount) % sampleCount : Math.max(0, i - 1);
+          const iNext = closed ? (i + 1) % sampleCount : Math.min(sampleCount - 1, i + 1);
+
+          let dx1 = cxArr[i] - cxArr[iPrev];
+          let dy1 = cyArr[i] - cyArr[iPrev];
+          const l1 = Math.hypot(dx1, dy1);
+          if (l1 > 1e-7) {
+            dx1 /= l1;
+            dy1 /= l1;
+          } else {
+            dx1 = 0;
+            dy1 = 0;
+          }
+
+          let dx2 = cxArr[iNext] - cxArr[i];
+          let dy2 = cyArr[iNext] - cyArr[i];
+          const l2 = Math.hypot(dx2, dy2);
+          if (l2 > 1e-7) {
+            dx2 /= l2;
+            dy2 /= l2;
+          } else {
+            dx2 = 0;
+            dy2 = 0;
+          }
+
+          let tx = dx1 + dx2;
+          let ty = dy1 + dy2;
+          let tl = Math.hypot(tx, ty);
+          if (tl < 1e-6) {
+            tx = l2 > 1e-7 ? dx2 : (l1 > 1e-7 ? dx1 : 1);
+            ty = l2 > 1e-7 ? dy2 : (l1 > 1e-7 ? dy1 : 0);
+            tl = Math.hypot(tx, ty) || 1;
+          }
+          tx /= tl;
+          ty /= tl;
+
+          // Unit 2D normal perpendicular to track direction
+          const nx = -ty;
+          const ny = tx;
+
+          lxArr[i] = cxArr[i] + nx * HALF_W;
+          lyArr[i] = cyArr[i] + ny * HALF_W;
+          rxArr[i] = cxArr[i] - nx * HALF_W;
+          ryArr[i] = cyArr[i] - ny * HALF_W;
+
+          clxArr[i] = cxArr[i] + nx * OUTER_W;
+          clyArr[i] = cyArr[i] + ny * OUTER_W;
+          crxArr[i] = cxArr[i] - nx * OUTER_W;
+          cryArr[i] = cyArr[i] - ny * OUTER_W;
+        }
+
+        return {
+          closed: closed,
+          count: sampleCount,
+          segCount: closed ? sampleCount : sampleCount - 1,
+          cx: cxArr,
+          cy: cyArr,
+          cz: czArr,
+          lx: lxArr,
+          ly: lyArr,
+          rx: rxArr,
+          ry: ryArr,
+          clx: clxArr,
+          cly: clyArr,
+          crx: crxArr,
+          cry: cryArr,
+          elevAmp: ELEV_AMPLITUDE
+        };
+      }
+
+      function destroyCircuitMapAnimation() {
+        if (typeof state.circuitAnimCleanup === "function") {
+          state.circuitAnimCleanup();
+          state.circuitAnimCleanup = null;
+        }
+      }
+
+      function initTrack3DViewer(wrap, trackInfo) {
+        const stageEl = wrap.querySelector(".circuit-3d-stage");
+        const canvas = wrap.querySelector(".circuit-3d-canvas");
+        if (!stageEl || !canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        const geom = buildTrack3DGeometry(trackInfo.data);
+        if (!geom) return;
+
+        const resetBtn = wrap.querySelector("[data-track3d-reset]");
+        const resetLabel = resetBtn ? resetBtn.querySelector("[data-track3d-reset-label]") : null;
+        const pauseBtn = wrap.querySelector("[data-track3d-pause]");
+        const pauseLabel = pauseBtn ? pauseBtn.querySelector("[data-track3d-pause-label]") : null;
+        const pauseIcon = pauseBtn ? pauseBtn.querySelector("[data-track3d-pause-icon]") : null;
+        const zoomInBtn = wrap.querySelector('[data-track3d-zoom="in"]');
+        const zoomOutBtn = wrap.querySelector('[data-track3d-zoom="out"]');
+
+        const DEFAULT_PITCH = (55 * Math.PI) / 180;
+        const DEFAULT_YAW = -0.22;
+        const MIN_PITCH = 0;
+        const MAX_PITCH = (74 * Math.PI) / 180;
+        const ZOOM_MIN = 0.6;
+        const ZOOM_MAX = 2.4;
+        const ZOOM_STEP = 1.2;
+        const CAM_DIST = 2.65;
+        const GROUND_Z = -0.095;
+        const AUTO_ROTATE_SPEED = 0.22; // rad/s
+        const LAP_DURATION_SEC = 11.5;
+
+        let destroyed = false;
+        let isVisible = true;
+        let rafId = null;
+        let lastFrameTs = 0;
+        let viewW = 0;
+        let viewH = 0;
+        let dpr = 1;
+
+        let yaw = DEFAULT_YAW;
+        let pitch = DEFAULT_PITCH;
+        let zoom = 1.0;
+        let autoRotate = true;
+        let paused = false;
+        let isTopDown = false;
+        let carProgress = 0;
+
+        // Optional smooth camera transition (for Reset / Zoom buttons)
+        let camAnim = null;
+
+        // Pointer / touch drag & pinch state
+        const activePointers = new Map();
+        let lastDragX = 0;
+        let lastDragY = 0;
+        let lastPinchDist = 0;
+
+        // Pre-allocated projection buffers (zero per-frame array churn)
+        const nPts = geom.count;
+        const pCx = new Float32Array(nPts);
+        const pCy = new Float32Array(nPts);
+        const pCz = new Float32Array(nPts);
+        const pLx = new Float32Array(nPts);
+        const pLy = new Float32Array(nPts);
+        const pRx = new Float32Array(nPts);
+        const pRy = new Float32Array(nPts);
+        const pCLx = new Float32Array(nPts);
+        const pCLy = new Float32Array(nPts);
+        const pCRx = new Float32Array(nPts);
+        const pCRy = new Float32Array(nPts);
+        const shX = new Float32Array(nPts);
+        const shY = new Float32Array(nPts);
+
+        const segCount = geom.segCount;
+        const segOrder = new Array(segCount);
+        const segDepth = new Float32Array(segCount);
+        for (let i = 0; i < segCount; i++) {
+          segOrder[i] = i;
+        }
+
+        let io = null;
+        let ro = null;
+
+        function clamp(v, lo, hi) {
+          return v < lo ? lo : (v > hi ? hi : v);
+        }
+
+        function normalizeAngleDelta(fromA, toA) {
+          let d = ((toA - fromA + Math.PI) % (Math.PI * 2) + (Math.PI * 2)) % (Math.PI * 2) - Math.PI;
+          return d;
+        }
+
+        function syncControlButtons() {
+          if (resetBtn) {
+            resetBtn.setAttribute("aria-pressed", isTopDown ? "true" : "false");
+          }
+          if (resetLabel) {
+            resetLabel.textContent = isTopDown ? "3D вид" : "Развернуть";
+          }
+          if (pauseBtn) {
+            pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+          }
+          if (pauseLabel) {
+            pauseLabel.textContent = paused ? "Пуск" : "Пауза";
+          }
+          if (pauseIcon) {
+            pauseIcon.innerHTML = paused
+              ? '<polygon points="6 4 20 12 6 20 6 4"/>'
+              : '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+          }
+          const targetZoom = camAnim ? camAnim.toZoom : zoom;
+          if (zoomInBtn) {
+            zoomInBtn.disabled = targetZoom >= ZOOM_MAX - 0.01;
+          }
+          if (zoomOutBtn) {
+            zoomOutBtn.disabled = targetZoom <= ZOOM_MIN + 0.01;
+          }
+        }
+
+        function resizeCanvas() {
+          const rect = stageEl.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width || stageEl.clientWidth || 300));
+          const h = Math.max(1, Math.round(rect.height || stageEl.clientHeight || 268));
+          const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (w === viewW && h === viewH && nextDpr === dpr) return;
+          viewW = w;
+          viewH = h;
+          dpr = nextDpr;
+          canvas.width = Math.round(viewW * dpr);
+          canvas.height = Math.round(viewH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function projectScalar(wx, wy, wz, sinY, cosY, sinP, cosP, cx, cy, scale) {
+          const rx = wx * cosY - wy * sinY;
+          const ry = wx * sinY + wy * cosY;
+          const xCam = rx;
+          const yCam = ry * cosP - wz * sinP;
+          const zCam = ry * sinP + wz * cosP;
+          const depth = Math.max(0.25, CAM_DIST - zCam);
+          const persp = CAM_DIST / depth;
+          return {
+            x: cx + xCam * scale * persp,
+            y: cy + yCam * scale * persp,
+            zCam: zCam,
+            persp: persp
+          };
+        }
+
+        function sampleTrackPoint(u) {
+          const count = geom.count;
+          let pos;
+          let i0;
+          let i1;
+          let t;
+          if (geom.closed) {
+            const uu = ((u % 1) + 1) % 1;
+            pos = uu * count;
+            i0 = Math.floor(pos) % count;
+            i1 = (i0 + 1) % count;
+            t = pos - Math.floor(pos);
+          } else {
+            const uu = clamp(u, 0, 1);
+            pos = uu * (count - 1);
+            i0 = Math.min(count - 2, Math.floor(pos));
+            i1 = i0 + 1;
+            t = pos - i0;
+          }
+          return {
+            x: geom.cx[i0] + (geom.cx[i1] - geom.cx[i0]) * t,
+            y: geom.cy[i0] + (geom.cy[i1] - geom.cy[i0]) * t,
+            z: geom.cz[i0] + (geom.cz[i1] - geom.cz[i0]) * t
+          };
+        }
+
+        function drawCheckeredSegment(i, j, rowParity) {
+          const cols = 5;
+          const x0L = pLx[i];
+          const y0L = pLy[i];
+          const x0R = pRx[i];
+          const y0R = pRy[i];
+          const x1L = pLx[j];
+          const y1L = pLy[j];
+          const x1R = pRx[j];
+          const y1R = pRy[j];
+
+          for (let c = 0; c < cols; c++) {
+            const t0 = c / cols;
+            const t1 = (c + 1) / cols;
+            const ax = x0L + (x0R - x0L) * t0;
+            const ay = y0L + (y0R - y0L) * t0;
+            const bx = x0L + (x0R - x0L) * t1;
+            const by = y0L + (y0R - y0L) * t1;
+            const cx2 = x1L + (x1R - x1L) * t1;
+            const cy2 = y1L + (y1R - y1L) * t1;
+            const dx = x1L + (x1R - x1L) * t0;
+            const dy = y1L + (y1R - y1L) * t0;
+
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(cx2, cy2);
+            ctx.lineTo(dx, dy);
+            ctx.closePath();
+            ctx.fillStyle = ((c + rowParity) % 2 === 0) ? "#f8fafc" : "#11131b";
+            ctx.fill();
+          }
+        }
+
+        function renderFrame() {
+          if (destroyed) return;
+          if (viewW <= 0 || viewH <= 0) {
+            resizeCanvas();
+            if (viewW <= 0 || viewH <= 0) return;
+          }
+
+          const w = viewW;
+          const h = viewH;
+          const cx = w * 0.5;
+          const cy = h * 0.51;
+          const sinP = Math.sin(pitch);
+          const cosP = Math.cos(pitch);
+          const sinY = Math.sin(yaw);
+          const cosY = Math.cos(yaw);
+          // Compensate vertical foreshortening when tilted so the track fills the stage nicely
+          const baseScale = Math.min(w * 0.84, h * (0.82 + 0.34 * sinP));
+          const scale = baseScale * zoom;
+
+          // 1. Dark background with soft radial gradient
+          const bgGrad = ctx.createRadialGradient(cx, h * 0.44, 8, cx, h * 0.5, Math.max(w, h) * 0.72);
+          bgGrad.addColorStop(0, "#1a1d2a");
+          bgGrad.addColorStop(0.5, "#10121b");
+          bgGrad.addColorStop(1, "#07080d");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Subtle F1-red ambient glow behind track
+          const glowGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.min(w, h) * 0.54);
+          glowGrad.addColorStop(0, "rgba(225, 6, 0, 0.09)");
+          glowGrad.addColorStop(0.6, "rgba(225, 6, 0, 0.025)");
+          glowGrad.addColorStop(1, "rgba(225, 6, 0, 0)");
+          ctx.fillStyle = glowGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          // 2. Subtle ground plane reference grid (helps perceive 3D tilt & height)
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
+          ctx.lineWidth = 1;
+          const gridHalf = 0.58;
+          const gridSteps = 6;
+          ctx.beginPath();
+          for (let g = 0; g <= gridSteps; g++) {
+            const v = -gridHalf + (g / gridSteps) * (gridHalf * 2);
+            const a1 = projectScalar(-gridHalf, v, GROUND_Z, sinY, cosY, sinP, cosP, cx, cy, scale);
+            const b1 = projectScalar(gridHalf, v, GROUND_Z, sinY, cosY, sinP, cosP, cx, cy, scale);
+            ctx.moveTo(a1.x, a1.y);
+            ctx.lineTo(b1.x, b1.y);
+
+            const a2 = projectScalar(v, -gridHalf, GROUND_Z, sinY, cosY, sinP, cosP, cx, cy, scale);
+            const b2 = projectScalar(v, gridHalf, GROUND_Z, sinY, cosY, sinP, cosP, cx, cy, scale);
+            ctx.moveTo(a2.x, a2.y);
+            ctx.lineTo(b2.x, b2.y);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // 3. Project all vertices (ribbon edges + ground shadow)
+          const shOffX = 0.015;
+          const shOffY = 0.02;
+          for (let i = 0; i < nPts; i++) {
+            const wz = geom.cz[i];
+
+            // Center
+            let wx = geom.cx[i];
+            let wy = geom.cy[i];
+            let rx = wx * cosY - wy * sinY;
+            let ry = wx * sinY + wy * cosY;
+            let yCam = ry * cosP - wz * sinP;
+            let zCam = ry * sinP + wz * cosP;
+            let persp = CAM_DIST / Math.max(0.25, CAM_DIST - zCam);
+            pCx[i] = cx + rx * scale * persp;
+            pCy[i] = cy + yCam * scale * persp;
+            pCz[i] = zCam;
+
+            // Ground shadow
+            const swx = wx + shOffX;
+            const swy = wy + shOffY;
+            rx = swx * cosY - swy * sinY;
+            ry = swx * sinY + swy * cosY;
+            yCam = ry * cosP - GROUND_Z * sinP;
+            zCam = ry * sinP + GROUND_Z * cosP;
+            persp = CAM_DIST / Math.max(0.25, CAM_DIST - zCam);
+            shX[i] = cx + rx * scale * persp;
+            shY[i] = cy + yCam * scale * persp;
+
+            // Left asphalt edge
+            wx = geom.lx[i];
+            wy = geom.ly[i];
+            rx = wx * cosY - wy * sinY;
+            ry = wx * sinY + wy * cosY;
+            yCam = ry * cosP - wz * sinP;
+            zCam = ry * sinP + wz * cosP;
+            persp = CAM_DIST / Math.max(0.25, CAM_DIST - zCam);
+            pLx[i] = cx + rx * scale * persp;
+            pLy[i] = cy + yCam * scale * persp;
+
+            // Right asphalt edge
+            wx = geom.rx[i];
+            wy = geom.ry[i];
+            rx = wx * cosY - wy * sinY;
+            ry = wx * sinY + wy * cosY;
+            yCam = ry * cosP - wz * sinP;
+            zCam = ry * sinP + wz * cosP;
+            persp = CAM_DIST / Math.max(0.25, CAM_DIST - zCam);
+            pRx[i] = cx + rx * scale * persp;
+            pRy[i] = cy + yCam * scale * persp;
+
+            // Left curb outer edge
+            wx = geom.clx[i];
+            wy = geom.cly[i];
+            rx = wx * cosY - wy * sinY;
+            ry = wx * sinY + wy * cosY;
+            yCam = ry * cosP - wz * sinP;
+            zCam = ry * sinP + wz * cosP;
+            persp = CAM_DIST / Math.max(0.25, CAM_DIST - zCam);
+            pCLx[i] = cx + rx * scale * persp;
+            pCLy[i] = cy + yCam * scale * persp;
+
+            // Right curb outer edge
+            wx = geom.crx[i];
+            wy = geom.cry[i];
+            rx = wx * cosY - wy * sinY;
+            ry = wx * sinY + wy * cosY;
+            yCam = ry * cosP - wz * sinP;
+            zCam = ry * sinP + wz * cosP;
+            persp = CAM_DIST / Math.max(0.25, CAM_DIST - zCam);
+            pCRx[i] = cx + rx * scale * persp;
+            pCRy[i] = cy + yCam * scale * persp;
+          }
+
+          // 4. Ground shadow under the elevated track
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(shX[0], shY[0]);
+          for (let i = 1; i < nPts; i++) {
+            ctx.lineTo(shX[i], shY[i]);
+          }
+          if (geom.closed) ctx.closePath();
+
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+          ctx.lineWidth = Math.max(6, 0.056 * scale);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.48)";
+          ctx.lineWidth = Math.max(3.5, 0.036 * scale);
+          ctx.stroke();
+          ctx.restore();
+
+          // 5. Depth-sort segments (Painter's algorithm: furthest first, closest last)
+          for (let i = 0; i < segCount; i++) {
+            const j = (i + 1) % nPts;
+            segDepth[i] = (pCz[i] + pCz[j]) * 0.5;
+          }
+          segOrder.sort(function (a, b) {
+            return segDepth[a] - segDepth[b];
+          });
+
+          // 6. Render curbs, asphalt gradient ribbon & start/finish checkers in depth order
+          const invElevSpan = 1 / (geom.elevAmp * 2 || 0.12);
+          for (let s = 0; s < segCount; s++) {
+            const i = segOrder[s];
+            const j = (i + 1) % nPts;
+
+            // Elevation shading factor [0..1] (hills catch slightly brighter top light)
+            const zAvg = (geom.cz[i] + geom.cz[j]) * 0.5;
+            const elevFactor = clamp((zAvg + geom.elevAmp) * invElevSpan, 0, 1);
+            const boost = Math.round(elevFactor * 22);
+
+            // Curbs: thin strips along both edges, alternating red / white every 4 segments
+            const isRedCurb = ((i >> 2) & 1) === 0;
+            const curbColor = isRedCurb
+              ? "rgb(" + (204 + Math.round(elevFactor * 34)) + "," + (14 + Math.round(elevFactor * 14)) + "," + (10 + Math.round(elevFactor * 10)) + ")"
+              : "rgb(" + (214 + Math.round(elevFactor * 34)) + "," + (220 + Math.round(elevFactor * 30)) + "," + (230 + Math.round(elevFactor * 22)) + ")";
+
+            // Left curb quad
+            ctx.beginPath();
+            ctx.moveTo(pCLx[i], pCLy[i]);
+            ctx.lineTo(pLx[i], pLy[i]);
+            ctx.lineTo(pLx[j], pLy[j]);
+            ctx.lineTo(pCLx[j], pCLy[j]);
+            ctx.closePath();
+            ctx.fillStyle = curbColor;
+            ctx.fill();
+
+            // Right curb quad
+            ctx.beginPath();
+            ctx.moveTo(pRx[i], pRy[i]);
+            ctx.lineTo(pCRx[i], pCRy[i]);
+            ctx.lineTo(pCRx[j], pCRy[j]);
+            ctx.lineTo(pRx[j], pRy[j]);
+            ctx.closePath();
+            ctx.fillStyle = curbColor;
+            ctx.fill();
+
+            // Asphalt quad with dark-grey top-highlight gradient
+            const minY = Math.min(pLy[i], pRy[i], pLy[j], pRy[j]);
+            const maxY = Math.max(pLy[i], pRy[i], pLy[j], pRy[j]);
+            const midX = (pLx[i] + pRx[i] + pLx[j] + pRx[j]) * 0.25;
+            const midR = 46 + Math.round(boost * 0.65);
+            const midG = 49 + Math.round(boost * 0.65);
+            const midB = 59 + Math.round(boost * 0.72);
+            const midAsphalt = "rgb(" + midR + "," + midG + "," + midB + ")";
+
+            let fillStyle = midAsphalt;
+            if (maxY - minY > 1.2) {
+              const aGrad = ctx.createLinearGradient(midX, minY, midX, maxY);
+              aGrad.addColorStop(0, "rgb(" + (84 + boost) + "," + (88 + boost) + "," + (102 + boost) + ")");
+              aGrad.addColorStop(0.45, midAsphalt);
+              aGrad.addColorStop(1, "rgb(" + (27 + Math.round(boost * 0.3)) + "," + (29 + Math.round(boost * 0.3)) + "," + (36 + Math.round(boost * 0.35)) + ")");
+              fillStyle = aGrad;
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(pLx[i], pLy[i]);
+            ctx.lineTo(pRx[i], pRy[i]);
+            ctx.lineTo(pRx[j], pRy[j]);
+            ctx.lineTo(pLx[j], pLy[j]);
+            ctx.closePath();
+            ctx.fillStyle = fillStyle;
+            ctx.fill();
+            // Thin stroke eliminates anti-aliasing hairline seams between adjacent quads
+            ctx.strokeStyle = midAsphalt;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+
+            // Subtle dashed racing centerline
+            if ((i & 1) === 0 && i > 1) {
+              ctx.beginPath();
+              ctx.moveTo(pCx[i], pCy[i]);
+              ctx.lineTo(pCx[j], pCy[j]);
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+
+            // Start / Finish checkered line at the beginning of the contour (2 depth-sorted rows)
+            if (i === 0) {
+              drawCheckeredSegment(i, j, 0);
+            } else if (i === 1) {
+              drawCheckeredSegment(i, j, 1);
+            }
+          }
+
+          // 7. Bolide: glowing point moving at constant arc-length speed + short glowing trail
+          const TRAIL_STEPS = 22;
+          const TRAIL_SPAN = 0.068;
+          const CAR_Z_LIFT = 0.004;
+          const trailPts = [];
+
+          for (let k = TRAIL_STEPS; k >= 0; k--) {
+            const frac = k / TRAIL_STEPS; // 1 = tail, 0 = head
+            const uSample = carProgress - frac * TRAIL_SPAN;
+            if (!geom.closed && uSample < 0) continue;
+            const pt = sampleTrackPoint(uSample);
+            const proj = projectScalar(pt.x, pt.y, pt.z + CAR_Z_LIFT, sinY, cosY, sinP, cosP, cx, cy, scale);
+            trailPts.push({ x: proj.x, y: proj.y, persp: proj.persp, t: 1 - frac });
+          }
+
+          if (trailPts.length > 1) {
+            ctx.save();
+            ctx.lineCap = "round";
+            for (let k = 1; k < trailPts.length; k++) {
+              const a = trailPts[k - 1];
+              const b = trailPts[k];
+              const alpha = b.t * b.t;
+
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = "rgba(225, 16, 8, " + (alpha * 0.65).toFixed(3) + ")";
+              ctx.lineWidth = Math.max(1.2, (1.5 + b.t * 4.2) * b.persp);
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = "rgba(255, 160, 120, " + (alpha * 0.85).toFixed(3) + ")";
+              ctx.lineWidth = Math.max(0.7, (0.6 + b.t * 1.8) * b.persp);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          if (trailPts.length > 0) {
+            const head = trailPts[trailPts.length - 1];
+            const bloomR = Math.max(9, 13.5 * head.persp);
+            const carGlow = ctx.createRadialGradient(head.x, head.y, 0.5, head.x, head.y, bloomR);
+            carGlow.addColorStop(0, "rgba(255, 255, 255, 1)");
+            carGlow.addColorStop(0.24, "rgba(255, 110, 80, 0.95)");
+            carGlow.addColorStop(0.55, "rgba(225, 6, 0, 0.48)");
+            carGlow.addColorStop(1, "rgba(225, 6, 0, 0)");
+
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, bloomR, 0, Math.PI * 2);
+            ctx.fillStyle = carGlow;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, Math.max(2.6, 3.2 * head.persp), 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+        }
+
+        function stopLoop() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastFrameTs = 0;
+        }
+
+        function needsAnimationLoop() {
+          if (destroyed || !isVisible || document.hidden) return false;
+          return !paused || camAnim !== null;
+        }
+
+        function startCameraTransition(targetYaw, targetPitch, targetZoom, durationMs) {
+          camAnim = {
+            startYaw: yaw,
+            deltaYaw: normalizeAngleDelta(yaw, targetYaw),
+            startPitch: pitch,
+            toPitch: targetPitch,
+            startZoom: zoom,
+            toZoom: targetZoom,
+            startTs: 0,
+            duration: durationMs || 360
+          };
+          syncControlButtons();
+          syncPlayback();
+        }
+
+        function tick(ts) {
+          if (destroyed || !isVisible || document.hidden) {
+            stopLoop();
+            return;
+          }
+
+          const dtSec = lastFrameTs ? Math.min((ts - lastFrameTs) / 1000, 0.08) : 0;
+          lastFrameTs = ts;
+
+          // Update smooth camera transition if active
+          if (camAnim) {
+            if (!camAnim.startTs) camAnim.startTs = ts;
+            const rawT = Math.min(1, (ts - camAnim.startTs) / camAnim.duration);
+            const ease = 1 - Math.pow(1 - rawT, 3);
+            yaw = camAnim.startYaw + camAnim.deltaYaw * ease;
+            pitch = camAnim.startPitch + (camAnim.toPitch - camAnim.startPitch) * ease;
+            zoom = camAnim.startZoom + (camAnim.toZoom - camAnim.startZoom) * ease;
+            if (rawT >= 1) {
+              camAnim = null;
+              syncControlButtons();
+            }
+          }
+
+          if (!paused) {
+            if (autoRotate && activePointers.size === 0 && !camAnim) {
+              yaw += AUTO_ROTATE_SPEED * dtSec;
+            }
+            carProgress = (carProgress + dtSec / LAP_DURATION_SEC) % 1;
+          }
+
+          renderFrame();
+
+          if (needsAnimationLoop()) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            stopLoop();
+          }
+        }
+
+        function syncPlayback() {
+          if (destroyed) return;
+          if (needsAnimationLoop()) {
+            if (rafId === null) {
+              lastFrameTs = 0;
+              rafId = requestAnimationFrame(tick);
+            }
+          } else {
+            stopLoop();
+          }
+        }
+
+        function getPinchDistance() {
+          const pts = Array.from(activePointers.values());
+          if (pts.length < 2) return 0;
+          return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        }
+
+        function handlePointerDown(e) {
+          if (destroyed) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          try {
+            canvas.setPointerCapture(e.pointerId);
+          } catch (err) {
+            // Ignore capture errors
+          }
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          autoRotate = false;
+          camAnim = null;
+
+          if (activePointers.size === 1) {
+            lastDragX = e.clientX;
+            lastDragY = e.clientY;
+            canvas.classList.add("is-dragging");
+          } else if (activePointers.size === 2) {
+            lastPinchDist = getPinchDistance();
+          }
+        }
+
+        function handlePointerMove(e) {
+          if (destroyed || !activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (activePointers.size === 1) {
+            const dx = e.clientX - lastDragX;
+            const dy = e.clientY - lastDragY;
+            lastDragX = e.clientX;
+            lastDragY = e.clientY;
+
+            yaw -= dx * 0.0085;
+            pitch = clamp(pitch - dy * 0.0065, MIN_PITCH, MAX_PITCH);
+
+            if (isTopDown && (pitch > 0.06 || Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+              isTopDown = false;
+              syncControlButtons();
+            }
+            renderFrame();
+          } else if (activePointers.size >= 2) {
+            const dist = getPinchDistance();
+            if (lastPinchDist > 4 && dist > 4) {
+              zoom = clamp(zoom * (dist / lastPinchDist), ZOOM_MIN, ZOOM_MAX);
+              syncControlButtons();
+              renderFrame();
+            }
+            lastPinchDist = dist;
+          }
+        }
+
+        function handlePointerUp(e) {
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.delete(e.pointerId);
+          if (activePointers.size === 1) {
+            const remaining = activePointers.values().next().value;
+            lastDragX = remaining.x;
+            lastDragY = remaining.y;
+            lastPinchDist = 0;
+          } else if (activePointers.size === 0) {
+            lastPinchDist = 0;
+            canvas.classList.remove("is-dragging");
+          }
+        }
+
+        function handleResetClick() {
+          if (destroyed) return;
+          autoRotate = false;
+          if (!isTopDown) {
+            isTopDown = true;
+            startCameraTransition(0, 0, 1.0, 380);
+          } else {
+            isTopDown = false;
+            startCameraTransition(DEFAULT_YAW, DEFAULT_PITCH, 1.0, 380);
+          }
+        }
+
+        function handlePauseClick() {
+          if (destroyed) return;
+          paused = !paused;
+          syncControlButtons();
+          if (paused) {
+            renderFrame();
+          }
+          syncPlayback();
+        }
+
+        function handleZoomInClick() {
+          if (destroyed) return;
+          const baseZoom = camAnim ? camAnim.toZoom : zoom;
+          const nextZoom = clamp(baseZoom * ZOOM_STEP, ZOOM_MIN, ZOOM_MAX);
+          const targetYaw = camAnim ? camAnim.startYaw + camAnim.deltaYaw : yaw;
+          const targetPitch = camAnim ? camAnim.toPitch : pitch;
+          startCameraTransition(targetYaw, targetPitch, nextZoom, 220);
+        }
+
+        function handleZoomOutClick() {
+          if (destroyed) return;
+          const baseZoom = camAnim ? camAnim.toZoom : zoom;
+          const nextZoom = clamp(baseZoom / ZOOM_STEP, ZOOM_MIN, ZOOM_MAX);
+          const targetYaw = camAnim ? camAnim.startYaw + camAnim.deltaYaw : yaw;
+          const targetPitch = camAnim ? camAnim.toPitch : pitch;
+          startCameraTransition(targetYaw, targetPitch, nextZoom, 220);
+        }
+
+        function handleResize() {
+          if (destroyed) return;
+          resizeCanvas();
+          renderFrame();
+        }
+
+        function handleVisibilityChange() {
+          syncPlayback();
+        }
+
+        canvas.addEventListener("pointerdown", handlePointerDown);
+        canvas.addEventListener("pointermove", handlePointerMove);
+        canvas.addEventListener("pointerup", handlePointerUp);
+        canvas.addEventListener("pointercancel", handlePointerUp);
+        if (resetBtn) resetBtn.addEventListener("click", handleResetClick);
+        if (pauseBtn) pauseBtn.addEventListener("click", handlePauseClick);
+        if (zoomInBtn) zoomInBtn.addEventListener("click", handleZoomInClick);
+        if (zoomOutBtn) zoomOutBtn.addEventListener("click", handleZoomOutClick);
+        window.addEventListener("resize", handleResize);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
+        if (typeof ResizeObserver !== "undefined") {
+          ro = new ResizeObserver(handleResize);
+          ro.observe(stageEl);
+        }
+
+        if (typeof IntersectionObserver !== "undefined") {
+          isVisible = false;
+          io = new IntersectionObserver(
+            function (entries) {
+              if (!entries || !entries[0]) return;
+              isVisible = Boolean(entries[0].isIntersecting);
+              if (isVisible) {
+                resizeCanvas();
+                renderFrame();
+              }
+              syncPlayback();
+            },
+            { threshold: 0.05 }
+          );
+          io.observe(wrap);
+        }
+
+        state.circuitAnimCleanup = function () {
+          destroyed = true;
+          stopLoop();
+          if (io) {
+            io.disconnect();
+            io = null;
+          }
+          if (ro) {
+            ro.disconnect();
+            ro = null;
+          }
+          canvas.removeEventListener("pointerdown", handlePointerDown);
+          canvas.removeEventListener("pointermove", handlePointerMove);
+          canvas.removeEventListener("pointerup", handlePointerUp);
+          canvas.removeEventListener("pointercancel", handlePointerUp);
+          if (resetBtn) resetBtn.removeEventListener("click", handleResetClick);
+          if (pauseBtn) pauseBtn.removeEventListener("click", handlePauseClick);
+          if (zoomInBtn) zoomInBtn.removeEventListener("click", handleZoomInClick);
+          if (zoomOutBtn) zoomOutBtn.removeEventListener("click", handleZoomOutClick);
+          window.removeEventListener("resize", handleResize);
+          document.removeEventListener("visibilitychange", handleVisibilityChange);
+        };
+
+        syncControlButtons();
+        resizeCanvas();
+        renderFrame();
+
+        if (typeof IntersectionObserver === "undefined") {
+          syncPlayback();
+        }
+      }
+
+      function initCircuitMapAnimation() {
+        destroyCircuitMapAnimation();
+
+        const wrap = panels.detail.querySelector(".circuit-map-wrap");
+        if (!wrap) return;
+
+        // 3D Canvas mode when track outline data is available in window.TRACKS
+        const canvasEl = wrap.querySelector(".circuit-3d-canvas");
+        if (canvasEl) {
+          const cid = wrap.getAttribute("data-track3d-id") || "";
+          const trackInfo = getTrackDataForCircuit({ circuitId: cid });
+          if (trackInfo) {
+            initTrack3DViewer(wrap, trackInfo);
+            return;
+          }
+        }
+
+        // Fallback mode: Wikipedia image when no 3D data exists in window.TRACKS
+        const mediaEl = wrap.querySelector(".circuit-map-media");
+        const imgEl = wrap.querySelector(".circuit-map-img");
+        const dotEl = wrap.querySelector(".circuit-dot");
+        if (!mediaEl || !imgEl || !dotEl) return;
+
+        const FRAME_INTERVAL_MS = 1000 / 30;
+        const ANGULAR_SPEED = (Math.PI * 2) / 6000;
+
+        let destroyed = false;
+        let isVisible = true;
+        let rafId = null;
+        let lastFrameTs = 0;
+        let angle = 0;
+        let boxW = 0;
+        let boxH = 0;
+        let dotReady = false;
+        let io = null;
+        let ro = null;
+
+        function measureBounds() {
+          boxW = mediaEl.clientWidth || imgEl.clientWidth || 0;
+          boxH = mediaEl.clientHeight || imgEl.clientHeight || 0;
+        }
+
+        function stopLoop() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastFrameTs = 0;
+        }
+
+        function tick(ts) {
+          if (destroyed || !isVisible || document.hidden) {
+            stopLoop();
+            return;
+          }
+
+          rafId = requestAnimationFrame(tick);
+
+          if (lastFrameTs && ts - lastFrameTs < FRAME_INTERVAL_MS) {
+            return;
+          }
+
+          const dt = lastFrameTs ? Math.min(ts - lastFrameTs, 100) : 0;
+          lastFrameTs = ts;
+
+          if (boxW <= 0 || boxH <= 0) {
+            measureBounds();
+            if (boxW <= 0 || boxH <= 0) return;
+          }
+
+          angle = (angle + dt * ANGULAR_SPEED) % (Math.PI * 2);
+          const cx = boxW * 0.5;
+          const cy = boxH * 0.5;
+          const padX = Math.min(14, cx * 0.14);
+          const padY = Math.min(14, cy * 0.14);
+          const rx = Math.max(4, cx - padX);
+          const ry = Math.max(4, cy - padY);
+          const x = cx + rx * Math.cos(angle);
+          const y = cy + ry * Math.sin(angle);
+
+          dotEl.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,2px)";
+          if (!dotReady) {
+            dotReady = true;
+            dotEl.classList.add("is-ready");
+          }
+        }
+
+        function syncPlayback() {
+          if (destroyed) return;
+          const active = isVisible && !document.hidden;
+          wrap.classList.toggle("is-paused", !active);
+          if (active) {
+            if (rafId === null) {
+              lastFrameTs = 0;
+              rafId = requestAnimationFrame(tick);
+            }
+          } else {
+            stopLoop();
+          }
+        }
+
+        function handleImgLoad() {
+          if (destroyed) return;
+          measureBounds();
+          syncPlayback();
+        }
+
+        function handleImgError() {
+          if (destroyed) return;
+          const card = wrap.closest(".card");
+          destroyCircuitMapAnimation();
+          wrap.remove();
+          if (card && !card.querySelector(".specs-grid")) {
+            card.remove();
+          }
+        }
+
+        function handleResize() {
+          if (destroyed) return;
+          measureBounds();
+        }
+
+        function handleVisibilityChange() {
+          syncPlayback();
+        }
+
+        imgEl.addEventListener("load", handleImgLoad);
+        imgEl.addEventListener("error", handleImgError);
+        window.addEventListener("resize", handleResize);
+        document.addEventListener("visibilitychange", handleVisibilityChange);
+
+        if (typeof ResizeObserver !== "undefined") {
+          ro = new ResizeObserver(handleResize);
+          ro.observe(mediaEl);
+        }
+
+        if (typeof IntersectionObserver !== "undefined") {
+          isVisible = false;
+          wrap.classList.add("is-paused");
+          io = new IntersectionObserver(
+            function (entries) {
+              if (!entries || !entries[0]) return;
+              isVisible = Boolean(entries[0].isIntersecting);
+              syncPlayback();
+            },
+            { threshold: 0.05 }
+          );
+          io.observe(wrap);
+        }
+
+        state.circuitAnimCleanup = function () {
+          destroyed = true;
+          stopLoop();
+          if (io) {
+            io.disconnect();
+            io = null;
+          }
+          if (ro) {
+            ro.disconnect();
+            ro = null;
+          }
+          imgEl.removeEventListener("load", handleImgLoad);
+          imgEl.removeEventListener("error", handleImgError);
+          window.removeEventListener("resize", handleResize);
+          document.removeEventListener("visibilitychange", handleVisibilityChange);
+        };
+
+        if (imgEl.complete) {
+          if (imgEl.naturalWidth > 0) {
+            measureBounds();
+          } else {
+            handleImgError();
+            return;
+          }
+        }
+
+        if (typeof IntersectionObserver === "undefined") {
+          syncPlayback();
+        }
+      }
+
+      function toggleCircuitMapFlat() {
+        const wrap = panels.detail.querySelector(".circuit-map-wrap");
+        if (!wrap) return;
+        const plane = wrap.querySelector(".circuit-map-plane");
+        const btn = wrap.querySelector("[data-circuit-toggle]");
+        const label = btn ? btn.querySelector("[data-circuit-toggle-label]") : null;
+
+        state.circuitMapFlat = !state.circuitMapFlat;
+
+        if (state.circuitMapFlat) {
+          if (plane) {
+            const currentTransform = window.getComputedStyle(plane).transform;
+            plane.style.animation = "none";
+            plane.style.transform = currentTransform && currentTransform !== "none" ? currentTransform : "rotateZ(0deg)";
+            void plane.offsetHeight;
+            plane.style.transform = "rotateZ(0deg)";
+          }
+          wrap.classList.add("is-flat");
+          if (btn) btn.setAttribute("aria-pressed", "true");
+          if (label) label.textContent = "Вернуть 3D";
+        } else {
+          wrap.classList.remove("is-flat");
+          if (plane) {
+            plane.style.transform = "";
+            plane.style.animation = "";
+          }
+          if (btn) btn.setAttribute("aria-pressed", "false");
+          if (label) label.textContent = "Развернуть";
+        }
+      }
+
+      function buildWikiSpecsHtml(wikiState) {
+        if (wikiState.loading) {
+          return (
+            '<div class="inline-loading">' +
+              '<div class="spinner-sm" aria-hidden="true"></div>' +
+              '<span>Загружаем характеристики трассы из Wikipedia…</span>' +
+            '</div>'
+          );
+        }
+        const wiki = wikiState.data;
+        if (!wiki || !wiki.specs) return "";
+        const specs = wiki.specs;
+        const specItems = WIKI_SPEC_FIELDS.reduce(function (acc, field) {
+          const val = specs[field.key];
+          if (!val) return acc;
+          let displayVal = val;
+          if (field.suffix && !/(?:км|km)\b/i.test(displayVal)) {
+            displayVal = displayVal + field.suffix;
+          }
+          const wideClass = displayVal.length > 26 ? " is-wide" : "";
+          acc.push(
+            '<div class="spec-item' + wideClass + '">' +
+              '<div class="spec-label">' + escapeHtml(field.label) + '</div>' +
+              '<div class="spec-value">' + escapeHtml(displayVal) + '</div>' +
+            '</div>'
+          );
+          return acc;
+        }, []);
+        return specItems.length > 0 ? '<div class="specs-grid">' + specItems.join("") + '</div>' : "";
+      }
+
+      function renderTrack3DFigureHtml(circuitName, trackId) {
+        return (
+          '<figure class="circuit-map-wrap is-3d" data-track3d-id="' + escapeHtml(trackId) + '">' +
+            '<div class="circuit-map-toolbar">' +
+              '<span class="circuit-map-name">' + escapeHtml(circuitName) + '</span>' +
+              '<div class="circuit-controls">' +
+                '<button type="button" class="circuit-toggle-btn" data-track3d-reset="1" aria-pressed="false" title="Сбросить камеру на вид сверху">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<polyline points="15 3 21 3 21 9"/>' +
+                    '<polyline points="9 21 3 21 3 15"/>' +
+                    '<line x1="21" y1="3" x2="14" y2="10"/>' +
+                    '<line x1="3" y1="21" x2="10" y2="14"/>' +
+                  '</svg>' +
+                  '<span data-track3d-reset-label>Развернуть</span>' +
+                '</button>' +
+                '<button type="button" class="circuit-toggle-btn is-secondary" data-track3d-pause="1" aria-pressed="false" title="Остановить или запустить анимацию">' +
+                  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-track3d-pause-icon>' +
+                    '<rect x="6" y="4" width="4" height="16" rx="1"/>' +
+                    '<rect x="14" y="4" width="4" height="16" rx="1"/>' +
+                  '</svg>' +
+                  '<span data-track3d-pause-label>Пауза</span>' +
+                '</button>' +
+                '<div class="circuit-zoom-group" role="group" aria-label="Масштаб 3D-трассы">' +
+                  '<button type="button" class="circuit-zoom-btn" data-track3d-zoom="out" aria-label="Уменьшить масштаб">−</button>' +
+                  '<button type="button" class="circuit-zoom-btn" data-track3d-zoom="in" aria-label="Увеличить масштаб">+</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="circuit-3d-stage">' +
+              '<canvas class="circuit-3d-canvas" aria-label="Интерактивная 3D-схема трассы ' + escapeHtml(circuitName) + '"></canvas>' +
+              '<span class="circuit-3d-note" aria-hidden="true">высота условная</span>' +
+            '</div>' +
+            '<figcaption class="circuit-map-caption">высота условная · ведите пальцем для вращения</figcaption>' +
+          '</figure>'
+        );
+      }
+
+      function renderWikiSectionHtml(race, wikiState) {
+        const circuit = race.Circuit || {};
+        const trackInfo = getTrackDataForCircuit(circuit);
+        const wiki = wikiState.data;
+        const circuitName = circuit.circuitName || (wiki && wiki.title) || "Трасса";
+
+        // When 3D geometry is available in window.TRACKS, render interactive 3D canvas immediately
+        if (trackInfo) {
+          const specsHtml = buildWikiSpecsHtml(wikiState);
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 12px">' +
+                '<h3 class="section-title">Трасса и характеристики</h3>' +
+                '<span class="section-meta">3D · OSM</span>' +
+              '</div>' +
+              renderTrack3DFigureHtml(circuitName, trackInfo.id) +
+              '<div id="detail-wiki-specs-slot">' + specsHtml + '</div>' +
+            '</div>'
+          );
+        }
+
+        // Fallback when track has no data in window.TRACKS: Wikipedia image + "3D пока недоступно"
+        if (wikiState.loading) {
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 10px">' +
+                '<h3 class="section-title">Трасса и характеристики</h3>' +
+              '</div>' +
+              '<div class="inline-loading">' +
+                '<div class="spinner-sm" aria-hidden="true"></div>' +
+                '<span>Загружаем схему и характеристики трассы из Wikipedia…</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (!wiki) {
+          return "";
+        }
+
+        const specsHtml = buildWikiSpecsHtml(wikiState);
+        const hasMap = Boolean(wiki.thumbnail);
+        const hasSpecs = Boolean(specsHtml);
+
+        if (!hasMap && !hasSpecs) {
+          return "";
+        }
+
+        const isFlat = Boolean(state.circuitMapFlat);
+        const imgClass = isSvgThumbnailUrl(wiki.thumbnail)
+          ? "circuit-map-img is-svg-map"
+          : "circuit-map-img";
+        const planeStyle = isFlat ? ' style="animation:none;transform:rotateZ(0deg)"' : "";
+        const mapHtml = hasMap
+          ? (
+            '<figure class="circuit-map-wrap' + (isFlat ? " is-flat" : "") + '">' +
+              '<div class="circuit-map-toolbar">' +
+                '<span class="circuit-map-name">' + escapeHtml(circuitName) + '</span>' +
+                '<button type="button" class="circuit-toggle-btn" data-circuit-toggle="1" aria-pressed="' + (isFlat ? "true" : "false") + '">' +
+                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<polyline points="15 3 21 3 21 9"/>' +
+                    '<polyline points="9 21 3 21 3 15"/>' +
+                    '<line x1="21" y1="3" x2="14" y2="10"/>' +
+                    '<line x1="3" y1="21" x2="10" y2="14"/>' +
+                  '</svg>' +
+                  '<span data-circuit-toggle-label>' + (isFlat ? "Вернуть 3D" : "Развернуть") + '</span>' +
+                '</button>' +
+              '</div>' +
+              '<div class="circuit-map-stage">' +
+                '<div class="circuit-map-tilt">' +
+                  '<div class="circuit-map-plane"' + planeStyle + '>' +
+                    '<div class="circuit-map-media">' +
+                      '<img class="' + imgClass + '" src="' + escapeHtml(wiki.thumbnail) + '" alt="Схема трассы ' + escapeHtml(circuitName) + '" decoding="async">' +
+                      '<span class="circuit-dot" aria-hidden="true"></span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<figcaption class="circuit-map-caption">3D пока недоступно · схема трассы — Wikipedia</figcaption>' +
+            '</figure>'
+          )
+          : "";
+
+        return (
+          '<div class="card">' +
+            '<div class="section-head" style="margin:0 0 12px">' +
+              '<h3 class="section-title">Трасса и характеристики</h3>' +
+              '<span class="section-meta">Wikipedia</span>' +
+            '</div>' +
+            mapHtml +
+            specsHtml +
+          '</div>'
+        );
+      }
+
+      function renderDetailResultsHtml(race, resultsState, wikiData) {
+        const past = isRacePast(race);
+
+        if (!past) {
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 10px">' +
+                '<h3 class="section-title">Результаты гонки</h3>' +
+              '</div>' +
+              '<div class="future-notice">Гонка ещё не состоялась</div>' +
+            '</div>'
+          );
+        }
+
+        if (resultsState.loading) {
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 10px">' +
+                '<h3 class="section-title">Результаты гонки</h3>' +
+              '</div>' +
+              '<div class="inline-loading">' +
+                '<div class="spinner-sm" aria-hidden="true"></div>' +
+                '<span>Загружаем результаты этапа…</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (resultsState.error) {
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 10px">' +
+                '<h3 class="section-title">Результаты гонки</h3>' +
+              '</div>' +
+              '<div class="future-notice">Не удалось загрузить результаты: ' + escapeHtml(resultsState.error) + '</div>' +
+            '</div>'
+          );
+        }
+
+        const raceData = resultsState.data;
+        const results = raceData && Array.isArray(raceData.Results) ? raceData.Results : [];
+
+        if (results.length === 0) {
+          return (
+            '<div class="card">' +
+              '<div class="section-head" style="margin:0 0 10px">' +
+                '<h3 class="section-title">Результаты гонки</h3>' +
+              '</div>' +
+              '<div class="future-notice">Гонка ещё не состоялась</div>' +
+            '</div>'
+          );
+        }
+
+        const podium = results.slice(0, 3);
+        const top10 = results.slice(0, 10);
+        const fastestLap = findFastestLap(results);
+        const lengthKm = wikiData && wikiData.specs ? wikiData.specs.length_km : null;
+        const avgSpeed = calcAverageSpeedKmh(results[0], lengthKm);
+
+        let highlightsHtml = "";
+        if (fastestLap || avgSpeed) {
+          highlightsHtml = '<div class="highlights-grid">';
+          if (fastestLap) {
+            const flSub = [
+              fastestLap.driverName,
+              fastestLap.lap ? "круг " + fastestLap.lap : ""
+            ].filter(Boolean).join(" · ");
+            highlightsHtml +=
+              '<div class="highlight-box">' +
+                '<div class="highlight-main">' +
+                  '<div class="highlight-label">Лучший круг гонки</div>' +
+                  '<div class="highlight-sub">' + escapeHtml(flSub) + '</div>' +
+                '</div>' +
+                '<div class="highlight-val">' + escapeHtml(fastestLap.time) + '</div>' +
+              '</div>';
+          }
+          if (avgSpeed) {
+            highlightsHtml +=
+              '<div class="highlight-box is-speed">' +
+                '<div class="highlight-main">' +
+                  '<div class="highlight-label">Средняя скорость победителя</div>' +
+                  '<div class="highlight-sub">' +
+                    escapeHtml(avgSpeed.laps + " кр. × " + avgSpeed.lengthKm + " км · " + avgSpeed.timeStr) +
+                  '</div>' +
+                '</div>' +
+                '<div class="highlight-val">' + escapeHtml(avgSpeed.speedText) + ' км/ч</div>' +
+              '</div>';
+          }
+          highlightsHtml += '</div>';
+        }
+
+        const podiumHtml =
+          '<div class="sub-heading">Подиум (1–3)</div>' +
+          '<div class="podium-list" style="margin-top:0">' +
+            podium.map(function (res, idx) {
+              const pos = res.position || String(idx + 1);
+              const drv = res.Driver || {};
+              const fullName = [drv.givenName, drv.familyName].filter(Boolean).join(" ") || "Пилот";
+              const consName = (res.Constructor && res.Constructor.name) || "Команда";
+              const finishTime = (res.Time && res.Time.time) || res.status || "";
+              const pts = res.points ? "+" + res.points + " очк." : "";
+              return (
+                '<div class="podium-item pos-' + escapeHtml(pos) + '">' +
+                  '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
+                  '<div class="row-main">' +
+                    '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
+                    '<div class="row-sub">' + escapeHtml(consName) + '</div>' +
+                  '</div>' +
+                  '<div class="row-right">' +
+                    '<div class="row-metric">' + escapeHtml(finishTime) + '</div>' +
+                    (pts ? '<div class="row-metric-sub">' + escapeHtml(pts) + '</div>' : '') +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>';
+
+        const top10Html =
+          '<div class="sub-heading">Топ-10 гонки</div>' +
+          '<div class="results-table-list">' +
+            top10.map(function (res, idx) {
+              const pos = res.position || String(idx + 1);
+              const posClass = Number(pos) <= 3 ? " pos-" + pos : "";
+              const drv = res.Driver || {};
+              const fullName = [drv.givenName, drv.familyName].filter(Boolean).join(" ") || "Пилот";
+              const cons = res.Constructor || {};
+              const color = getTeamColor(cons.constructorId);
+              const pts = res.points != null ? String(res.points) : "0";
+              const laps = res.laps != null ? String(res.laps) : "—";
+              return (
+                '<div class="result-row' + posClass + '">' +
+                  '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
+                  '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
+                  '<div class="row-main">' +
+                    '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
+                    '<div class="row-sub">' + escapeHtml(cons.name || "Команда") + '</div>' +
+                  '</div>' +
+                  '<div class="result-metrics">' +
+                    '<div class="result-pts">' + escapeHtml(pts) + ' <span class="pts-unit">очк</span></div>' +
+                    '<div class="result-laps">' + escapeHtml(laps) + ' кр.</div>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>';
+
+        return (
+          '<div class="card">' +
+            '<div class="section-head" style="margin:0 0 12px">' +
+              '<h3 class="section-title">Результаты гонки</h3>' +
+              '<span class="section-meta">Этап ' + escapeHtml(race.round || "") + '</span>' +
+            '</div>' +
+            highlightsHtml +
+            podiumHtml +
+            top10Html +
+          '</div>'
+        );
+      }
+
+      function renderDetailPanel(race, wikiState, resultsState) {
+        destroyCircuitMapAnimation();
+        const circuit = race.Circuit || {};
+        const loc = circuit.Location || {};
+        const dt = formatKyivDateTime(race.date, race.time);
+        const past = isRacePast(race);
+        const countryLine = [loc.locality, loc.country].filter(Boolean).join(", ") || "Страна уточняется";
+
+        const statusBadge = past
+          ? '<span class="badge badge-muted">Прошла</span>'
+          : '<span class="badge badge-red"><span class="badge-dot"></span>Предстоящая гонка</span>';
+
+        let actionButtonsHtml = "";
+        if (loc.lat != null && loc.long != null && String(loc.lat).trim() !== "" && String(loc.long).trim() !== "") {
+          const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(String(loc.lat) + "," + String(loc.long));
+          actionButtonsHtml +=
+            '<a class="btn-link btn-link-primary" href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer">' +
+              '<span class="btn-link-left">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
+                  '<circle cx="12" cy="10" r="3"/>' +
+                '</svg>' +
+                '<span>Карта в Google Maps</span>' +
+              '</span>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+                '<polyline points="15 3 21 3 21 9"/>' +
+                '<line x1="10" y1="14" x2="21" y2="3"/>' +
+              '</svg>' +
+            '</a>';
+        }
+
+        const wikiUrl = circuit.url || race.url || "";
+        if (wikiUrl) {
+          actionButtonsHtml +=
+            '<a class="btn-link" href="' + escapeHtml(wikiUrl) + '" target="_blank" rel="noopener noreferrer">' +
+              '<span class="btn-link-left">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<circle cx="12" cy="12" r="10"/>' +
+                  '<line x1="2" y1="12" x2="22" y2="12"/>' +
+                  '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>' +
+                '</svg>' +
+                '<span>Статья в Wikipedia</span>' +
+              '</span>' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+                '<polyline points="15 3 21 3 21 9"/>' +
+                '<line x1="10" y1="14" x2="21" y2="3"/>' +
+              '</svg>' +
+            '</a>';
+        }
+
+        actionButtonsHtml +=
+          '<button type="button" class="btn-top" data-scroll-top="1">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<line x1="12" y1="19" x2="12" y2="5"/>' +
+              '<polyline points="5 12 12 5 19 12"/>' +
+            '</svg>' +
+            '<span>Наверх</span>' +
+          '</button>';
+
+        panels.detail.innerHTML =
+          '<div class="detail-topbar">' +
+            '<button type="button" class="btn-back" data-detail-back="1">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<polyline points="15 18 9 12 15 6"/>' +
+              '</svg>' +
+              '<span>Назад</span>' +
+            '</button>' +
+            '<span class="badge badge-muted">Этап ' + escapeHtml(race.round || "—") + (race.season ? " · " + escapeHtml(race.season) : "") + '</span>' +
+          '</div>' +
+
+          '<div class="card card-hero">' +
+            '<div class="hero-top">' +
+              statusBadge +
+              '<span class="badge badge-muted">Этап №' + escapeHtml(race.round || "—") + '</span>' +
+            '</div>' +
+            '<h2 class="hero-title">' + escapeHtml(race.raceName || "Гран-при Формулы 1") + '</h2>' +
+            '<div class="meta-list" style="margin-bottom:0">' +
+              '<div class="meta-item">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>' +
+                  '<line x1="4" y1="22" x2="4" y2="15"/>' +
+                '</svg>' +
+                '<span>Трасса: <span class="meta-strong">' + escapeHtml(circuit.circuitName || "Уточняется") + '</span></span>' +
+              '</div>' +
+              '<div class="meta-item">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
+                  '<circle cx="12" cy="10" r="3"/>' +
+                '</svg>' +
+                '<span>Страна: <span class="meta-strong">' + escapeHtml(countryLine) + '</span></span>' +
+              '</div>' +
+              '<div class="meta-item">' +
+                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                  '<rect x="3" y="4" width="18" height="18" rx="2"/>' +
+                  '<line x1="16" y1="2" x2="16" y2="6"/>' +
+                  '<line x1="8" y1="2" x2="8" y2="6"/>' +
+                  '<line x1="3" y1="10" x2="21" y2="10"/>' +
+                '</svg>' +
+                '<span>Дата и время: <span class="meta-strong">' + escapeHtml(dt.fullText) + '</span></span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div id="detail-wiki-slot">' + renderWikiSectionHtml(race, wikiState) + '</div>' +
+          '<div id="detail-results-slot">' + renderDetailResultsHtml(race, resultsState, wikiState.data) + '</div>' +
+
+          '<div class="card">' +
+            '<div class="actions-grid" style="margin-top:0">' +
+              actionButtonsHtml +
+            '</div>' +
+          '</div>';
+
+        initCircuitMapAnimation();
+      }
+
+      function updateDetailWikiSlot(race, wikiState, resultsState) {
+        const wikiSlot = document.getElementById("detail-wiki-slot");
+        if (wikiSlot) {
+          const trackInfo = getTrackDataForCircuit(race.Circuit);
+          const mounted3D = wikiSlot.querySelector(".circuit-map-wrap.is-3d");
+          const specsSlot = document.getElementById("detail-wiki-specs-slot");
+          if (trackInfo && mounted3D && mounted3D.getAttribute("data-track3d-id") === trackInfo.id && specsSlot) {
+            // Keep the live 3D canvas running smoothly while updating only Wikipedia specs
+            specsSlot.innerHTML = buildWikiSpecsHtml(wikiState);
+          } else {
+            destroyCircuitMapAnimation();
+            wikiSlot.innerHTML = renderWikiSectionHtml(race, wikiState);
+            initCircuitMapAnimation();
+          }
+        }
+        const resultsSlot = document.getElementById("detail-results-slot");
+        if (resultsSlot) {
+          resultsSlot.innerHTML = renderDetailResultsHtml(race, resultsState, wikiState.data);
+        }
+      }
+
+      function updateDetailResultsSlot(race, resultsState, wikiData) {
+        const resultsSlot = document.getElementById("detail-results-slot");
+        if (resultsSlot) {
+          resultsSlot.innerHTML = renderDetailResultsHtml(race, resultsState, wikiData);
+        }
+      }
+
+      function setTelegramBackButton(visible) {
+        try {
+          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
+            if (visible) {
+              window.Telegram.WebApp.BackButton.show();
+            } else {
+              window.Telegram.WebApp.BackButton.hide();
+            }
+          }
+        } catch (e) {
+          // Ignore outside Telegram WebView
+        }
+      }
+
+      function closeRaceDetail() {
+        destroyCircuitMapAnimation();
+        state.detailRace = null;
+        state.circuitMapFlat = false;
+        state.detailRequestId++;
+        state.loading.detail = false;
+        setRefreshLoading();
+        setTelegramBackButton(false);
+
+        Object.keys(panels).forEach(function (key) {
+          panels[key].classList.toggle("is-active", key === "calendar");
+        });
+
+        window.scrollTo(0, state.calendarScrollY || 0);
+      }
+
+      async function openRaceDetail(race, force) {
+        if (!race) return;
+
+        if (!state.detailRace) {
+          state.calendarScrollY = window.scrollY || 0;
+        }
+
+        stopCountdown();
+        destroyCircuitMapAnimation();
+        state.detailRace = race;
+        state.circuitMapFlat = false;
+        const reqId = ++state.detailRequestId;
+        state.loading.detail = true;
+        setRefreshLoading();
+        setTelegramBackButton(true);
+
+        Object.keys(panels).forEach(function (key) {
+          panels[key].classList.toggle("is-active", key === "detail");
+        });
+        window.scrollTo(0, 0);
+
+        const circuitUrl = race.Circuit && race.Circuit.url ? race.Circuit.url : "";
+        const past = isRacePast(race);
+
+        const wikiState = { loading: Boolean(circuitUrl), data: null };
+        const resultsState = { loading: past, data: null, error: null };
+
+        renderDetailPanel(race, wikiState, resultsState);
+
+        const tasks = [];
+
+        if (circuitUrl) {
+          tasks.push(
+            fetchWikiCircuit(circuitUrl, Boolean(force)).then(function (wikiData) {
+              if (reqId !== state.detailRequestId) return;
+              wikiState.loading = false;
+              wikiState.data = wikiData;
+              updateDetailWikiSlot(race, wikiState, resultsState);
+            })
+          );
+        }
+
+        if (past) {
+          tasks.push(
+            fetchRoundResults(race.round, Boolean(force))
+              .then(function (raceWithResults) {
+                if (reqId !== state.detailRequestId) return;
+                resultsState.loading = false;
+                resultsState.data = raceWithResults;
+                updateDetailResultsSlot(race, resultsState, wikiState.data);
+              })
+              .catch(function (err) {
+                if (reqId !== state.detailRequestId) return;
+                resultsState.loading = false;
+                resultsState.error = err && err.message ? err.message : "Ошибка сети";
+                updateDetailResultsSlot(race, resultsState, wikiState.data);
+              })
+          );
+        }
+
+        try {
+          await Promise.all(tasks);
+        } finally {
+          if (reqId === state.detailRequestId) {
+            state.loading.detail = false;
+            setRefreshLoading();
+          }
+        }
+      }
+
+      function setRefreshLoading() {
+        const anyLoading = state.loading.next || state.loading.calendar || state.loading.standings || state.loading.detail;
+        btnRefresh.disabled = anyLoading;
+        btnRefresh.classList.toggle("is-loading", anyLoading);
+      }
+
+      async function loadNextTab(force) {
+        if (!force && state.cache.next) {
+          renderNextPanel(state.cache.next);
+          return;
+        }
+        if (state.loading.next) return;
+        state.loading.next = true;
+        setRefreshLoading();
+        renderLoading(panels.next, "Загружаем данные о следующей гонке и последних результатах…");
+
+        try {
+          const nextData = await fetchJson(API.next);
+          let lastData = null;
+          try {
+            lastData = await fetchJson(API.lastResults);
+          } catch (lastErr) {
+            // Do not crash next-race view if last results fail independently
+            console.warn("Не удалось загрузить результаты последней гонки:", lastErr);
+          }
+          state.cache.next = { nextData: nextData, lastData: lastData };
+          renderNextPanel(state.cache.next);
+        } catch (err) {
+          console.error("Ошибка загрузки вкладки «Гонка»:", err);
+          renderError(panels.next, err && err.message ? err.message : "Ошибка сети", "next");
+        } finally {
+          state.loading.next = false;
+          setRefreshLoading();
+        }
+      }
+
+      async function loadCalendarTab(force) {
+        if (!force && state.cache.calendar) {
+          renderCalendarPanel(state.cache.calendar);
+          return;
+        }
+        if (state.loading.calendar) return;
+        state.loading.calendar = true;
+        setRefreshLoading();
+        renderLoading(panels.calendar, "Загружаем календарь сезона…");
+
+        try {
+          const calendarData = await fetchJson(API.calendar);
+          state.cache.calendar = calendarData;
+          renderCalendarPanel(calendarData);
+        } catch (err) {
+          console.error("Ошибка загрузки календаря:", err);
+          renderError(panels.calendar, err && err.message ? err.message : "Ошибка сети", "calendar");
+        } finally {
+          state.loading.calendar = false;
+          setRefreshLoading();
+        }
+      }
+
+      async function loadStandingsTab(force) {
+        if (!force && state.cache.standings) {
+          renderStandingsPanel(state.cache.standings);
+          return;
+        }
+        if (state.loading.standings) return;
+        state.loading.standings = true;
+        setRefreshLoading();
+        renderLoading(panels.standings, "Загружаем личный зачёт и кубок конструкторов…");
+
+        try {
+          const results = await Promise.all([
+            fetchJson(API.driverStandings),
+            fetchJson(API.constructorStandings)
+          ]);
+          state.cache.standings = {
+            driverData: results[0],
+            constructorData: results[1]
+          };
+          renderStandingsPanel(state.cache.standings);
+        } catch (err) {
+          console.error("Ошибка загрузки зачётов:", err);
+          renderError(panels.standings, err && err.message ? err.message : "Ошибка сети", "standings");
+        } finally {
+          state.loading.standings = false;
+          setRefreshLoading();
+        }
+      }
+
+      function switchTab(tabName) {
+        if (tabName !== "next") {
+          stopCountdown();
+        }
+        destroyCircuitMapAnimation();
+        state.activeTab = tabName;
+        state.detailRace = null;
+        state.circuitMapFlat = false;
+        state.detailRequestId++;
+        state.loading.detail = false;
+        setRefreshLoading();
+        setTelegramBackButton(false);
+
+        navButtons.forEach(function (btn) {
+          const active = btn.getAttribute("data-tab") === tabName;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        Object.keys(panels).forEach(function (key) {
+          panels[key].classList.toggle("is-active", key === tabName);
+        });
+
+        window.scrollTo(0, 0);
+
+        if (tabName === "next") {
+          loadNextTab(false);
+        } else if (tabName === "calendar") {
+          loadCalendarTab(false);
+        } else if (tabName === "standings") {
+          loadStandingsTab(false);
+        }
+      }
+
+      function refreshActiveTab() {
+        if (state.detailRace) {
+          openRaceDetail(state.detailRace, true);
+          return;
+        }
+        if (state.activeTab === "next") {
+          loadNextTab(true);
+        } else if (state.activeTab === "calendar") {
+          loadCalendarTab(true);
+        } else if (state.activeTab === "standings") {
+          loadStandingsTab(true);
+        } else {
+          // On "About" tab, clear all caches so returning to any tab fetches fresh data
+          state.cache.next = null;
+          state.cache.calendar = null;
+          state.cache.standings = null;
+          state.cache.roundResults = {};
+          loadNextTab(true);
+        }
+      }
+
+      function findCalendarRaceByRound(roundStr) {
+        const races =
+          state.cache.calendar &&
+          state.cache.calendar.MRData &&
+          state.cache.calendar.MRData.RaceTable &&
+          Array.isArray(state.cache.calendar.MRData.RaceTable.Races)
+            ? state.cache.calendar.MRData.RaceTable.Races
+            : [];
+        return races.find(function (r) {
+          return String(r.round) === String(roundStr);
+        }) || null;
+      }
+
+      // Telegram BackButton support when viewing details
+      try {
+        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
+          window.Telegram.WebApp.BackButton.onClick(function () {
+            if (state.detailRace) {
+              closeRaceDetail();
+            }
+          });
+        }
+      } catch (e) {
+        // Ignore if not in Telegram WebView
+      }
+
+      // Event listeners
+      navButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      btnRefresh.addEventListener("click", function () {
+        refreshActiveTab();
+      });
+
+      document.addEventListener("click", function (event) {
+        const toggleCircuitBtn = event.target.closest("[data-circuit-toggle]");
+        if (toggleCircuitBtn) {
+          toggleCircuitMapFlat();
+          return;
+        }
+
+        const backBtn = event.target.closest("[data-detail-back]");
+        if (backBtn) {
+          closeRaceDetail();
+          return;
+        }
+
+        const topBtn = event.target.closest("[data-scroll-top]");
+        if (topBtn) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const raceCard = event.target.closest("[data-race-round]");
+        if (raceCard) {
+          const round = raceCard.getAttribute("data-race-round");
+          const race = findCalendarRaceByRound(round);
+          if (race) {
+            openRaceDetail(race, false);
+          }
+          return;
+        }
+
+        const retryBtn = event.target.closest("[data-retry]");
+        if (retryBtn) {
+          const tab = retryBtn.getAttribute("data-retry");
+          if (tab === "next") loadNextTab(true);
+          else if (tab === "calendar") loadCalendarTab(true);
+          else if (tab === "standings") loadStandingsTab(true);
+          return;
+        }
+
+        const extLink = event.target.closest("a.btn-link");
+        if (extLink && window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
+          try {
+            event.preventDefault();
+            window.Telegram.WebApp.openLink(extLink.href);
+          } catch (e) {
+            window.open(extLink.href, "_blank", "noopener,noreferrer");
+          }
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const raceCard = event.target.closest("[data-race-round]");
+        if (raceCard) {
+          event.preventDefault();
+          const round = raceCard.getAttribute("data-race-round");
+          const race = findCalendarRaceByRound(round);
+          if (race) {
+            openRaceDetail(race, false);
+          }
+        }
+      });
+
+      // Populate About links
+      const aboutLinksEl = document.getElementById("aboutLinks");
+      if (aboutLinksEl) {
+        aboutLinksEl.innerHTML = renderExternalLinksHtml();
+      }
+
+      // Initial load
+      loadNextTab(false);
+    })();
+  </script>
+</body>
+</html>
