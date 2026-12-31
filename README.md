@@ -114,3 +114,20 @@ python3 tests/test_app.py
   нелегальные трансляции.
 - Кэш спортивных данных помогает без сети после хотя бы одного успешного запроса.
   При первом запуске для получения расписания нужны интернет и работоспособный API.
+
+## Race Control 3.0 — historical archive and Paddock
+
+- 1,172 championship GPs, 1950–2026 inclusive. 78 circuits and 160 source layouts. Exact event-to-layout mapping from F1DB, including the two different Bahrain/Sakhir configurations in 2020. No modern layout silently substituted for an archived GP.
+- Historical course length, turns, direction, race distance/laps and available schedule; historical race classification, qualifying (including historical single-session formats), starting grid, fastest laps, practice, sprint, pit stops, and standings after rounds where recorded. Missing archival records remain missing.
+- Compact per-year gzip JSON; latest modern browsers decompress only the selected season. Cache Storage (where available) retains downloaded immutable season data. App continues using Jolpica for current/upcoming seasons and falls back to available archive.
+- Paddock: searchable season drivers/constructors, career and season statistics, championship progress chart, two-driver comparison, season cars and lineups, local followed profiles and personalized results feed. Free Wikimedia thumbnails are fetched only where a corresponding article/photo and license are verified; otherwise the profile shows initials and a Wikimedia photo link for cars.
+- RU / UK / EN UI language selector; source names and some external-source text remain in the original language. Spoiler mode gates classification, season standings and Paddock. Local favorites, themes and links remain on your device.
+- Optional reminder Worker (bot/worker.mjs); not deployed/connected, requires the owner's Cloudflare account and secure BotFather credentials. See bot/README.md.
+
+### Reproducible sources and limitations
+
+Historical statistics derived from [F1DB v2026.23.0](https://github.com/f1db/f1db/releases/tag/v2026.23.0), Marcel Overdijk and contributors, **CC BY 4.0**, snapshot through Dec 6 2026. Source archive f1db-csv.zip SHA-256: 4507ecb6ccdaba59a65432bcf2645bee9473a5d7ee04e70295c420a57a353780. Extract it and run `python tools/build_archive.py /path/to/f1db-csv`. Source CSV rows are compacted, mapped and reformatted. License: tools/LICENSE-F1DB.txt.
+
+Historical circuit paths from [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg), Jules Roy and contributors, **CC BY 4.0**. Paths and season metadata from the minimal source set are recorded in tools/historical-circuits.json; they are sampled, normalized and rendered as interactive extruded schematic ribbons. Multi-contour crossover variants are joined near the source crossover; the small disconnected outline artifact in Nürburgring's old layout is excluded. No survey-grade elevation, buildings, exact road width, start/finish or real animation direction are claimed. License: tools/LICENSE-historical-circuits.txt. All 1,172 recorded events have a matching layout, not necessarily measured terrain. Future configurations are based on catalogued layouts only.
+
+Run `node tests/test_archive.cjs` to verify coverage, all compressed seasons, distinct era/round variants, source counts and reminder time windows. Run existing logic and browser regressions as documented above.

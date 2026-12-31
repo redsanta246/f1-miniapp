@@ -22,6 +22,9 @@ jobs:
       - name: Logic and geometry
         run: |
           node tests/test_logic.cjs
+          node tests/test_archive.cjs
+          python tools/build_archive.py
+          git diff --exit-code -- archive-tracks.js
           python tools/import_geojson.py
           python tools/build_tracks_js.py
           git diff --exit-code -- tracks.js tracks.json

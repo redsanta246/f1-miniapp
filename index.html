@@ -1518,7 +1518,15 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 @media(max-width:350px){.hero-grid{grid-template-columns:minmax(0,1fr) 86px}.track-preview{height:86px}.btn-refresh-sm span{display:none}.hero-grid .hero-title{font-size:23px}.content{padding-left:10px;padding-right:10px}.race-card{gap:6px;padding:10px 8px}.race-card .track-preview{width:43px;height:43px}.round-box{min-width:40px}.card{padding:14px}.watch-search{grid-template-columns:1fr}.filter-btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-  </style>
+  /* Race Control 3.0 historic archive and paddock */
+.nav-inner{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.nav-btn span{font-size:10px}.nav-btn{padding-inline:3px}
+.archive-label{font-size:12px;color:var(--text-muted);display:block;margin:14px 0 7px}.archive-results{margin-top:12px}.archive-result{display:flex;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.archive-result:last-child{border-bottom:0}.archive-result .row-main{min-width:0;flex:1}.archive-metric{font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;max-width:32%;text-align:right;overflow-wrap:anywhere}.archive-more{margin:12px 0;color:var(--text-muted);font-size:13px}.archive-more summary{cursor:pointer;padding:9px 0;font-weight:600}.archive-result .qualifying-times{gap:5px}.archive-result .qualifying-times strong{font-size:11px}
+.profile-link{font:inherit;font-weight:700;color:var(--text);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px;max-width:100%;overflow-wrap:anywhere}
+.paddock-tabs{margin-bottom:16px}.paddock-tabs .filter-btn{flex:1;white-space:nowrap}.paddock-list{display:grid;gap:7px;margin-top:12px}.person-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:13px;color:var(--text);text-align:left;width:100%;cursor:pointer}.person-card:active{transform:scale(.99)}.person-monogram{height:46px;width:46px;flex:none;display:grid;place-items:center;background:linear-gradient(150deg,#d00e2a,#670623);color:#fff;border-radius:10px;font-size:16px;font-weight:900;font-style:italic}.person-card .row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.person-card .row-title{font-size:14px;overflow-wrap:anywhere}.person-score{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}.person-score small{display:block;color:var(--text-muted);font-weight:500;font-size:10px}
+.profile-hero{margin-top:12px}.profile-visual{height:220px;border-radius:13px;margin-bottom:14px;position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 70% 10%,#f5293c55,transparent 65%),linear-gradient(135deg,#171a20,#101215);border:1px solid var(--border)}.profile-initials{font-size:65px;letter-spacing:-5px;color:#f1f1f4;font-weight:900;font-style:italic;opacity:.85}.profile-photo{width:100%;height:100%;object-fit:contain;background:#171a20}.photo-credit{position:absolute;bottom:0;left:0;right:0;background:#000b;color:#fff!important;padding:5px 8px;font-size:10px;text-align:center;text-decoration:none}.related-links{display:grid;gap:10px}.related-row,.car-row,.feed-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.car-row a{color:var(--f1-red-bright);white-space:nowrap}.small-action{border:1px solid var(--border);background:transparent;color:#f6b926;border-radius:9px;font-size:20px;padding:4px 9px;cursor:pointer}
+.compare-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.compare-inputs select{min-width:0;font-size:12px}.compare-table>div{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;font-size:13px}.compare-table strong{text-align:right}.compare-table strong:nth-child(2){color:#ff5148}.compare-table strong:nth-child(3){color:#4caeff}.chart-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin:12px 0;color:var(--text-muted)}.chart-legend span{display:flex;align-items:center;gap:5px}.chart-legend i{height:8px;width:8px;border-radius:50%}.points-chart{width:100%;display:block;color:var(--text-muted)}.feed-card{margin:12px 0;padding:10px 12px;background:var(--bg-card-soft);border:1px solid var(--border);border-radius:12px}.feed-row strong{white-space:nowrap;font-size:12px}.feed-row span{min-width:0}
+@media(max-width:350px){.nav-btn span{font-size:9px}.paddock-tabs .filter-btn{font-size:11px;padding:8px 5px}.person-monogram{width:38px;height:38px}.archive-result{gap:6px}}
+</style>
 </head>
 <body>
   <div class="app">
@@ -1555,7 +1563,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       <!-- Tab 3: Standings -->
       <section class="panel" id="panel-standings" role="tabpanel" aria-labelledby="tab-standings"></section>
 
-      <!-- Tab 4: About -->
+      <section class="panel" id="panel-paddock" role="tabpanel" aria-labelledby="tab-paddock"></section>
+      <!-- About -->
       <section class="panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about">
         <div class="card card-hero">
           <div class="hero-top">
@@ -1571,7 +1580,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <div class="about-list">
             <div class="about-item">
               <div class="about-label">Источник данных</div>
-              <div class="about-value">Открытый API Jolpica-F1 (api.jolpi.ca) — расписание гонок, результаты этапов, личный зачёт и кубок конструкторов, а также Wikipedia API — схемы и характеристики трасс.</div>
+              <div class="about-value"><b>Race Control 3.0</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
             </div>
             <div class="about-item">
               <div class="about-label">Часовой пояс</div>
@@ -1583,7 +1592,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             </div>
           </div>
 
-          <div class="about-list"><div class="about-item"><div class="about-label">Геометрия трасс</div><div class="about-value"><a class="btn-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a><br><a class="btn-link" href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener noreferrer">f1-circuits · Tomislav Bacinger (MIT)</a><br>Условная высота и схематичный масштаб. Неофициальное приложение, не аффилированное с Formula 1.</div></div></div><div class="actions-grid" id="aboutLinks"></div>
+          <div class="about-list"><div class="about-item"><div class="about-label">Геометрия трасс</div><div class="about-value"><a class="btn-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a><br><a class="btn-link" href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener noreferrer">f1-circuits · Tomislav Bacinger (MIT)</a><br><a class="btn-link" href="https://github.com/julesr0y/f1-circuits-svg">Архивные SVG: Jules Roy · CC BY 4.0</a><br>Контуры преобразованы в интерактивные схематические 3D-модели. Рельеф, ширина полотна, старт и движение демонстрационные. Неофициальное приложение, не аффилированное с Formula 1.</div></div></div><div class="actions-grid" id="aboutLinks"></div>
         </div>
       </section>
     </main>
@@ -1620,6 +1629,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <span>Зачёты</span>
         </button>
 
+        <button type="button" class="nav-btn" id="tab-paddock" role="tab" aria-selected="false" data-tab="paddock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 22v-3a7 7 0 0 1 14 0v3M9 19h6"/></svg><span>Паддок</span></button>
         <button type="button" class="nav-btn" id="tab-about" role="tab" aria-selected="false" data-tab="about">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
@@ -1633,6 +1643,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
   </div>
 
   <script src="tracks.js"></script>
+  <script src="archive-tracks.js"></script>
+  <script src="archive-data.js"></script>
+  <script src="archive-core.js"></script>
+  <script src="locales.js"></script>
+  <script src="locale-core.js"></script>
   <script>
     (function () {
       "use strict";
@@ -1676,6 +1691,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       };
 
       const KYIV_TZ = "Europe/Kyiv";
+      const A=window.RaceArchive;
 
       const state = {
         activeTab: "next",
@@ -1704,6 +1720,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         calendar: document.getElementById("panel-calendar"),
         detail: document.getElementById("panel-detail"),
         standings: document.getElementById("panel-standings"),
+        paddock: document.getElementById("panel-paddock"),
         about: document.getElementById("panel-about")
       };
 
@@ -1713,7 +1730,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
       // Shared mobile state, resilient local storage and Telegram bridge.
       const appYear = Number(new Intl.DateTimeFormat("en",{year:"numeric",timeZone:KYIV_TZ}).format(new Date()));
-      const prefs = {theme:"auto",haptics:true,spoilers:false};
+      const prefs = {theme:"auto",haptics:true,spoilers:false,language:"ru"};
       const memory = new Map();
       const PREFIX = "racecontrol_v2_";
       function getStored(key) {
@@ -1807,10 +1824,12 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       function renderPreferences(){
         const el=document.getElementById("preferences");
         if(!el)return;
-        el.innerHTML='<div class="settings-item"><label for="theme-select">Оформление</label><select id="theme-select" class="settings-select"><option value="auto">Как в Telegram</option><option value="dark">Тёмное</option><option value="light">Светлое</option></select></div>'+
+        el.innerHTML='<div class="settings-item"><label for="language-select">Язык</label><select id="language-select" class="settings-select"><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></div>'+
+          '<div class="settings-item"><label for="theme-select">Оформление</label><select id="theme-select" class="settings-select"><option value="auto">Как в Telegram</option><option value="dark">Тёмное</option><option value="light">Светлое</option></select></div>'+
           '<div class="settings-item"><label for="haptic-select">Виброотклик Telegram</label><select id="haptic-select" class="settings-select"><option value="on">Включён</option><option value="off">Выключен</option></select></div>'+
           '<div class="settings-item"><label for="spoiler-select">Режим без спойлеров</label><select id="spoiler-select" class="settings-select"><option value="off">Показывать результаты</option><option value="on">Скрывать до нажатия</option></select><p class="watch-note">Подиум, классификация и зачёты не раскроют победителя случайно.</p></div>'+
           '<div class="settings-item"><button class="watch-btn" data-clear-cache type="button">Очистить кэш спортивных данных</button><p class="watch-note">Ваши ссылки на трансляции и настройки сохранятся.</p></div>';
+        el.querySelector("#language-select").value=["ru","uk","en"].includes(prefs.language)?prefs.language:"ru";
         el.querySelector("#theme-select").value=["auto","light","dark"].includes(prefs.theme)?prefs.theme:"auto";
         el.querySelector("#haptic-select").value=prefs.haptics?"on":"off";
         el.querySelector("#spoiler-select").value=prefs.spoilers?"on":"off";
@@ -1844,8 +1863,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       function dataNote(records){
         const list=records.filter(Boolean);
         if(!list.length)return "";
+        if(list.every(r=>r.archive))return '<div class="data-note">Архив F1DB · данные по состоянию на 06.12.2026</div>';
         const oldest=Math.min(...list.map(x=>x.time));
-        const stamp=new Intl.DateTimeFormat("ru-RU",{timeZone:KYIV_TZ,day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(oldest));
+        const stamp=new Intl.DateTimeFormat(window.RCLocale?.locale()||"ru-RU",{timeZone:KYIV_TZ,day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(oldest));
         const stale=list.some(x=>x.stale);
         return '<div class="data-note'+(stale?' stale':'')+'">'+(stale?"Нет свежего ответа · сохранённые данные: ":"Данные получены: ")+escapeHtml(stamp)+' · Киев</div>';
       }
@@ -1854,8 +1874,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         for(let y=appYear+(next?1:0);y>=1950;y--)out+='<option value="'+y+'"'+(Number(selected)===y?' selected':'')+'>'+y+'</option>';
         return out;
       }
-      function miniTrack(circuit){
-        const info=getTrackDataForCircuit(circuit);
+      function miniTrack(circuit,race){
+        const info=getTrackDataForCircuit(circuit,race);
         if(!info)return "";
         const pts=info.data.points.map(p=>[(Number(p[0])*84+8).toFixed(2),(Number(p[1])*84+8).toFixed(2)]);
         if(!pts.length)return "";
@@ -1952,6 +1972,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       });
       document.addEventListener("change",event=>{
         const el=event.target;
+        if(el.id==="language-select"){prefs.language=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));window.RCLocale?.set(prefs.language);haptic()}
         if(el.id==="theme-select"){prefs.theme=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));applyTheme()}
         if(el.id==="haptic-select"){prefs.haptics=el.value==="on";storeValue(PREFIX+"prefs",JSON.stringify(prefs));haptic()}
         if(el.id==="spoiler-select"){prefs.spoilers=el.value==="on";state.revealed.clear();storeValue(PREFIX+"prefs",JSON.stringify(prefs));haptic()}
@@ -1981,8 +2002,10 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           state.revealed.add(reveal.dataset.reveal);haptic();
           if(state.detailRace&&state.detailView){
             updateDetailResultsSlot(state.detailRace,state.detailView.resultsState,state.detailView.wikiState.data);
+            if(A?.event(state.detailRace)){updateDetailWikiSlot(state.detailRace,state.detailView.wikiState,state.detailView.resultsState);loadArchiveRace(state.detailRace,state.detailRequestId)}
           }else if(state.activeTab==="next"&&state.cache.next)renderNextPanel(state.cache.next);
           else if(state.activeTab==="standings"&&state.cache.standings)renderStandingsPanel(state.cache.standings);
+          else if(state.activeTab==="paddock")renderPaddock();
           return true
         }
         const filter=event.target.closest("[data-cal-filter]");
@@ -2054,14 +2077,14 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           };
         }
 
-        const dateFmt = new Intl.DateTimeFormat("ru-RU", {
+        const dateFmt = new Intl.DateTimeFormat(window.RCLocale?.locale()||"ru-RU", {
           timeZone: KYIV_TZ,
           day: "numeric",
           month: "long",
           year: "numeric"
         });
 
-        const weekdayFmt = new Intl.DateTimeFormat("ru-RU", {
+        const weekdayFmt = new Intl.DateTimeFormat(window.RCLocale?.locale()||"ru-RU", {
           timeZone: KYIV_TZ,
           weekday: "short"
         });
@@ -2078,7 +2101,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           };
         }
 
-        const timeFmt = new Intl.DateTimeFormat("ru-RU", {
+        const timeFmt = new Intl.DateTimeFormat(window.RCLocale?.locale()||"ru-RU", {
           timeZone: KYIV_TZ,
           hour: "2-digit",
           minute: "2-digit",
@@ -2331,7 +2354,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(nextRace){
           const dt=formatKyivDateTime(nextRace.date,nextRace.time);
           const loc=nextRace.Circuit?.Location||{};
-          const track=miniTrack(nextRace.Circuit);
+          const track=miniTrack(nextRace.Circuit,nextRace);
           const dateStart=dt.hasTime?dt.dateObj?.getTime():null;
           const started=Boolean(dateStart&&dateStart<=Date.now());
           const session=nextSession(nextRace);
@@ -2381,7 +2404,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const past=isRacePast(r),isNext=next===r, dt=formatKyivDateTime(r.date,r.time),c=r.Circuit||{},loc=c.Location||{};
           return '<article class="race-card'+(isNext?' is-next':past?' is-past':'')+'"'+raceAttrs(r)+' role="button" tabindex="0" aria-label="Подробнее о '+escapeHtml(r.raceName)+'">'+
             '<div class="round-box"><span class="round-prefix">Этап</span><span class="round-num">'+escapeHtml(pad2(Number(r.round)||0))+'</span></div><div class="race-body"><div class="race-top"><h3 class="race-name">'+escapeHtml(r.raceName||"Гран-при")+(favorites.has(keyFor(r))?' <span class="favorite-mark" aria-label="в избранном">★</span>':'')+'</h3>'+
-            (isNext?'<span class="race-tag race-tag-next">Следующая</span>':past?'<span class="race-tag race-tag-past">Дата прошла</span>':'')+'</div><div class="race-circuit">'+escapeHtml([c.circuitName,loc.country].filter(Boolean).join(" · "))+'</div><div class="race-datetime">'+escapeHtml(dt.fullText)+'</div></div>'+miniTrack(c)+'</article>';
+            (isNext?'<span class="race-tag race-tag-next">Следующая</span>':past?'<span class="race-tag race-tag-past">Дата прошла</span>':'')+'</div><div class="race-circuit">'+escapeHtml([c.circuitName,loc.country].filter(Boolean).join(" · "))+'</div><div class="race-datetime">'+escapeHtml(dt.fullText)+'</div></div>'+miniTrack(c,r)+'</article>';
         }).join("");
       }
 
@@ -2398,7 +2421,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const gap=Math.max(0,lead-pts), pct=lead>0?Math.min(100,Math.max(0,100*pts/lead)):0;
           const name=isDriver?[driver.givenName,driver.familyName].filter(Boolean).join(" "):cons.name;
           const color=getTeamColor(cons.constructorId);
-          return '<div class="standing-row'+(pos<=3?' pos-'+pos:'')+'"><div class="pos-pill">'+pos+'</div><div class="team-stripe" style="background:'+color+'"></div><div class="row-main"><div class="row-title">'+escapeHtml(name||"—")+'</div><div class="row-sub">'+escapeHtml([isDriver?cons.name:null,item.wins!=null?"Побед: "+item.wins:null,i>0?"−"+Math.round(gap*100)/100+" от лидера":null].filter(Boolean).join(" · "))+'</div><div class="points-progress"><i style="width:'+pct+'%;background:'+color+'"></i></div></div><div class="pts-badge">'+escapeHtml(item.points??"0")+'<span class="pts-unit">очк.</span></div></div>';
+          return '<div class="standing-row'+(pos<=3?' pos-'+pos:'')+'"><div class="pos-pill">'+pos+'</div><div class="team-stripe" style="background:'+color+'"></div><div class="row-main"><div class="row-title">'+profileLink(isDriver?driver:cons,isDriver?"drivers":"teams",name,season)+'</div><div class="row-sub">'+escapeHtml([isDriver?cons.name:null,item.wins!=null?"Побед: "+item.wins:null,i>0?"−"+Math.round(gap*100)/100+" от лидера":null].filter(Boolean).join(" · "))+'</div><div class="points-progress"><i style="width:'+pct+'%;background:'+color+'"></i></div></div><div class="pts-badge">'+escapeHtml(item.points??"0")+'<span class="pts-unit">очк.</span></div></div>';
         }).join("");
         panels.standings.innerHTML=dataNote([data.driverRecord,data.constructorRecord])+'<div class="section-head"><h2 class="section-title">Чемпионат</h2><select class="settings-select" id="standings-year" aria-label="Сезон" style="width:auto;height:42px">'+seasonOptions(state.standingsYear)+'</select></div><div class="filter-row standings-switch">'+[["drivers","Пилоты · "+drivers.length],["teams","Команды · "+teams.length]].map(([v,label])=>'<button class="filter-btn'+(v===state.standingsMode?' active':'')+'" data-standing-mode="'+v+'" type="button" aria-pressed="'+(v===state.standingsMode)+'">'+label+'</button>').join("")+'</div><div class="card"><div class="section-head"><h3 class="section-title">'+(isDriver?"Личный зачёт":"Кубок конструкторов")+'</h3><span class="section-meta">'+escapeHtml(season)+(list.round?' · после R'+escapeHtml(list.round):'')+'</span></div>'+
           (items.length&&spoilersHidden('standings:'+state.standingsYear)?spoilerCard('standings:'+state.standingsYear,'Зачёт скрыт'):items.length?'<div class="standings-list">'+rows+'</div>':'<div class="future-notice">'+((isDriver?data.driverError:data.constructorError)?"Не удалось загрузить зачёт. Нажмите «Обновить».":"Зачёт ещё не сформирован или отсутствует в источнике.")+'</div>')+'</div>';
@@ -2611,7 +2634,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
       async function fetchRoundResults(race, force) {
         const key = String(race.season) + "/" + String(race.round);
-        
+        if(A?.event(race)){try{const season=await A.season(race.season);const results=A.results(race,season);if(results.length)return {raceWithResults:{...race,Results:results},record:A.record(null)};}catch(_){} }
         try {
           const record = await apiData(apiUrl(race.season, race.round + "/results"), force);
           const data = record.payload;
@@ -2709,7 +2732,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return /\.svg(?:\.png|\.webp)?(?:[?#]|$)/i.test(String(url));
       }
 
-      function getTrackDataForCircuit(circuit) {
+      function getTrackDataForCircuit(circuit,race=null) {
+        const historical=A?.track(circuit,race);
+        if(historical)return historical;
+        // Never silently substitute a modern configuration for an archived event.
+        if(race&&Number(race.season)<2026)return null;
         if (!circuit || !window.TRACKS || typeof window.TRACKS !== "object") {
           return null;
         }
@@ -2787,11 +2814,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if (totalLen <= 1e-6) return null;
 
         // Resample uniformly by arc length for smooth relief, even curbs, constant car speed & clean depth sort
-        const sampleCount = closed ? 260 : 180;
+        const sampleCount = closed ? (track.source==="archive"?Math.min(400,Math.max(260,raw.length)):260) : 180;
         const cxArr = new Float32Array(sampleCount);
         const cyArr = new Float32Array(sampleCount);
         const czArr = new Float32Array(sampleCount);
-        const ELEV_AMPLITUDE = 0.06;
+        const ELEV_AMPLITUDE = track.source==="archive" ? 0 : 0.06;
 
         let rawIdx = 0;
         for (let i = 0; i < sampleCount; i++) {
@@ -3925,7 +3952,22 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return specItems.length > 0 ? '<div class="specs-grid">' + specItems.join("") + '</div>' : "";
       }
 
-      function renderTrack3DFigureHtml(circuitName, trackId) {
+      function buildRaceSpecsHtml(race,wikiState){
+        const e=A?.event(race);if(!e)return buildWikiSpecsHtml(wikiState);
+        const hidden=spoilersHidden(keyFor(race));
+        const type={RACE:"Автодром",STREET:"Городская",ROAD:"Дорожная"};
+        const direction={CLOCKWISE:"По часовой",ANTI_CLOCKWISE:"Против часовой"};
+        const items=[["Длина круга",e.length!=null?e.length+" км":null],["Повороты",e.turns],
+          ["Тип трассы",type[e.type]],["Направление",direction[e.direction]],
+          ["Кругов по плану",e.scheduledLaps],["Плановая дистанция",e.scheduledDistance!=null?e.scheduledDistance+" км":null],
+          ["Пройдено кругов",hidden?null:e.laps],["Дистанция гонки",!hidden&&e.distance!=null?e.distance+" км":null]];
+        const basic='<div class="specs-grid">'+items.filter(x=>x[1]!=null).map(([k,v])=>'<div class="spec-item"><div class="spec-label">'+escapeHtml(k)+'</div><div class="spec-value">'+escapeHtml(v)+'</div></div>').join("")+'</div><p class="watch-note">Характеристики этапа '+escapeHtml(race.season)+' — F1DB, а не современная длина трассы.</p>';
+        const wiki=wikiState.data?.specs;
+        const extra=wiki?[[ "Открыта",wiki.opened],["Вместимость (данные статьи)",wiki.capacity]].filter(x=>x[1]):[];
+        return basic+(extra.length?'<details class="archive-more"><summary>Общие сведения об автодроме</summary><div class="specs-grid">'+extra.map(([k,v])=>'<div class="spec-item"><div class="spec-label">'+escapeHtml(k)+'</div><div class="spec-value">'+escapeHtml(v)+'</div></div>').join("")+'</div></details>':"");
+      }
+
+      function renderTrack3DFigureHtml(circuitName, trackId, historical=false) {
         return (
           '<figure class="circuit-map-wrap is-3d" data-track3d-id="' + escapeHtml(trackId) + '">' +
             '<div class="circuit-map-toolbar">' +
@@ -3955,30 +3997,30 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             '</div>' +
             '<div class="circuit-3d-stage">' +
               '<canvas class="circuit-3d-canvas" aria-label="Интерактивная 3D-схема трассы ' + escapeHtml(circuitName) + '"></canvas>' +
-              '<span class="circuit-3d-note" aria-hidden="true">высота условная</span>' +
+              '<span class="circuit-3d-note" aria-hidden="true">'+(historical?'архив · плоский рельеф':'высота условная')+'</span>' +
             '</div>' +
-            '<figcaption class="circuit-map-caption">высота условная · ведите пальцем для вращения</figcaption>' +
+            '<figcaption class="circuit-map-caption">'+(historical?'Схема конфигурации · высота, старт и демонстрационное движение условны':'высота условная')+' · ведите пальцем для вращения</figcaption>' +
           '</figure>'
         );
       }
 
       function renderWikiSectionHtml(race, wikiState) {
         const circuit = race.Circuit || {};
-        const trackInfo = getTrackDataForCircuit(circuit);
+        const trackInfo = getTrackDataForCircuit(circuit,race);
         const wiki = wikiState.data;
         const circuitName = circuit.circuitName || (wiki && wiki.title) || "Трасса";
 
         // When 3D geometry is available in window.TRACKS, render interactive 3D canvas immediately
         if (trackInfo) {
-          const specsHtml = buildWikiSpecsHtml(wikiState);
+          const specsHtml = buildRaceSpecsHtml(race,wikiState);
           return (
             '<div class="card">' +
               '<div class="section-head" style="margin:0 0 12px">' +
                 '<h3 class="section-title">Трасса и характеристики</h3>' +
-                '<span class="section-meta">3D · ' + (trackInfo.data.source === "geojson" ? "GeoJSON" : "OSM") + '</span>' +
+                '<span class="section-meta">3D · ' + (trackInfo.data.source==="archive"?"Архив "+escapeHtml(trackInfo.data.layout):trackInfo.data.source === "geojson" ? "GeoJSON" : "OSM") + '</span>' +
               '</div>' +
-              renderTrack3DFigureHtml(circuitName, trackInfo.id) +
-              (Number(race.season)<appYear?'<p class="watch-note">Показана доступная современная конфигурация. Историческая трасса могла отличаться.</p>':'') +
+              renderTrack3DFigureHtml(circuitName, trackInfo.id,trackInfo.data.source==="archive") +
+              (trackInfo.data.source==="archive"?'<p class="watch-note">Конфигурация: '+escapeHtml(trackInfo.data.seasons)+' · <a href="https://github.com/julesr0y/f1-circuits-svg" target="_blank" rel="noopener noreferrer">Источник геометрии (CC BY 4.0)</a></p>':'') +
               '<div id="detail-wiki-specs-slot">' + specsHtml + '</div>' +
             '</div>'
           );
@@ -4112,10 +4154,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           );
         }
 
-        const podium = results.slice(0, 3);
+        const podium = results.filter(r=>Number(r.position)>=1&&Number(r.position)<=3);
         const top10 = results;
         const fastestLap = findFastestLap(results);
-        const lengthKm = wikiData && wikiData.specs ? wikiData.specs.length_km : null;
+        const historical=A?.event(race);
+        const lengthKm = historical?.length??(Number(race.season)>=2026&&wikiData?.specs?wikiData.specs.length_km:null);
         const avgSpeed = calcAverageSpeedKmh(results[0], lengthKm);
 
         let highlightsHtml = "";
@@ -4164,7 +4207,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
                 '<div class="podium-item pos-' + escapeHtml(pos) + '">' +
                   '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
                   '<div class="row-main">' +
-                    '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
+                    '<div class="row-title">' + profileLink(drv,"drivers",fullName,race.season) + '</div>' +
                     '<div class="row-sub">' + escapeHtml(consName) + '</div>' +
                   '</div>' +
                   '<div class="row-right">' +
@@ -4194,7 +4237,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
                   '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
                   '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
                   '<div class="row-main">' +
-                    '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
+                    '<div class="row-title">' + profileLink(drv,"drivers",fullName,race.season) + '</div>' +
                     '<div class="row-sub">' + escapeHtml([cons.name || "Команда",finish].filter(Boolean).join(" · ")) + '</div>' +
                   '</div>' +
                   '<div class="result-metrics">' +
@@ -4363,7 +4406,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           favoriteButton(race) + renderSessions(race) + renderWatch(race) +
           '<div id="detail-wiki-slot">' + renderWikiSectionHtml(race, wikiState) + '</div>' +
           '<div id="detail-results-slot">' + renderDetailResultsHtml(race, resultsState, wikiState.data) + '</div>' +
-          sessionResultsCard(race) +
+          (A?.event(race)?'<section id="archive-race-extra"></section>':sessionResultsCard(race)) +
 
           '<div class="card">' +
             '<div class="actions-grid" style="margin-top:0">' +
@@ -4377,12 +4420,12 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       function updateDetailWikiSlot(race, wikiState, resultsState) {
         const wikiSlot = document.getElementById("detail-wiki-slot");
         if (wikiSlot) {
-          const trackInfo = getTrackDataForCircuit(race.Circuit);
+          const trackInfo = getTrackDataForCircuit(race.Circuit,race);
           const mounted3D = wikiSlot.querySelector(".circuit-map-wrap.is-3d");
           const specsSlot = document.getElementById("detail-wiki-specs-slot");
           if (trackInfo && mounted3D && mounted3D.getAttribute("data-track3d-id") === trackInfo.id && specsSlot) {
             // Keep the live 3D canvas running smoothly while updating only Wikipedia specs
-            specsSlot.innerHTML = buildWikiSpecsHtml(wikiState);
+            specsSlot.innerHTML = buildRaceSpecsHtml(race,wikiState);
           } else {
             destroyCircuitMapAnimation();
             wikiSlot.innerHTML = renderWikiSectionHtml(race, wikiState);
@@ -4437,6 +4480,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
       async function openRaceDetail(race, force) {
         if (!race) return;
+        if(A)race=A.enrich(race);
 
         if (!state.detailRace) {
           state.calendarScrollY = window.scrollY || 0;
@@ -4467,6 +4511,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         renderDetailPanel(race, wikiState, resultsState);
 
         const tasks = [];
+        if(A?.event(race))tasks.push(loadArchiveRace(race,reqId));
 
         if (circuitUrl) {
           tasks.push(
@@ -4547,7 +4592,10 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           panels.calendar.innerHTML='<div class="section-head"><h2 class="section-title">Календарь</h2><select class="settings-select" id="calendar-year" aria-label="Сезон" style="width:auto">'+seasonOptions(year)+'</select></div><div class="state-card"><div class="spinner"></div><div class="state-title">Загрузка расписания…</div></div>';
         }
         try{
-          const record=await apiData(apiUrl(year,""),force);
+          const archived=A?.hasYear(year)?A.record({MRData:{RaceTable:{Races:A.schedule(year)}}}):null;
+          let record;
+          if(archived&&year<appYear)record=archived;
+          else try{record=await apiData(apiUrl(year,""),force);if(archived&&!raceList(record.payload).length)record=archived;}catch(err){if(!archived)throw err;record=archived}
           if(id!==state.calendarRequest)return;
           state.cache.calendar={...record,year,loaded:Date.now()};
           renderCalendarPanel(state.cache.calendar);
@@ -4560,9 +4608,20 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const id=++state.standingsRequest;state.loading.standings=true;setRefreshLoading();
         if(state.cache.standings?.year!==year)panels.standings.innerHTML='<div class="section-head"><h2 class="section-title">Чемпионат</h2><select class="settings-select" id="standings-year" aria-label="Сезон" style="width:auto">'+seasonOptions(year)+'</select></div><div class="state-card"><div class="spinner"></div><div class="state-title">Загрузка зачётов…</div></div>';
         try{
+          if(A?.hasYear(year)&&year<appYear){
+            try{const archived=A.standings(year,await A.season(year));if(id!==state.standingsRequest)return;
+              state.cache.standings={year,loaded:Date.now(),...archived};renderStandingsPanel(state.cache.standings);return;
+            }catch(_){}
+          }
           const result=await Promise.allSettled([apiData(apiUrl(year,"driverstandings"),force),apiData(apiUrl(year,"constructorstandings"),force)]);
           if(id!==state.standingsRequest)return;
           state.cache.standings={year,loaded:Date.now(),driverRecord:result[0].status==="fulfilled"?result[0].value:null,constructorRecord:result[1].status==="fulfilled"?result[1].value:null,driverError:result[0].status==="rejected",constructorError:result[1].status==="rejected"};
+          if(A?.hasYear(year)&&(state.cache.standings.driverError||state.cache.standings.constructorError)){
+            try{const archived=A.standings(year,await A.season(year));if(id!==state.standingsRequest)return;
+              if(state.cache.standings.driverError)state.cache.standings.driverRecord=archived.driverRecord;
+              if(state.cache.standings.constructorError)state.cache.standings.constructorRecord=archived.constructorRecord;
+            }catch(_){}
+          }
           renderStandingsPanel(state.cache.standings);
         }finally{if(id===state.standingsRequest){state.loading.standings=false;setRefreshLoading()}}
       }
@@ -4602,7 +4661,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           loadCalendarTab(false);
         } else if (tabName === "standings") {
           loadStandingsTab(false);
-        }
+        } else if(tabName==="paddock"){loadPaddock()}
       }
 
       function refreshActiveTab() {
@@ -4616,7 +4675,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           loadCalendarTab(true);
         } else if (state.activeTab === "standings") {
           loadStandingsTab(true);
-        } else {
+        } else if(state.activeTab==="paddock"){loadPaddock(true)} else {
           // On "About" tab, clear all caches so returning to any tab fetches fresh data
           renderPreferences();
           showToast("Настройки обновлены");
@@ -4628,7 +4687,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       }
       window.addEventListener("popstate",()=>{if(state.detailRace)closeRaceDetail(true)});
       function refreshAfterPause(){
-        if(document.hidden||state.detailRace||state.activeTab==="about")return;
+        if(document.hidden||state.detailRace||state.activeTab==="about"||state.activeTab==="paddock")return;
         if(document.activeElement?.matches("input,textarea,select"))return;
         const entry=state.cache[state.activeTab];
         if(entry&&Date.now()-entry.loaded>=DATA_TTL)refreshActiveTab();
@@ -4715,6 +4774,182 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }
       });
 
+      // Historical race sessions and independent paddock explorer.
+      const archiveKinds={qualifying:"Квалификация",q1:"Квалификация 1",q2:"Квалификация 2",pre:"Предквалификация",grid:"Стартовая решётка",fastest:"Быстрейшие круги",pit:"Пит-стопы",fp1:"Практика 1",fp2:"Практика 2",fp3:"Практика 3",fp4:"Практика 4",warmup:"Разминка",sprintQualifying:"Спринт-квалификация",sprintGrid:"Решётка спринта",sprint:"Спринт",ds:"Личный зачёт после этапа",cs:"Кубок конструкторов после этапа"};
+      const h=escapeHtml;
+      function profileLink(obj,kind,name,year){
+        const id=typeof obj==="string"?obj:A?.identify(obj,kind);
+        return id&&A?.hasYear(year)&&A?.profile(id,kind)?'<button type="button" class="profile-link" data-profile="'+h(id)+'" data-profile-kind="'+kind+'" data-profile-year="'+h(year)+'">'+h(name||A.profile(id,kind).name)+'</button>':h(name||"—");
+      }
+      function archiveRows(rows,kind,year){
+        return '<div class="archive-results">'+rows.map(row=>{
+          const a=A.decode(kind,row),driver=A.profile(a.driverId),team=A.profile(a.constructorId,"teams");
+          const main=driver?profileLink(a.driverId,"drivers",driver.name,year):team?profileLink(a.constructorId,"teams",team.name,year):"—";
+          const position=a.positionText||"—";
+          const parts=[driver&&team?team.name:null,a.driverNumber?"#"+a.driverNumber:null,a.laps!=null?a.laps+" кр.":null,a.gap?"Разрыв: "+a.gap:null,a.gridPenalty||null].filter(Boolean);
+          const q=[["Q1",a.q1],["Q2",a.q2],["Q3",a.q3]].filter(x=>x[1]);
+          const value=a.time|| (a.points!=null?a.points+" очк.":null)||a.gap||a.reasonRetired||"—";
+          return '<div class="archive-result"><div class="pos-pill">'+h(position)+'</div><div class="row-main"><div class="row-title">'+main+'</div><div class="row-sub">'+h(parts.join(" · "))+'</div>'+(q.length?'<div class="qualifying-times">'+q.map(([k,v])=>'<div><span>'+k+'</span><strong>'+h(v)+'</strong></div>').join("")+'</div>':"")+(a.stop!=null||a.lap!=null?'<div class="row-sub">'+h([a.stop!=null?"Остановка "+a.stop:null,a.lap!=null?"Круг "+a.lap:null].filter(Boolean).join(" · "))+'</div>':"")+'</div><div class="archive-metric">'+h(value)+'</div></div>';
+        }).join("")+'</div>';
+      }
+      let archiveRaceView=null;
+      async function loadArchiveRace(race,reqId){
+        const slot=document.getElementById("archive-race-extra");if(!slot)return;
+        if(spoilersHidden(keyFor(race))){slot.innerHTML=spoilerCard(keyFor(race),"Сессии и статистика скрыты");return}
+        slot.innerHTML='<div class="card"><h3 class="section-title">Архив уик-энда</h3><p class="watch-note">Загружаем классификации сессий…</p></div>';
+        try{
+          const season=await A.season(race.season);
+          if(!slot.isConnected||reqId!==state.detailRequestId)return;
+          const round=season.rounds[race.round]||{};
+          const kinds=Object.keys(archiveKinds).filter(k=>round[k]?.length);
+          archiveRaceView={key:keyFor(race),round,kinds,selected:kinds[0]};
+          slot.innerHTML='<div class="card"><div class="section-head"><h3 class="section-title">Архив уик-энда</h3><span class="section-meta">F1DB</span></div><p class="watch-note">Показаны только сохранённые исторические результаты. Отсутствующие сессии не реконструируются.</p>'+
+            (kinds.length?'<label class="archive-label" for="archive-session">Классификация</label><select id="archive-session" class="settings-select">'+kinds.map(k=>'<option value="'+k+'">'+h(archiveKinds[k])+' · '+round[k].length+'</option>').join("")+'</select><div id="archive-session-rows"></div>':'<p class="watch-note">Дополнительных классификаций нет.</p>')+'</div>';
+          if(kinds.length)renderArchiveSelection(kinds[0]);
+        }catch(_){if(slot.isConnected&&reqId===state.detailRequestId)slot.innerHTML='<div class="card"><h3 class="section-title">Архив уик-энда</h3><p class="watch-note">Не удалось скачать данные этого сезона.</p><button class="watch-btn" data-archive-retry>Повторить</button></div>'}
+      }
+      function renderArchiveSelection(kind){
+        const v=archiveRaceView,slot=document.getElementById("archive-session-rows");
+        if(!v||!slot||!v.kinds.includes(kind)||!state.detailRace||v.key!==keyFor(state.detailRace)||spoilersHidden(v.key))return;
+        v.selected=kind;slot.innerHTML=archiveRows(v.round[kind],kind,state.detailRace.season);
+      }
+      const profilePrefsKey=PREFIX+"paddock_favorites";
+      const follow=new Set((Array.isArray(readObject(profilePrefsKey))?readObject(profilePrefsKey):[]).filter(x=>typeof x==="string"));
+      const archiveYears=Object.keys(A?.data.events||{}).map(Number).sort((a,b)=>b-a);
+      const paddock={year:archiveYears[0]||appYear,mode:"drivers",q:"",profile:null,data:null,req:0,compare:[]};
+      function saveFollow(kind,id){const key=kind+":"+id;if(follow.has(key))follow.delete(key);else follow.add(key);storeValue(profilePrefsKey,JSON.stringify([...follow]));}
+      function statGrid(pairs){return '<div class="specs-grid">'+pairs.map(([label,val])=>'<div class="spec-item"><div class="spec-label">'+h(label)+'</div><div class="spec-value">'+h(val??"—")+'</div></div>').join("")+'</div>'}
+      const seasonLabels=["Место","Стартов","Побед","Подиумов","Очков (сезон)","Поулов","Быстрых кругов","Побед в спринтах"];
+      const careerLabels=["Стартов","Побед","Подиумов","Поулов","Быстрых кругов","Титулов","Очков (карьера)","Заявок"];
+      function seasonSelect(){
+        return '<select id="paddock-year" class="settings-select" aria-label="Сезон Паддока">'+archiveYears.map(y=>'<option value="'+y+'"'+(y===paddock.year?' selected':'')+'>'+y+'</option>').join("")+'</select>';
+      }
+      function paddockHead(){
+        const modeLabels={drivers:"Пилоты",teams:"Команды",compare:"Сравнение",feed:"Мои"};
+        return '<div class="section-head"><h2 class="section-title">Паддок</h2>'+seasonSelect()+'</div><div class="filter-row paddock-tabs">'+Object.entries(modeLabels).map(([v,label])=>'<button type="button" class="filter-btn'+(paddock.mode===v?' active':'')+'" aria-pressed="'+(paddock.mode===v)+'" data-paddock-mode="'+v+'">'+label+'</button>').join("")+'</div>';
+      }
+      async function loadPaddock(force=false){
+        if(!A||!archiveYears.length){panels.paddock.innerHTML='<div class="state-card">Архив не загрузился.</div>';return}
+        if(paddock.data&&paddock.dataYear===paddock.year&&!force){renderPaddock();return}
+        const req=++paddock.req,year=paddock.year;
+        panels.paddock.innerHTML=paddockHead()+'<div class="state-card"><div class="spinner"></div><div class="state-title">Загрузка сезона…</div></div>';
+        try{const d=await A.season(year);if(req!==paddock.req)return;paddock.data=d;paddock.dataYear=year;renderPaddock()}
+        catch(_){if(req===paddock.req)panels.paddock.innerHTML=paddockHead()+'<div class="state-card"><p>Архив сезона недоступен.</p><button class="watch-btn" data-paddock-retry>Повторить</button></div>'}
+      }
+      function paddockList(kind){
+        const list=Object.entries(paddock.data?.[kind]||{}).filter(([id])=>A.profile(id,kind));
+        const query=paddock.q.trim().toLowerCase();
+        const filtered=list.filter(([id])=>{const p=A.profile(id,kind);return !query||[p.name,p.country,id].join(" ").toLowerCase().includes(query)}).sort((a,b)=>{
+          const pa=Number(a[1][0]),pb=Number(b[1][0]);return (pa||9999)-(pb||9999)||A.profile(a[0],kind).name.localeCompare(A.profile(b[0],kind).name);
+        });
+        return filtered.length?'<div class="paddock-list">'+filtered.map(([id,v])=>{
+          const p=A.profile(id,kind),saved=follow.has(kind+":"+id),rank=v[0];
+          return '<button type="button" class="person-card" data-paddock-open="'+h(id)+'" data-kind="'+kind+'"><span class="person-monogram">'+h(kind==="drivers"?(p.abbr||p.name.slice(0,3)):p.name.slice(0,2).toUpperCase())+'</span><span class="row-main"><span class="row-title">'+h(p.name)+(saved?' <span class="favorite-mark">★</span>':'')+'</span><span class="row-sub">'+h([p.country,rank?"P"+rank:null].filter(Boolean).join(" · "))+'</span></span><span class="person-score">'+h(v[4]??"—")+'<small>очк.</small></span></button>';
+        }).join("")+'</div>':'<p class="watch-note">Никого не найдено.</p>';
+      }
+      function entityProfile(kind,id){
+        const p=A.profile(id,kind),stats=paddock.data?.[kind]?.[id];if(!p)return "";
+        const isDriver=kind==="drivers",saved=follow.has(kind+":"+id),cars=paddock.data?.cars?.[id]||[];
+        const related=isDriver?Object.entries(paddock.data.lineups||{}).filter(([,v])=>v.includes(id)).map(([k])=>profileLink(k,"teams",A.profile(k,"teams")?.name,paddock.year)): (paddock.data.lineups?.[id]||[]).map(k=>profileLink(k,"drivers",A.profile(k)?.name,paddock.year));
+        return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual" id="profile-image"><div class="profile-initials">'+h(isDriver?p.abbr||p.name.slice(0,3):p.name.slice(0,2).toUpperCase())+'</div></div><h2 class="hero-title">'+h(p.name)+'</h2><p class="row-sub">'+h([p.country,isDriver&&p.birth?p.birth:null,isDriver&&p.number?"#"+p.number:null].filter(Boolean).join(" · "))+'</p><button type="button" class="favorite-btn'+(saved?' saved':'')+'" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-pressed="'+saved+'">'+(saved?"★ В избранном":"☆ В избранное")+'</button></div>'+
+          '<div class="card"><div class="section-head"><h3 class="section-title">Сезон '+paddock.year+'</h3></div>'+(stats?statGrid(seasonLabels.map((x,i)=>[x,stats[i]])):'<p class="watch-note">Нет выступлений в этом сезоне.</p>')+
+          (related.length?'<h4 class="sub-heading">'+(isDriver?"Команды":"Пилоты")+'</h4><div class="related-links">'+related.join("")+'</div>':"")+'</div>'+
+          (!isDriver&&cars.length?'<div class="card"><h3 class="section-title">Болиды сезона</h3><div class="car-list">'+cars.map(c=>'<div class="car-row"><span>'+h(c)+'</span><a target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(c)+'&title=Special:MediaSearch&type=image">Фото ↗</a></div>').join("")+'</div></div>':"")+
+          '<div class="card"><h3 class="section-title">Карьера</h3>'+statGrid(careerLabels.map((x,i)=>[x,p.career?.[i]]))+'<p class="watch-note">F1DB · итоговые показатели по 06.12.2026; не обязательно на конец выбранного сезона.</p></div>';
+      }
+      // Only display free-file thumbnails from a semantically matching article;
+      // retrieve license/author information before showing any image.
+      const photos=new Map();
+      async function mediaPhoto(title,driver){
+        const key=title+"|"+driver;if(photos.has(key))return photos.get(key);
+        const target="https://en.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&redirects=1&prop=pageimages%7Cextracts&pithumbsize=600&pilicense=free&exintro=1&explaintext=1&titles="+encodeURIComponent(title);
+        try{
+          const r=await fetch(target);if(!r.ok)return null;const page=(await r.json()).query?.pages?.[0];
+          if(!page||!page.thumbnail?.source||!page.pageimage||!page.extract)return null;
+          const re=driver?/racing driver|racing-car driver|race car driver|motor racing|Formula One driver|Grand Prix driver/i:/Formula One|Formula 1|racing car|racing chassis/i;
+          if(!re.test(page.extract.slice(0,1700)))return null;
+          const url=new URL(page.thumbnail.source);if(url.protocol!=="https:"||url.hostname!=="upload.wikimedia.org")return null;
+          const detail="https://commons.wikimedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&prop=imageinfo&iiprop=url%7Cextmetadata&titles="+encodeURIComponent("File:"+page.pageimage);
+          const res=await fetch(detail);if(!res.ok)return null;
+          const ii=(await res.json()).query?.pages?.[0]?.imageinfo?.[0];const lic=ii?.extmetadata?.LicenseShortName?.value;
+          if(!ii||!lic||!/^(CC |Public domain|CC0)/i.test(lic))return null;
+          const plain=x=>new DOMParser().parseFromString(String(x||""),"text/html").body.textContent.trim();
+          const out={url:url.href,source:validUrl(ii.descriptionurl),license:plain(lic),author:plain(ii.extmetadata?.Artist?.value).slice(0,160),title:page.title};
+          if(!out.source)return null;photos.set(key,out);return out;
+        }catch(_){return null}
+      }
+      async function loadProfilePhoto(kind,id){
+        const p=A.profile(id,kind),slot=document.getElementById("profile-image");if(!slot||!p)return;
+        const car=paddock.data?.cars?.[id]?.[0],title=kind==="drivers"?p.name:car;
+        if(!title)return;
+        const photo=await mediaPhoto(title,kind==="drivers");
+        if(!photo||!slot.isConnected||paddock.profile?.id!==id||paddock.profile?.kind!==kind)return;
+        slot.innerHTML='<img class="profile-photo" loading="lazy" src="'+h(photo.url)+'" alt="'+h(photo.title)+'"><a class="photo-credit" href="'+h(photo.source)+'" target="_blank" rel="noopener noreferrer">'+h([photo.title,photo.author,photo.license].filter(Boolean).join(" · "))+' ↗</a>';
+      }
+      function chartFor(ids){
+        const d=paddock.data,rounds=Object.keys(d.rounds).map(Number).sort((a,b)=>a-b);
+        const series=ids.map(id=>rounds.map(r=>{const found=(d.rounds[r].ds||[]).find(v=>v[1]===id);return found&&found[2]!=null?Number(found[2]):null}));
+        const max=Math.max(1,...series.flat().filter(x=>x!=null)),min=Math.min(0,...series.flat().filter(x=>x!=null));
+        const x=i=>34+i/Math.max(1,rounds.length-1)*284,y=v=>148-(v-min)/(max-min)*112;
+        const colors=["#ff5148","#4caeff"];
+        const grids=[min,(min+max)/2,max].map(v=>'<path d="M34 '+y(v)+'H318" stroke="currentColor" opacity=".12"/><text x="28" y="'+(y(v)+3)+'" text-anchor="end" fill="currentColor" font-size="10">'+Math.round(v)+'</text>').join("");
+        const paths=series.map((seq,j)=>{let prev=false;const path=seq.map((v,i)=>{if(v==null){prev=false;return ""}const p=(prev?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1);prev=true;return p}).join(" ");return '<path d="'+path+'" fill="none" stroke="'+colors[j]+'" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round"/>'+seq.map((v,i)=>v==null?"":'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="2.5" fill="'+colors[j]+'"/>').join("")}).join("");
+        return '<div class="chart-legend">'+ids.map((id,j)=>'<span><i style="background:'+colors[j]+'"></i>'+h(A.profile(id)?.name||id)+'</span>').join("")+'</div><svg class="points-chart" viewBox="0 0 330 178" role="img" aria-label="Очки после каждого этапа">'+grids+paths+rounds.map((r,i)=>(i===0||i===rounds.length-1||i%Math.max(1,Math.ceil(rounds.length/7))===0)?'<text x="'+x(i)+'" y="165" font-size="10" fill="currentColor" text-anchor="middle">R'+r+'</text>':"").join("")+'</svg><details class="archive-more"><summary>Данные по этапам</summary><div class="compare-table">'+rounds.map((r,i)=>'<div><span>R'+r+'</span><strong>'+h(series[0][i]??"—")+'</strong><strong>'+h(series[1][i]??"—")+'</strong></div>').join("")+'</div></details>';
+      }
+      function compareView(){
+        const ids=Object.keys(paddock.data.drivers).filter(id=>A.profile(id)).sort((a,b)=>A.profile(a).name.localeCompare(A.profile(b).name));
+        const leaders=ids.slice().sort((a,b)=>(Number(paddock.data.drivers[a][0])||9999)-(Number(paddock.data.drivers[b][0])||9999));
+        if(!ids.includes(paddock.compare[0]))paddock.compare[0]=leaders[0];
+        if(!ids.includes(paddock.compare[1])||paddock.compare[0]===paddock.compare[1])paddock.compare[1]=leaders.find(x=>x!==paddock.compare[0]);
+        if(ids.length<2)return '<div class="card">Недостаточно пилотов для сравнения.</div>';
+        const [a,b]=paddock.compare, sa=paddock.data.drivers[a],sb=paddock.data.drivers[b];
+        const select=(id,i)=>'<select aria-label="Пилот '+(i+1)+'" id="compare-'+i+'" class="settings-select">'+ids.map(x=>'<option value="'+h(x)+'"'+(x===id?' selected':'')+'>'+h(A.profile(x).name)+'</option>').join("")+'</select>';
+        return '<div class="card"><h3 class="section-title">Сравнение пилотов</h3><div class="compare-inputs">'+select(a,0)+select(b,1)+'</div><div class="compare-table">'+seasonLabels.map((l,i)=>'<div><span>'+h(l)+'</span><strong>'+h(sa[i]??"—")+'</strong><strong>'+h(sb[i]??"—")+'</strong></div>').join("")+'</div></div><div class="card"><h3 class="section-title">Динамика чемпионата</h3><p class="watch-note">Официальные очки после каждого этапа; учитываются правила подсчёта соответствующего сезона.</p>'+chartFor([a,b])+'</div>';
+      }
+      function feedView(){
+        const follows=[...follow].map(k=>k.split(":")).filter(([kind,id])=>A.profile(id,kind));
+        if(!follows.length)return '<div class="card"><h3 class="section-title">Мои пилоты и команды</h3><p class="watch-note">Откройте профиль и добавьте его в избранное.</p></div>';
+        const list=follows.map(([kind,id])=>'<div class="related-row">'+profileLink(id,kind,A.profile(id,kind).name,paddock.year)+'<button class="small-action" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-label="Убрать из избранного">★</button></div>').join("");
+        const result=[];
+        for(const n of Object.keys(paddock.data.rounds).map(Number).sort((a,b)=>b-a)){
+          const r=A.race(paddock.year,n);if(!r)continue;
+          const matches=(paddock.data.rounds[n].race||[]).map(row=>A.decode("race",row)).filter(a=>follow.has("drivers:"+a.driverId)||follow.has("teams:"+a.constructorId));
+          if(matches.length)result.push('<div class="feed-card"><button class="profile-link" data-archive-open-round="'+n+'" data-archive-open-year="'+paddock.year+'">R'+n+' · '+h(r.raceName)+'</button>'+matches.map(a=>'<div class="feed-row"><span>'+h(A.profile(a.driverId)?.name||a.driverId)+'</span><strong>'+h(a.positionText)+" · "+h(a.points??"—")+' очк.</strong></div>').join("")+'</div>');
+        }
+        return '<div class="card"><h3 class="section-title">Мои пилоты и команды</h3>'+list+'</div><div class="card"><h3 class="section-title">Результаты сезона '+paddock.year+'</h3>'+(result.join("")||'<p class="watch-note">В этом сезоне выступлений нет.</p>')+'</div>';
+      }
+      function renderPaddock(){
+        const panel=panels.paddock;if(!paddock.data||paddock.dataYear!==paddock.year)return;
+        if(spoilersHidden("paddock:"+paddock.year)){panel.innerHTML=paddockHead()+spoilerCard("paddock:"+paddock.year,"Статистика сезона скрыта");return}
+        if(paddock.profile){const {kind,id}=paddock.profile;panel.innerHTML=paddockHead()+entityProfile(kind,id);loadProfilePhoto(kind,id);return}
+        const body=paddock.mode==="compare"?compareView():paddock.mode==="feed"?feedView():'<label class="archive-label" for="paddock-search">Поиск</label><input id="paddock-search" type="search" class="watch-input" placeholder="Имя / команда / страна"><div id="paddock-list">'+paddockList(paddock.mode)+'</div>';
+        panel.innerHTML=paddockHead()+body;
+        const search=document.getElementById("paddock-search");if(search)search.value=paddock.q;
+      }
+      function goProfile(id,kind,year){
+        if(!A?.profile(id,kind)||!archiveYears.includes(Number(year)))return;
+        paddock.year=Number(year);paddock.mode=kind;paddock.profile={kind,id};switchTab("paddock");
+      }
+      document.addEventListener("change",e=>{
+        const el=e.target;
+        if(el.id==="archive-session")renderArchiveSelection(el.value);
+        if(el.id==="paddock-year"){paddock.year=Number(el.value);paddock.profile=null;paddock.q="";paddock.compare=[];loadPaddock()}
+        if(el.id==="compare-0"||el.id==="compare-1"){const n=Number(el.id.slice(-1));if(el.value===paddock.compare[1-n]){const old=paddock.compare[n];paddock.compare[1-n]=old}paddock.compare[n]=el.value;renderPaddock()}
+      });
+      document.addEventListener("input",e=>{if(e.target.id==="paddock-search"){paddock.q=e.target.value;const list=document.getElementById("paddock-list");if(list)list.innerHTML=paddockList(paddock.mode)}});
+      document.addEventListener("click",e=>{
+        const b=e.target.closest("[data-profile],[data-paddock-mode],[data-paddock-open],[data-paddock-back],[data-follow],[data-paddock-retry],[data-archive-retry],[data-archive-open-round]");
+        if(!b)return;
+        if(b.hasAttribute("data-profile")){goProfile(b.dataset.profile,b.dataset.profileKind,b.dataset.profileYear);return}
+        if(b.hasAttribute("data-paddock-mode")){paddock.mode=b.dataset.paddockMode;paddock.profile=null;paddock.q="";renderPaddock();return}
+        if(b.hasAttribute("data-paddock-open")){paddock.profile={kind:b.dataset.kind,id:b.dataset.paddockOpen};renderPaddock();window.scrollTo(0,0);return}
+        if(b.hasAttribute("data-paddock-back")){paddock.profile=null;renderPaddock();return}
+        if(b.hasAttribute("data-follow")){saveFollow(b.dataset.kind,b.dataset.follow);haptic("success");renderPaddock();return}
+        if(b.hasAttribute("data-paddock-retry")){loadPaddock(true);return}
+        if(b.hasAttribute("data-archive-retry")&&state.detailRace){loadArchiveRace(state.detailRace,state.detailRequestId);return}
+        if(b.hasAttribute("data-archive-open-round")){const r=A.race(b.dataset.archiveOpenYear,b.dataset.archiveOpenRound);if(r){remember([r]);openRaceDetail(r,false)}}
+      });
+
       // Populate About links
       const aboutLinksEl = document.getElementById("aboutLinks");
       if (aboutLinksEl) {
@@ -4723,6 +4958,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
       // Initial load
       renderPreferences();
+      window.RCLocale?.set(prefs.language);
       applyTheme();
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTelegram, {once:true}); else initTelegram();
       loadNextTab(false);
