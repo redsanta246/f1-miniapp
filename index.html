@@ -2,11 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b0b0f">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Формула 1 — Мини-приложение</title>
+  <title>Race Control — Формула 1</title>
+  <meta name="description" content="Гоночный уик-энд, календарь, зачёты и интерактивные трассы Формулы 1.">
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <style>
     :root {
       --bg: #0b0b0f;
@@ -1476,6 +1478,46 @@
       clip: rect(0, 0, 0, 0);
       border: 0;
     }
+  /* Race Control 2.1 — mobile dashboard */
+.qualifying-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px}.qualifying-times>div{background:var(--bg-card-soft);padding:5px 4px;border-radius:6px;text-align:center;line-height:1.2;min-width:0}.qualifying-times span{font-size:9px;color:var(--text-muted);display:block;margin-bottom:3px}.qualifying-times strong{font-size:11px;font-variant-numeric:tabular-nums;color:var(--text);overflow-wrap:anywhere}.session-result-row .row-main{min-width:0}.session-sprint-metric{font-weight:750;font-size:12px;text-align:right;color:var(--text);white-space:nowrap}.session-sprint-metric small{display:block;font-size:10px;color:var(--text-muted);margin-top:3px}
+.favorite-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;background:var(--bg-elevated);color:var(--text-secondary);border:1px solid var(--border-strong);border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;font-weight:750;margin:10px 0 14px;cursor:pointer}.card .favorite-btn{margin-bottom:0}.favorite-btn span{font-size:20px;line-height:1}.favorite-btn.saved{color:#dbac37;border-color:#dbac3780;background:var(--bg-card-soft)}.favorite-mark{color:#e7b643;font-size:13px}.session-next{border-left:3px solid var(--f1-red);padding-left:10px}.next-session-label{color:var(--f1-red-bright);font-weight:800}.spoiler-card{text-align:center}.spoiler-card .spoiler-icon{display:inline-grid;place-items:center;width:40px;height:40px;margin:0 auto 10px;border-radius:12px;background:var(--bg-card-soft);color:var(--text-secondary);font-size:26px}.filter-row [data-cal-filter="favorites"]{flex:0 0 44px;font-size:18px}.session-date{overflow-wrap:anywhere}
+:root{--bg:#0b0e13;--bg-elevated:#10151d;--bg-card:#151b24;--bg-card-soft:#202833;--text:#f5f7fa;--text-secondary:#b9c3d0;--text-muted:#96a3b5;--border:rgba(170,190,215,.13);--border-strong:rgba(170,190,215,.25);--f1-red:#e52c35;--f1-red-bright:#ff5662;--f1-red-dark:#a51e28;--f1-red-glow:rgba(229,44,53,.18);--radius:18px;--safe-top:max(env(safe-area-inset-top,0px),var(--tg-safe-top,0px));--safe-bottom:max(env(safe-area-inset-bottom,0px),var(--tg-safe-bottom,0px));--safe-left:max(env(safe-area-inset-left,0px),var(--tg-safe-left,0px));--safe-right:max(env(safe-area-inset-right,0px),var(--tg-safe-right,0px))}
+:root[data-theme="light"]{--bg:#eef1f5;--bg-elevated:#f5f7fa;--bg-card:#fff;--bg-card-soft:#e8edf2;--text:#161d27;--text-secondary:#354256;--text-muted:#526176;--border:rgba(20,35,55,.12);--border-strong:rgba(20,35,55,.24);--f1-red:#c41d2a;--f1-red-bright:#ed3644;--f1-red-dark:#a51e28;--f1-red-glow:rgba(196,29,42,.12)}
+body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360px),radial-gradient(ellipse at 100% 30%,rgba(44,75,115,.15),transparent 60%);}
+.app{max-width:660px}.header{background:var(--bg);padding:calc(12px + var(--safe-top)) 16px 12px;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.brand-mark{background:var(--f1-red);border-radius:9px 2px 9px 2px;min-width:44px;height:38px;font-size:18px}.brand-title{font-size:19px;letter-spacing:-.045em}.brand-sub{font-size:11px;line-height:1.35;margin-top:3px}
+.btn-refresh-sm{height:44px;min-width:44px;border-radius:12px}.nav{background:var(--bg);border-top:1px solid var(--border-strong)}.nav-inner{max-width:660px}.nav-btn{min-height:54px;color:var(--text-muted)}.nav-btn.is-active{background:var(--f1-red-glow);color:var(--text)}.nav-btn.is-active svg{color:var(--f1-red-bright)}
+.content{padding:18px 14px calc(var(--nav-height) + var(--safe-bottom) + 30px)}
+.card{padding:17px;background:var(--bg-card);box-shadow:0 5px 22px rgba(0,0,0,.06);border-color:var(--border);margin-bottom:14px}
+.card-hero{background:linear-gradient(135deg,var(--f1-red-glow),transparent 55%),var(--bg-card);border-color:var(--border-strong)}
+.card-hero:before{height:3px;background:linear-gradient(90deg,var(--f1-red),transparent 87%)}
+.hero-title{font-size:clamp(22px,6vw,31px);line-height:1.12;letter-spacing:-.045em;overflow-wrap:anywhere}
+.section-title{letter-spacing:-.025em}.section-head{gap:8px;flex-wrap:wrap}.section-meta{color:var(--text-muted);font-size:11px}
+.race-control-label{display:flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.race-control-label:before{content:"";height:8px;width:8px;transform:skew(-15deg);background:var(--f1-red)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;margin:15px 0}
+.hero-grid .hero-title{margin-bottom:8px}.hero-grid p{font-size:13px;color:var(--text-secondary)}
+.track-preview{height:116px;display:grid;place-items:center;border:1px solid var(--border);border-radius:14px;background:repeating-linear-gradient(0deg,transparent 0 17px,var(--border) 18px 19px),repeating-linear-gradient(90deg,transparent 0 17px,var(--border) 18px 19px),var(--bg-elevated)}
+.track-preview svg{width:91%;height:91%;overflow:visible;color:var(--f1-red-bright)}.track-preview .track-shadow{stroke:var(--text);opacity:.12;stroke-width:9}.track-preview .track-line{stroke:currentColor;stroke-width:3.5}.track-preview .track-start{fill:var(--text);stroke:var(--bg);stroke-width:1.4}
+.hero-action{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;width:100%;border:0;border-radius:12px;background:var(--f1-red);color:white;font-size:14px;font-weight:800;cursor:pointer;margin-top:12px;gap:8px}.hero-action.secondary{background:var(--bg-elevated);color:var(--text);border:1px solid var(--border-strong)}
+.hero-action:active,.filter-btn:active,.watch-btn:active{transform:scale(.98)}
+.countdown-wrap,.countdown-cell,.offseason-box,.podium-item,.standing-row,.result-row,.race-card,.future-notice,.state-card,.spec-item,.highlight-box{background:var(--bg-elevated);border-color:var(--border)}
+.countdown-grid{gap:7px}.countdown-cell{border-radius:10px;min-width:0}.countdown-num{font-size:clamp(24px,7vw,36px);font-variant-numeric:tabular-nums;color:var(--text)}.countdown-label{color:var(--text-muted);font-size:10px}
+.season-progress{margin:12px 0 0;display:grid;gap:7px}.progress-label{display:flex;justify-content:space-between;gap:10px;color:var(--text-secondary);font-size:12px;font-weight:700}.progress-track{height:6px;background:var(--bg-card-soft);border-radius:6px;overflow:hidden}.progress-track i{height:100%;display:block;border-radius:inherit;background:var(--f1-red)}
+.filter-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:12px 0}.filter-bar select,.filter-bar input,.watch-input,.settings-select{min-width:0;height:46px;padding:10px 12px;border-radius:11px;background:var(--bg-elevated);border:1px solid var(--border-strong);color:var(--text);font:inherit;font-size:16px;outline:none}.filter-bar select{font-weight:700;padding-right:9px}
+.filter-row{display:flex;gap:6px;margin:0 0 14px}.filter-btn{flex:1;min-width:0;min-height:44px;border:1px solid var(--border);border-radius:11px;background:var(--bg-elevated);color:var(--text-secondary);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.filter-btn.active{border-color:var(--f1-red);background:var(--f1-red-glow);color:var(--text)}
+.race-card{padding:13px 12px;gap:10px;min-height:94px;border-radius:15px;opacity:1!important;cursor:pointer}.race-card.is-next{background:linear-gradient(110deg,var(--f1-red-glow),transparent),var(--bg-card);border-color:var(--f1-red)}.round-box{background:var(--bg-card-soft);border-radius:10px;min-width:47px}.race-card .race-top{align-items:flex-start;flex-wrap:wrap;gap:4px}.race-name{font-size:15px;line-height:1.25}.race-tag{font-size:9px;padding:3px 6px;white-space:nowrap}.race-card .track-preview{width:54px;height:54px;border:none;background:transparent;flex:none}.race-card .race-chevron{display:none}.race-circuit,.race-datetime{font-size:12px;line-height:1.35;color:var(--text-secondary)}.race-card.is-past .round-num{color:var(--text)}
+.session-list{display:grid;gap:1px}.session-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;border-bottom:1px solid var(--border);padding:12px 0}.session-row:last-child{border-bottom:0}.session-name{font-weight:750;font-size:14px}.session-date{font-size:12px;color:var(--text-secondary)}.session-time{text-align:right;color:var(--text);font-weight:800;font-size:14px;white-space:nowrap}.session-race{color:var(--f1-red-bright)}
+.watch-form{margin-top:13px;display:grid;gap:9px}.watch-input{width:100%}.watch-row{display:flex;gap:8px;flex-wrap:wrap}.watch-btn{border:1px solid var(--border-strong);border-radius:11px;min-height:44px;padding:9px 12px;background:var(--bg-elevated);color:var(--text);font:inherit;font-size:13px;font-weight:750;cursor:pointer;flex:1}.watch-btn.primary{color:white;background:var(--f1-red);border-color:var(--f1-red)}.watch-btn.danger{color:var(--f1-red-bright)}.watch-link{display:flex;align-items:center;gap:9px;min-height:47px;padding:11px 12px;background:var(--f1-red);border-radius:12px;color:white;text-decoration:none;font-size:14px;font-weight:800;overflow-wrap:anywhere}.watch-link span{flex:1}.watch-note,.data-note{font-size:12px;color:var(--text-secondary);line-height:1.45}.watch-note{margin-top:7px}.watch-error{font-size:12px;color:var(--f1-red-bright);font-weight:700;min-height:0}.watch-search{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.watch-search a{border:1px solid var(--border-strong);background:var(--bg-elevated);border-radius:11px;display:flex;justify-content:center;align-items:center;min-height:46px;padding:8px 5px;text-decoration:none;color:var(--text);font-size:12px;font-weight:750;text-align:center}
+.data-note{display:flex;align-items:center;gap:7px;padding:9px 2px 13px}.data-note:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#4caf7b}.data-note.stale:before{background:#e8a03c}.data-note.stale{color:var(--text-secondary)}
+.points-progress{height:3px;margin-top:7px;background:var(--bg-card-soft);border-radius:4px;overflow:hidden}.points-progress i{display:block;height:100%;border-radius:4px}.standing-row .row-main{min-width:0}.standing-row .row-title{white-space:normal;line-height:1.2}.standing-row .row-sub{white-space:normal}.pts-badge{background:var(--bg-card-soft);color:var(--text);min-width:64px}.pts-badge .pts-unit{color:var(--text-muted)}.standings-switch{margin-top:12px}
+.settings-item{padding:13px 0;border-top:1px solid var(--border);display:grid;gap:5px}.settings-item label{font-weight:700;font-size:14px}.settings-select{width:100%}.settings-item .watch-btn{width:100%}.about-value a{color:var(--text);text-decoration:underline}
+:root[data-theme=light] .badge-muted,:root[data-theme=light] .race-tag-past{background:var(--bg-card-soft);color:var(--text-secondary)}
+:root[data-theme=light] .btn-link:not(.btn-link-primary),:root[data-theme=light] .btn-back,:root[data-theme=light] .btn-top{background:var(--bg-elevated);color:var(--text);border-color:var(--border-strong)}
+:root[data-theme=light] .pos-pill{background:var(--bg-card-soft);color:var(--text)}
+:focus-visible{outline:3px solid #f4ab30;outline-offset:3px}
+@media(max-width:350px){.hero-grid{grid-template-columns:minmax(0,1fr) 86px}.track-preview{height:86px}.btn-refresh-sm span{display:none}.hero-grid .hero-title{font-size:23px}.content{padding-left:10px;padding-right:10px}.race-card{gap:6px;padding:10px 8px}.race-card .track-preview{width:43px;height:43px}.round-box{min-width:40px}.card{padding:14px}.watch-search{grid-template-columns:1fr}.filter-btn{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
   </style>
 </head>
 <body>
@@ -1484,9 +1526,9 @@
       <div class="header-stripe" aria-hidden="true"></div>
       <div class="header-row">
         <div class="brand">
-          <div class="brand-mark" aria-hidden="true">F1</div>
+          <div class="brand-mark" aria-hidden="true">RC</div>
           <div class="brand-text">
-            <h1 class="brand-title">Формула 1</h1>
+            <h1 class="brand-title">Race Control</h1>
             <div class="brand-sub" id="headerSub">Время по Киеву (Europe/Kyiv)</div>
           </div>
         </div>
@@ -1520,7 +1562,8 @@
             <span class="badge badge-red">F1 Mini App</span>
             <span class="badge badge-muted">Telegram</span>
           </div>
-          <h2 class="hero-title">О приложении</h2>
+          <h2 class="hero-title">Настройки</h2>
+          <div id="preferences"></div>
           <p class="offseason-text">
             Лёгкое мини-приложение для отслеживания сезона Формулы 1: ближайший Гран-при с обратным отсчётом, календарь всех этапов и актуальные турнирные таблицы.
           </p>
@@ -1536,11 +1579,11 @@
             </div>
             <div class="about-item">
               <div class="about-label">Автономность</div>
-              <div class="about-value">Один HTML-файл без сторонних библиотек и внешних шрифтов, с локальным кэшированием данных Wikipedia на 24 часа.</div>
+              <div class="about-value">Расписание и результаты сохраняются на устройстве после получения. Без сети будут показаны сохранённые данные с временем обновления. Ссылки на трансляции не отправляются на сервер.</div>
             </div>
           </div>
 
-          <div class="actions-grid" id="aboutLinks"></div>
+          <div class="about-list"><div class="about-item"><div class="about-label">Геометрия трасс</div><div class="about-value"><a class="btn-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a><br><a class="btn-link" href="https://github.com/bacinger/f1-circuits" target="_blank" rel="noopener noreferrer">f1-circuits · Tomislav Bacinger (MIT)</a><br>Условная высота и схематичный масштаб. Неофициальное приложение, не аффилированное с Formula 1.</div></div></div><div class="actions-grid" id="aboutLinks"></div>
         </div>
       </section>
     </main>
@@ -1583,7 +1626,7 @@
             <line x1="12" y1="16" x2="12" y2="12"/>
             <line x1="12" y1="8" x2="12.01" y2="8"/>
           </svg>
-          <span>О приложении</span>
+          <span>Настройки</span>
         </button>
       </div>
     </nav>
@@ -1593,17 +1636,6 @@
   <script>
     (function () {
       "use strict";
-
-      const API = {
-        calendar: "https://api.jolpi.ca/ergast/f1/current.json",
-        next: "https://api.jolpi.ca/ergast/f1/current/next.json",
-        lastResults: "https://api.jolpi.ca/ergast/f1/current/last/results.json",
-        driverStandings: "https://api.jolpi.ca/ergast/f1/current/driverstandings.json",
-        constructorStandings: "https://api.jolpi.ca/ergast/f1/current/constructorstandings.json",
-        roundResults: function (round) {
-          return "https://api.jolpi.ca/ergast/f1/current/" + encodeURIComponent(round) + "/results.json";
-        }
-      };
 
       const WIKI_CACHE_PREFIX = "f1_wiki_circuit_v2_";
       const WIKI_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 часа
@@ -1634,6 +1666,9 @@
         alpine: "#0093cc",
         williams: "#64c4ff",
         rb: "#6692ff",
+        racing_bulls: "#6692ff",
+        alphatauri: "#6692ff",
+        kick_sauber: "#52e252",
         haas: "#b6babd",
         sauber: "#52e252",
         audi: "#ff2d20",
@@ -1676,21 +1711,305 @@
       const headerSub = document.getElementById("headerSub");
       const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
 
-      // Optional Telegram WebApp integration (without any external CDN script)
-      try {
-        if (window.Telegram && window.Telegram.WebApp) {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
-          if (typeof window.Telegram.WebApp.setHeaderColor === "function") {
-            window.Telegram.WebApp.setHeaderColor("#0b0b0f");
-          }
-          if (typeof window.Telegram.WebApp.setBackgroundColor === "function") {
-            window.Telegram.WebApp.setBackgroundColor("#0b0b0f");
-          }
-        }
-      } catch (e) {
-        // Ignore if not running inside Telegram WebView
+      // Shared mobile state, resilient local storage and Telegram bridge.
+      const appYear = Number(new Intl.DateTimeFormat("en",{year:"numeric",timeZone:KYIV_TZ}).format(new Date()));
+      const prefs = {theme:"auto",haptics:true,spoilers:false};
+      const memory = new Map();
+      const PREFIX = "racecontrol_v2_";
+      function getStored(key) {
+        try { const saved=localStorage.getItem(key); if(saved!==null)return saved; } catch (_) {}
+        return memory.get(key)||null;
       }
+      function storeValue(key,value) {
+        memory.set(key,value);
+        try { localStorage.setItem(key,value); return true; } catch (_) { return false; }
+      }
+      function removeValue(key) { memory.delete(key);try{localStorage.removeItem(key)}catch(_){} }
+      function readObject(key) {try{return JSON.parse(getStored(key)||"null")}catch(_){return null}}
+      Object.assign(prefs, readObject(PREFIX+"prefs") || {});
+      Object.assign(state,{calendarYear:appYear,standingsYear:appYear,calendarFilter:"all",calendarQuery:"",standingsMode:"drivers",nextRaces:[],calendarRequest:0,standingsRequest:0, revealed:new Set()});
+      const rememberRace = new Map();
+      const keyFor = race=>String(race.season)+":"+String(race.round);
+      const favoritesKey=PREFIX+"favorites";
+      const favorites=new Set((()=>{const a=readObject(favoritesKey);return Array.isArray(a)?a.filter(x=>typeof x==="string"&&/^\d{4}:\d+$/.test(x)):[]})());
+      function favoriteButton(race){
+        const key=keyFor(race),saved=favorites.has(key);
+        return '<button type="button" class="favorite-btn'+(saved?' saved':'')+'" data-favorite-key="'+escapeHtml(key)+'" aria-pressed="'+saved+'"><span aria-hidden="true">'+(saved?'★':'☆')+'</span> '+(saved?'В избранном':'В избранное')+'</button>';
+      }
+      function toggleFavorite(key){
+        if(!/^\d{4}:\d+$/.test(key))return false;
+        const added=!favorites.has(key);
+        if(added)favorites.add(key);else favorites.delete(key);
+        storeValue(favoritesKey,JSON.stringify([...favorites]));
+        return added;
+      }
+      function spoilersHidden(key){return Boolean(prefs.spoilers)&&!state.revealed.has(key)}
+      function spoilerCard(key,heading){
+        return '<div class="card spoiler-card"><span class="spoiler-icon" aria-hidden="true">◉</span><h3 class="section-title">'+escapeHtml(heading)+'</h3><p class="watch-note">Режим без спойлеров скрывает результаты.</p><button type="button" class="hero-action secondary" data-reveal="'+escapeHtml(key)+'">Показать результаты</button></div>';
+      }
+      function remember(races) { races.forEach(r=>{if(r && r.season && r.round) rememberRace.set(keyFor(r),r)}); }
+      function apiUrl(year, path) {
+        return "https://api.jolpi.ca/ergast/f1/"+encodeURIComponent(year)+(path?"/"+path:"")+".json?limit=100";
+      }
+      function raceList(payload){return payload && payload.MRData && payload.MRData.RaceTable && Array.isArray(payload.MRData.RaceTable.Races)?payload.MRData.RaceTable.Races:[]}
+      function telegram(){
+        const t=window.Telegram && window.Telegram.WebApp;
+        return t && (t.initData || (t.platform && t.platform!=="unknown")) ? t:null;
+      }
+      function haptic(kind="selection") {
+        if(!prefs.haptics)return;
+        try {const t=telegram(); if(t && t.HapticFeedback) {if(kind==="success")t.HapticFeedback.notificationOccurred("success");else t.HapticFeedback.selectionChanged();}}catch(_){}
+      }
+      function validUrl(raw) {
+        if(typeof raw!=="string"||raw.length>2048)return "";
+        try{const url=new URL(raw.trim());return /^(https?):$/.test(url.protocol)&&url.hostname&&!url.username&&!url.password?url.href:""}catch(_){return ""}
+      }
+      function applyTheme(){
+        const t=telegram(), theme=prefs.theme==="auto"?(t?t.colorScheme:"dark"):prefs.theme;
+        const root=document.documentElement;
+        root.dataset.theme=theme==="light"?"light":"dark";
+        // Native chrome follows the app; use Telegram colors only in automatic mode.
+        if(t && prefs.theme==="auto") {
+          const tp=t.themeParams||{};
+          const mapping={bg_color:"--bg",secondary_bg_color:"--bg-card",text_color:"--text",hint_color:"--text-muted"};
+          for(const [k,v] of Object.entries(mapping)) {
+            const color=tp[k];
+            if(typeof color==="string"&&/^#[0-9a-f]{6}$/i.test(color))root.style.setProperty(v,color);
+            else root.style.removeProperty(v);
+          }
+        }else ["--bg","--bg-card","--text","--text-muted"].forEach(v=>root.style.removeProperty(v));
+        const bg=getComputedStyle(root).getPropertyValue("--bg").trim();
+        const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=bg;
+        if(t){try{t.setHeaderColor(bg);t.setBackgroundColor(bg);if(t.setBottomBarColor)t.setBottomBarColor(bg)}catch(_){}}
+      }
+      function updateInsets(){
+        const t=telegram();if(!t)return;
+        for(const side of ["top","bottom","left","right"]){
+          const a=Number(t.safeAreaInset && t.safeAreaInset[side])||0;
+          const b=Number(t.contentSafeAreaInset && t.contentSafeAreaInset[side])||0;
+          document.documentElement.style.setProperty("--tg-safe-"+side,Math.max(0,a,b)+"px");
+        }
+      }
+      function initTelegram(){
+        applyTheme();
+        const t=telegram();if(!t)return;
+        try{t.ready();t.expand();updateInsets();}catch(_){}
+        try{if(t.BackButton)t.BackButton.onClick(()=>{if(state.detailRace)closeRaceDetail()});}catch(_){}
+        for(const [name,handler] of [["themeChanged",applyTheme],["safeAreaChanged",updateInsets],["contentSafeAreaChanged",updateInsets],["viewportChanged",updateInsets]]){
+          try{t.onEvent(name,handler)}catch(_){}
+        }
+      }
+      function showToast(message) {
+        let el=document.getElementById("app-toast");
+        if(!el){el=document.createElement("div");el.id="app-toast";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;bottom:calc(var(--nav-height) + var(--safe-bottom) + 14px);transform:translateX(-50%);max-width:90%;z-index:100;background:var(--bg-card);color:var(--text);border:1px solid var(--border-strong);box-shadow:0 7px 28px #0004;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center";document.body.append(el)}
+        el.textContent=message;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.remove(),3000);
+      }
+      function renderPreferences(){
+        const el=document.getElementById("preferences");
+        if(!el)return;
+        el.innerHTML='<div class="settings-item"><label for="theme-select">Оформление</label><select id="theme-select" class="settings-select"><option value="auto">Как в Telegram</option><option value="dark">Тёмное</option><option value="light">Светлое</option></select></div>'+
+          '<div class="settings-item"><label for="haptic-select">Виброотклик Telegram</label><select id="haptic-select" class="settings-select"><option value="on">Включён</option><option value="off">Выключен</option></select></div>'+
+          '<div class="settings-item"><label for="spoiler-select">Режим без спойлеров</label><select id="spoiler-select" class="settings-select"><option value="off">Показывать результаты</option><option value="on">Скрывать до нажатия</option></select><p class="watch-note">Подиум, классификация и зачёты не раскроют победителя случайно.</p></div>'+
+          '<div class="settings-item"><button class="watch-btn" data-clear-cache type="button">Очистить кэш спортивных данных</button><p class="watch-note">Ваши ссылки на трансляции и настройки сохранятся.</p></div>';
+        el.querySelector("#theme-select").value=["auto","light","dark"].includes(prefs.theme)?prefs.theme:"auto";
+        el.querySelector("#haptic-select").value=prefs.haptics?"on":"off";
+        el.querySelector("#spoiler-select").value=prefs.spoilers?"on":"off";
+      }
+      const inflight=new Map();
+      const DATA_TTL=5*60*1000;
+      async function apiData(url,force=false){
+        const key=PREFIX+"api_"+url;
+        const saved=readObject(key);
+        const valid=saved&&saved.payload&&saved.payload.MRData&&Number.isFinite(saved.time);
+        if(valid&&!force&&Date.now()-saved.time<DATA_TTL)return {...saved,cached:true,stale:false};
+        if(inflight.has(url))return inflight.get(url);
+        const task=(async()=>{
+          try{
+            const payload=await fetchJson(url);
+            const record={payload,time:Date.now()};
+            storeValue(key,JSON.stringify(record));
+            pruneCache();
+            return {...record,cached:false,stale:false};
+          }catch(err){if(valid)return {...saved,cached:true,stale:true};throw err}
+        })();
+        inflight.set(url,task);
+        try{return await task}finally{inflight.delete(url)}
+      }
+      function pruneCache(){
+        try{
+          const keys=Object.keys(localStorage).filter(k=>k.startsWith(PREFIX+"api_"));
+          if(keys.length>55)keys.sort((a,b)=>(readObject(a)?.time||0)-(readObject(b)?.time||0)).slice(0,keys.length-55).forEach(removeValue)
+        }catch(_){}
+      }
+      function dataNote(records){
+        const list=records.filter(Boolean);
+        if(!list.length)return "";
+        const oldest=Math.min(...list.map(x=>x.time));
+        const stamp=new Intl.DateTimeFormat("ru-RU",{timeZone:KYIV_TZ,day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(oldest));
+        const stale=list.some(x=>x.stale);
+        return '<div class="data-note'+(stale?' stale':'')+'">'+(stale?"Нет свежего ответа · сохранённые данные: ":"Данные получены: ")+escapeHtml(stamp)+' · Киев</div>';
+      }
+      function seasonOptions(selected,next=true){
+        let out="";
+        for(let y=appYear+(next?1:0);y>=1950;y--)out+='<option value="'+y+'"'+(Number(selected)===y?' selected':'')+'>'+y+'</option>';
+        return out;
+      }
+      function miniTrack(circuit){
+        const info=getTrackDataForCircuit(circuit);
+        if(!info)return "";
+        const pts=info.data.points.map(p=>[(Number(p[0])*84+8).toFixed(2),(Number(p[1])*84+8).toFixed(2)]);
+        if(!pts.length)return "";
+        const d=pts.map((p,i)=>(i?"L":"M")+p.join(" ")).join(" ")+" Z";
+        return '<div class="track-preview" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="track-shadow" d="'+d+'"/><path class="track-line" d="'+d+'"/><circle class="track-start" cx="'+pts[0][0]+'" cy="'+pts[0][1]+'" r="3"/></svg></div>';
+      }
+      function raceAttrs(race){return ' data-race-round="'+escapeHtml(race.round)+'" data-race-season="'+escapeHtml(race.season)+'"'}
+      const sessionTypes=[["FirstPractice","Практика 1"],["SecondPractice","Практика 2"],["ThirdPractice","Практика 3"],["SprintQualifying","Спринт-квалификация"],["SprintShootout","Спринт-квалификация"],["Sprint","Спринт"],["Qualifying","Квалификация"]];
+      function raceSessions(race) {
+        const rows=sessionTypes.filter(([k])=>race[k]&&race[k].date).map(([k,name])=>({...race[k],name,key:k}));
+        if(race.date)rows.push({name:"Гонка",key:"Race",date:race.date,time:race.time,race:true});
+        return rows.filter((r,i)=>rows.findIndex(x=>x.name===r.name&&x.date===r.date&&x.time===r.time)===i)
+          .map(row=>({...row,parsed:parseRaceDate(row.date,row.time)}))
+          .filter(row=>row.parsed)
+          .sort((a,b)=>a.parsed.date-b.parsed.date);
+      }
+      function nextSession(race,now=Date.now()) {
+        return raceSessions(race).find(r=>r.parsed.hasTime&&r.parsed.date.getTime()>now)||null;
+      }
+      function icsEscape(value){
+        return String(value??"").replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+      }
+      function icsStamp(date){return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")}
+      function foldIcs(line){
+        const encoder=new TextEncoder();let out="",chunk="",bytes=0;
+        for(const char of line){
+          const n=encoder.encode(char).length;
+          if(bytes+n>75){out+=chunk+"\r\n";chunk=" ";bytes=1}
+          chunk+=char;bytes+=n;
+        }
+        return out+chunk
+      }
+      function calendarText(race,now=Date.now()){
+        if(!/^\d{4}:\d+$/.test(keyFor(race)))return "";
+        const upcoming=raceSessions(race).filter(r=>r.parsed.hasTime&&r.parsed.date.getTime()>now);
+        if(!upcoming.length)return "";
+        const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Race Control//F1 Weekend//RU","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+        for(const r of upcoming){
+          lines.push("BEGIN:VEVENT","UID:"+keyFor(race).replace(":","-")+"-"+r.key+"@racecontrol.local","DTSTAMP:"+icsStamp(new Date(now)),
+            "DTSTART:"+icsStamp(r.parsed.date),"SUMMARY:"+icsEscape(race.raceName+" · "+r.name),
+            "LOCATION:"+icsEscape([race.Circuit?.circuitName,race.Circuit?.Location?.country].filter(Boolean).join(", ")),
+            "DESCRIPTION:"+icsEscape("Время старта из Jolpica-F1. Расписание может измениться."),
+            "BEGIN:VALARM","TRIGGER:-PT30M","ACTION:DISPLAY","DESCRIPTION:"+icsEscape(r.name+" через 30 минут"),"END:VALARM","END:VEVENT");
+        }
+        lines.push("END:VCALENDAR");return lines.map(foldIcs).join("\r\n")+"\r\n"
+      }
+      function downloadWeekend(race){
+        const text=calendarText(race);if(!text){showToast("Нет будущих сессий с известным временем");return}
+        const blob=new Blob([text],{type:"text/calendar;charset=utf-8"});
+        const url=URL.createObjectURL(blob),link=document.createElement("a");
+        link.href=url;link.download="f1-"+String(race.season).replace(/[^0-9]/g,"")+"-R"+String(race.round).replace(/[^0-9]/g,"")+".ics";
+        link.addEventListener("click",e=>e.stopPropagation());document.body.append(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),10000);
+        showToast("Откройте файл .ics в календаре, если он скачался");
+      }
+      function renderSessions(race) {
+        const rows=raceSessions(race),next=nextSession(race);
+        if(!rows.length)return "";
+        return '<div class="card"><div class="section-head"><h3 class="section-title">Уик-энд</h3><span class="section-meta">Время по Киеву</span></div><div class="session-list">'+rows.map(r=>{
+          const dt=formatKyivDateTime(r.date,r.time),isNext=next&&r.key===next.key;
+          return '<div class="session-row'+(isNext?' session-next':'')+'"><div><div class="session-name'+(r.race?' session-race':'')+'">'+escapeHtml(r.name)+'</div><div class="session-date">'+escapeHtml(dt.dateText)+(isNext?' · <span class="next-session-label">ближайшая</span>':'')+'</div></div><div class="session-time">'+escapeHtml(dt.timeText.replace(" (Киев)",""))+'</div></div>'
+        }).join("")+'</div>'+
+          (next?'<button type="button" class="hero-action secondary" data-export-weekend="'+escapeHtml(keyFor(race))+'">Добавить уик-энд в календарь (.ics)</button><p class="watch-note">Файл с будущими сессиями и напоминаниями за 30 минут. Импорт зависит от календаря телефона.</p>':'')+'</div>';
+      }
+      function watchKey(race){return PREFIX+"watch_"+keyFor(race)}
+      function watchSeasonKey(race){return PREFIX+"watch_season_"+String(race.season)}
+      function renderWatch(race) {
+        const scoped=validUrl(getStored(watchKey(race)));
+        const shared=validUrl(getStored(watchSeasonKey(race)));
+        const legacy=validUrl(getStored("watch_"+(race.Circuit?.circuitId||"")));
+        const link=scoped||shared||legacy;
+        const q=encodeURIComponent("Формула 1 "+race.raceName+" "+race.season+" офіційна трансляція українською");
+        const yt=encodeURIComponent("Формула 1 "+race.raceName+" "+race.season+" офіційні хайлайти українською");
+        return '<section class="card watch-card" data-watch-card><div class="section-head"><h3 class="section-title">Где смотреть</h3></div>'+
+          (link?'<a class="watch-link" href="'+escapeHtml(link)+'" target="_blank" rel="noopener noreferrer"><span>▶ Открыть мою ссылку</span><span style="flex:0">↗</span></a><p class="watch-note">'+escapeHtml(new URL(link).hostname)+' · '+(scoped?"для этого этапа":shared?"для сезона "+escapeHtml(race.season):"сохранено ранее")+'</p>':'<p class="watch-note">Добавьте ссылку на свой легальный сервис трансляций.</p>')+
+          '<form class="watch-form" data-watch-form data-season="'+escapeHtml(race.season)+'" data-round="'+escapeHtml(race.round)+'" novalidate><label class="watch-note">Моя ссылка<input class="watch-input" name="url" aria-label="Моя ссылка на трансляцию" placeholder="https://..." type="url" inputmode="url" maxlength="2048" autocapitalize="off" spellcheck="false" value="'+escapeHtml(link||"")+'"></label><div class="watch-row"><select name="scope" class="settings-select" aria-label="Сохранить ссылку для"><option value="race"'+(!shared||scoped?' selected':'')+'>Для этой гонки</option><option value="season"'+(shared&&!scoped?' selected':'')+'>Для всего сезона</option></select></div><div class="watch-row"><button class="watch-btn primary" type="submit">Сохранить</button>'+(link?'<button type="button" class="watch-btn danger" data-watch-delete>Удалить</button>':'')+'</div><div class="watch-error" role="alert"></div></form>'+
+          '<div class="watch-search"><a href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener noreferrer">Ф1 українською ↗</a><a href="https://www.youtube.com/results?search_query='+yt+'" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div><div class="actions-grid"><a class="btn-link" href="https://f1tv.formula1.com/" target="_blank" rel="noopener noreferrer">Официальный F1 TV ↗</a></div></section>';
+      }
+      function refreshWatch(form,race){
+        const wrapper=form.closest("[data-watch-card]");
+        const holder=document.createElement("div");holder.innerHTML=renderWatch(race);
+        wrapper.replaceWith(holder.firstElementChild);
+      }
+      document.addEventListener("submit",event=>{
+        const form=event.target.closest("[data-watch-form]");if(!form)return;
+        event.preventDefault();
+        const race=rememberRace.get(form.dataset.season+":"+form.dataset.round);
+        const link=validUrl(form.elements.url.value);
+        if(!link||!race){form.querySelector(".watch-error").textContent="Введите полный URL с http:// или https:// без логина и пароля.";return;}
+        const scope=form.elements.scope.value;
+        const persisted=storeValue(scope==="season"?watchSeasonKey(race):watchKey(race),link);
+        if(scope==="season")removeValue(watchKey(race)); // selected scope takes precedence for this race
+        haptic("success");refreshWatch(form,race);showToast(persisted?"Ссылка сохранена":"Ссылка сохранена до закрытия приложения");
+      });
+      document.addEventListener("change",event=>{
+        const el=event.target;
+        if(el.id==="theme-select"){prefs.theme=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));applyTheme()}
+        if(el.id==="haptic-select"){prefs.haptics=el.value==="on";storeValue(PREFIX+"prefs",JSON.stringify(prefs));haptic()}
+        if(el.id==="spoiler-select"){prefs.spoilers=el.value==="on";state.revealed.clear();storeValue(PREFIX+"prefs",JSON.stringify(prefs));haptic()}
+        if(el.id==="calendar-year"){state.calendarYear=Number(el.value);state.calendarQuery="";state.calendarFilter="all";loadCalendarTab(true)}
+        if(el.id==="standings-year"){state.standingsYear=Number(el.value);loadStandingsTab(true)}
+      });
+      document.addEventListener("input",event=>{
+        if(event.target.id==="calendar-search"){state.calendarQuery=event.target.value;renderCalendarItems()}
+      });
+      function handleExtraClick(event){
+        const fav=event.target.closest("[data-favorite-key]");
+        if(fav){
+          const key=fav.dataset.favoriteKey,added=toggleFavorite(key);
+          haptic("success");
+          document.querySelectorAll("[data-favorite-key]").forEach(btn=>{if(btn.dataset.favoriteKey===key){btn.classList.toggle("saved",added);btn.setAttribute("aria-pressed",String(added));btn.innerHTML='<span aria-hidden="true">'+(added?'★':'☆')+'</span> '+(added?'В избранном':'В избранное')}});
+          if(state.cache.calendar)renderCalendarItems();showToast(added?"Гран-при добавлен в избранное":"Гран-при убран из избранного");return true
+        }
+        const sessionResult=event.target.closest("[data-session-results]");
+        if(sessionResult){
+          if(state.detailRace)loadSessionResults(state.detailRace,sessionResult.dataset.sessionResults);
+          return true
+        }
+        const exp=event.target.closest("[data-export-weekend]");
+        if(exp){const race=rememberRace.get(exp.dataset.exportWeekend);if(race)downloadWeekend(race);return true}
+        const reveal=event.target.closest("[data-reveal]");
+        if(reveal){
+          state.revealed.add(reveal.dataset.reveal);haptic();
+          if(state.detailRace&&state.detailView){
+            updateDetailResultsSlot(state.detailRace,state.detailView.resultsState,state.detailView.wikiState.data);
+          }else if(state.activeTab==="next"&&state.cache.next)renderNextPanel(state.cache.next);
+          else if(state.activeTab==="standings"&&state.cache.standings)renderStandingsPanel(state.cache.standings);
+          return true
+        }
+        const filter=event.target.closest("[data-cal-filter]");
+        if(filter){state.calendarFilter=filter.dataset.calFilter;haptic();renderCalendarItems();return true}
+        const mode=event.target.closest("[data-standing-mode]");
+        if(mode){state.standingsMode=mode.dataset.standingMode;haptic();if(state.cache.standings)renderStandingsPanel(state.cache.standings);return true}
+        if(event.target.closest("[data-watch-delete]")){
+          const form=event.target.closest("[data-watch-form]");
+          const race=rememberRace.get(form.dataset.season+":"+form.dataset.round);
+          if(race&&confirm("Удалить сохранённую ссылку?")){
+            // Remove the currently displayed source, not other race overrides.
+            if(validUrl(getStored(watchKey(race))))removeValue(watchKey(race));
+            else if(validUrl(getStored(watchSeasonKey(race))))removeValue(watchSeasonKey(race));
+            else removeValue("watch_"+(race.Circuit?.circuitId||""));
+            refreshWatch(form,race);showToast("Ссылка удалена");
+          }
+          return true
+        }
+        if(event.target.closest("[data-clear-cache]")){
+          for(const k of Array.from(memory.keys()))if(k.startsWith(PREFIX+"api_"))removeValue(k);
+          try{Object.keys(localStorage).filter(k=>k.startsWith(PREFIX+"api_")).forEach(removeValue)}catch(_){}
+          state.cache.next=null;state.cache.calendar=null;state.cache.standings=null;state.cache.roundResults={};
+          showToast("Кэш очищен");return true
+        }
+        return false
+      }
+
 
       function escapeHtml(value) {
         return String(value == null ? "" : value)
@@ -1893,7 +2212,7 @@
         return num < 10 ? "0" + num : String(num);
       }
 
-      function startCountdown(targetMs, hasTime) {
+      function startCountdown(targetMs, hasTime, onComplete) {
         stopCountdown();
 
         function update() {
@@ -1915,9 +2234,10 @@
             minsEl.textContent = "00";
             secsEl.textContent = "00";
             if (captionEl) {
-              captionEl.textContent = "Старт уже состоялся";
+              captionEl.textContent = "Время старта наступило";
             }
             stopCountdown();
+            if(onComplete)onComplete();
             return;
           }
 
@@ -1937,8 +2257,8 @@
           }
         }
 
-        update();
         state.countdownTimer = setInterval(update, 1000);
+        update();
       }
 
       function renderLastRacePodiumCard(lastRace) {
@@ -2003,280 +2323,87 @@
 
       function renderNextPanel(data) {
         stopCountdown();
-
-        const nextTable = (data.nextData && data.nextData.MRData && data.nextData.MRData.RaceTable) || {};
-        const nextRaces = Array.isArray(nextTable.Races) ? nextTable.Races : [];
-        const nextRace = nextRaces[0] || null;
-
-        const lastTable = (data.lastData && data.lastData.MRData && data.lastData.MRData.RaceTable) || {};
-        const lastRaces = Array.isArray(lastTable.Races) ? lastTable.Races : [];
-        const lastRace = lastRaces[0] || null;
-
-        const seasonLabel = nextRace
-          ? "Сезон " + nextRace.season
-          : (lastRace && lastRace.season ? "Сезон " + lastRace.season + " завершён" : "Время по Киеву");
-        headerSub.textContent = seasonLabel + " · Киев (Europe/Kyiv)";
-
-        if (!nextRace) {
-          const upcomingSeason = nextTable.season ? " " + nextTable.season : "";
-          panels.next.innerHTML =
-            '<div class="card card-hero">' +
-              '<div class="hero-top">' +
-                '<span class="badge badge-offseason"><span class="badge-dot"></span>Межсезонье</span>' +
-                (upcomingSeason ? '<span class="badge badge-muted">Сезон' + escapeHtml(upcomingSeason) + '</span>' : '') +
-              '</div>' +
-              '<h2 class="hero-title">Будущих гонок пока нет</h2>' +
-              '<div class="offseason-box">' +
-                '<p class="offseason-text">' +
-                  'Календарь следующего сезона' + escapeHtml(upcomingSeason) + ' ещё не опубликован. Как только появится расписание, здесь автоматически запустится обратный отсчёт до старта.' +
-                '</p>' +
-              '</div>' +
-            '</div>' +
-            renderLastRacePodiumCard(lastRace) +
-            '<div class="card">' +
-              '<div class="section-head" style="margin:0 0 10px">' +
-                '<h3 class="section-title">Смотреть и следить</h3>' +
-              '</div>' +
-              '<div class="actions-grid" style="margin-top:0">' +
-                renderExternalLinksHtml() +
-              '</div>' +
-            '</div>';
-          return;
+        const nextRace=data.nextRace, lastRace=data.lastRace;
+        remember([nextRace,lastRace]);
+        const displaySeason=nextRace?.season||lastRace?.season||appYear;
+        headerSub.textContent="Сезон "+displaySeason+" · Киев";
+        let html=dataNote(data.records||[]);
+        if(nextRace){
+          const dt=formatKyivDateTime(nextRace.date,nextRace.time);
+          const loc=nextRace.Circuit?.Location||{};
+          const track=miniTrack(nextRace.Circuit);
+          const dateStart=dt.hasTime?dt.dateObj?.getTime():null;
+          const started=Boolean(dateStart&&dateStart<=Date.now());
+          const session=nextSession(nextRace);
+          html+='<div class="card card-hero"><div class="hero-top"><span class="race-control-label">'+(started?"Гоночный уик-энд":"Следующий этап")+'</span><span class="badge badge-muted">'+escapeHtml(nextRace.season)+' · R'+escapeHtml(nextRace.round)+'</span></div>'+
+            '<div class="hero-grid"'+(!track?' style="grid-template-columns:1fr"':'')+'><div><h2 class="hero-title">'+escapeHtml(nextRace.raceName||"Гран-при")+'</h2><p>'+escapeHtml([nextRace.Circuit?.circuitName,loc.country].filter(Boolean).join(" · "))+'</p><p style="margin-top:8px;font-weight:750">'+escapeHtml(dt.fullText)+'</p></div>'+track+'</div>'+
+            (session?'<div class="countdown-wrap"><div class="countdown-caption" id="cd-caption">До старта: '+escapeHtml(session.name)+'</div><div class="countdown-grid" aria-live="off">'+["days","hours","mins","secs"].map((id,i)=>'<div class="countdown-cell"><span class="countdown-num" id="cd-'+id+'">—</span><span class="countdown-label">'+["Дни","Часы","Мин","Сек"][i]+'</span></div>').join("")+'</div></div>':started?'<p class="watch-note">Время старта прошло. Официальный статус и результаты появятся после обновления источника.</p>':'<p class="watch-note">Точное время старта ещё не опубликовано.</p>')+
+            '<button type="button" class="hero-action"'+raceAttrs(nextRace)+'>Открыть Гран-при <span aria-hidden="true">↗</span></button>'+favoriteButton(nextRace)+'</div>'+renderSessions(nextRace)+renderWatch(nextRace);
+        } else {
+          html+='<div class="card card-hero"><div class="hero-top"><span class="race-control-label">Race Control</span><span class="badge badge-muted">'+escapeHtml(appYear)+'</span></div><h2 class="hero-title">'+(data.partial?"Расписание уточняется":"Межсезонье")+'</h2><p class="offseason-text">'+(data.partial?"Не удалось получить все данные. В календаре проверьте расписание следующего сезона.":"В источнике пока нет будущих гонок. Как только появится расписание, здесь будет обратный отсчёт.")+'</p><button class="hero-action secondary" type="button" data-open-calendar>Календарь сезонов ↗</button></div>';
         }
-
-        const circuit = nextRace.Circuit || {};
-        const loc = circuit.Location || {};
-        const dt = formatKyivDateTime(nextRace.date, nextRace.time);
-        const countryText = [loc.locality, loc.country].filter(Boolean).join(", ") || "Страна уточняется";
-
-        let targetMs = null;
-        if (dt.dateObj && dt.hasTime) {
-          targetMs = dt.dateObj.getTime();
-        } else if (nextRace.date) {
-          const dayStart = new Date(nextRace.date + "T00:00:00Z");
-          if (!Number.isNaN(dayStart.getTime())) {
-            targetMs = dayStart.getTime();
-          }
-        }
-
-        let qualyHtml = "";
-        if (nextRace.Qualifying && nextRace.Qualifying.date) {
-          const qDt = formatKyivDateTime(nextRace.Qualifying.date, nextRace.Qualifying.time);
-          qualyHtml =
-            '<div class="meta-item">' +
-              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' +
-              '</svg>' +
-              '<span>Квалификация: <span class="meta-strong">' + escapeHtml(qDt.fullText) + '</span></span>' +
-            '</div>';
-        }
-
-        panels.next.innerHTML =
-          '<div class="card card-hero">' +
-            '<div class="hero-top">' +
-              '<span class="badge badge-red"><span class="badge-dot"></span>Следующая гонка</span>' +
-              '<span class="badge badge-muted">Этап ' + escapeHtml(nextRace.round || "—") + ' · ' + escapeHtml(nextRace.season || "") + '</span>' +
-            '</div>' +
-            '<h2 class="hero-title">' + escapeHtml(nextRace.raceName || "Гран-при Формулы 1") + '</h2>' +
-            '<div class="meta-list">' +
-              '<div class="meta-item">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                  '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>' +
-                  '<line x1="4" y1="22" x2="4" y2="15"/>' +
-                '</svg>' +
-                '<span>Трасса: <span class="meta-strong">' + escapeHtml(circuit.circuitName || "Уточняется") + '</span></span>' +
-              '</div>' +
-              '<div class="meta-item">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                  '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>' +
-                  '<circle cx="12" cy="10" r="3"/>' +
-                '</svg>' +
-                '<span>Страна: <span class="meta-strong">' + escapeHtml(countryText) + '</span></span>' +
-              '</div>' +
-              '<div class="meta-item">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                  '<rect x="3" y="4" width="18" height="18" rx="2"/>' +
-                  '<line x1="16" y1="2" x2="16" y2="6"/>' +
-                  '<line x1="8" y1="2" x2="8" y2="6"/>' +
-                  '<line x1="3" y1="10" x2="21" y2="10"/>' +
-                '</svg>' +
-                '<span>Старт: <span class="meta-strong">' + escapeHtml(dt.fullText) + '</span></span>' +
-              '</div>' +
-              qualyHtml +
-            '</div>' +
-            '<div class="countdown-wrap">' +
-              '<div class="countdown-caption" id="cd-caption">До старта гонки</div>' +
-              '<div class="countdown-grid" aria-live="off">' +
-                '<div class="countdown-cell"><span class="countdown-num" id="cd-days">--</span><span class="countdown-label">Дни</span></div>' +
-                '<div class="countdown-cell"><span class="countdown-num" id="cd-hours">--</span><span class="countdown-label">Часы</span></div>' +
-                '<div class="countdown-cell"><span class="countdown-num" id="cd-mins">--</span><span class="countdown-label">Мин</span></div>' +
-                '<div class="countdown-cell"><span class="countdown-num" id="cd-secs">--</span><span class="countdown-label">Сек</span></div>' +
-              '</div>' +
-              (!dt.hasTime ? '<div class="countdown-note">Точное время старта в UTC ещё не опубликовано</div>' : '') +
-            '</div>' +
-            '<div class="actions-grid">' +
-              renderExternalLinksHtml() +
-            '</div>' +
-          '</div>' +
-          (lastRace ? renderLastRacePodiumCard(lastRace) : '');
-
-        if (targetMs !== null) {
-          startCountdown(targetMs, dt.hasTime);
+        html+=lastRace&&spoilersHidden(keyFor(lastRace))?spoilerCard(keyFor(lastRace),"Последняя гонка"):renderLastRacePodiumCard(lastRace);
+        if(lastRace)html+='<button class="hero-action secondary" style="margin:-4px 0 16px" type="button"'+raceAttrs(lastRace)+'>Результаты последней гонки ↗</button>';
+        if(!nextRace)html+='<div class="card"><h3 class="section-title">Смотреть и следить</h3><div class="actions-grid">'+renderExternalLinksHtml()+'</div></div>';
+        panels.next.innerHTML=html;
+        if(nextRace&&state.activeTab==="next"&&!state.detailRace){
+          const session=nextSession(nextRace);
+          if(session)startCountdown(session.parsed.date.getTime(),true,()=>{
+            if(state.activeTab==="next"&&!state.detailRace){renderNextPanel(data); if(!nextSession(nextRace))loadNextTab(true)}
+          });
         }
       }
 
-      function renderCalendarPanel(calendarData) {
-        const raceTable = (calendarData && calendarData.MRData && calendarData.MRData.RaceTable) || {};
-        const season = raceTable.season || "";
-        const races = Array.isArray(raceTable.Races) ? raceTable.Races : [];
-
-        if (races.length === 0) {
-          panels.calendar.innerHTML =
-            '<div class="state-card">' +
-              '<div class="state-title">Календарь пуст</div>' +
-              '<div class="state-desc">Гонки текущего сезона ещё не опубликованы в API.</div>' +
-              '<button type="button" class="btn-primary" data-retry="calendar">Обновить</button>' +
-            '</div>';
-          return;
-        }
-
-        let nextFound = false;
-        const itemsHtml = races.map(function (race) {
-          const past = isRacePast(race);
-          const isNext = !past && !nextFound;
-          if (isNext) nextFound = true;
-
-          const circuit = race.Circuit || {};
-          const loc = circuit.Location || {};
-          const dt = formatKyivDateTime(race.date, race.time);
-          const place = [circuit.circuitName, loc.country].filter(Boolean).join(" · ");
-
-          const cardClass = isNext
-            ? "race-card is-next"
-            : (past ? "race-card is-past" : "race-card");
-
-          const tagHtml = isNext
-            ? '<span class="race-tag race-tag-next">Следующая</span>'
-            : (past ? '<span class="race-tag race-tag-past">Прошла</span>' : '');
-
-          return (
-            '<article class="' + cardClass + '" data-race-round="' + escapeHtml(race.round) + '" role="button" tabindex="0" aria-label="Подробнее о ' + escapeHtml(race.raceName || "Гран-при") + '">' +
-              '<div class="round-box">' +
-                '<span class="round-prefix">Этап</span>' +
-                '<span class="round-num">' + escapeHtml(pad2(Number(race.round) || 0)) + '</span>' +
-              '</div>' +
-              '<div class="race-body">' +
-                '<div class="race-top">' +
-                  '<h3 class="race-name">' + escapeHtml(race.raceName || "Гран-при") + '</h3>' +
-                  tagHtml +
-                '</div>' +
-                '<div class="race-circuit">' + escapeHtml(place) + '</div>' +
-                '<div class="race-datetime">' + escapeHtml(dt.fullText) + '</div>' +
-              '</div>' +
-              '<div class="race-chevron" aria-hidden="true">' +
-                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-                  '<polyline points="9 18 15 12 9 6"/>' +
-                '</svg>' +
-              '</div>' +
-            '</article>'
-          );
+      function renderCalendarPanel(record) {
+        const races=raceList(record.payload);
+        remember(races);
+        const passed=races.filter(isRacePast).length;
+        const pct=races.length?passed/races.length*100:0;
+        panels.calendar.innerHTML=dataNote([record])+'<div class="section-head"><h2 class="section-title">Календарь</h2><span class="section-meta">Киев</span></div>'+
+          '<div class="card" style="padding-bottom:14px"><div class="filter-bar" style="margin-top:0"><input id="calendar-search" aria-label="Поиск Гран-при" placeholder="Поиск трассы / страны" type="search"><select id="calendar-year" aria-label="Сезон">'+seasonOptions(state.calendarYear)+'</select></div>'+
+          '<div class="season-progress"><div class="progress-label"><span>Даты этапов прошли</span><span>'+passed+' / '+races.length+'</span></div><div class="progress-track"><i style="width:'+pct+'%"></i></div></div></div>'+
+          '<div class="filter-row" aria-label="Фильтр календаря">'+[["all","Все"],["upcoming","Предстоящие"],["past","Прошедшие"],["favorites","★"]].map(([v,label])=>'<button type="button" class="filter-btn" data-cal-filter="'+v+'"'+(v==="favorites"?' aria-label="Избранное"':"")+'>'+label+'</button>').join("")+'</div><div class="calendar-list" id="calendar-items"></div>';
+        document.getElementById("calendar-search").value=state.calendarQuery;
+        renderCalendarItems();
+      }
+      function renderCalendarItems(){
+        const target=document.getElementById("calendar-items");if(!target||!state.cache.calendar)return;
+        const races=raceList(state.cache.calendar.payload), next=races.find(r=>!isRacePast(r)), q=state.calendarQuery.trim().toLocaleLowerCase();
+        document.querySelectorAll("[data-cal-filter]").forEach(btn=>{const active=btn.dataset.calFilter===state.calendarFilter;btn.classList.toggle("active",active);btn.setAttribute("aria-pressed",String(active))});
+        const filtered=races.filter(r=>{
+          const past=isRacePast(r);
+          const aliases={albert_park:"австралия австралія мельбурн",shanghai:"китай шанхай",suzuka:"япония японія судзука",bahrain:"бахрейн",jeddah:"саудовская аравия саудівська аравія джидда",miami:"майами маямі сша",villeneuve:"канада монреаль",monaco:"монако монте карло",catalunya:"испания іспанія барселона",red_bull_ring:"австрия австрія ред булл шпильберг",silverstone:"великобритания велика британія сильверстоун",spa:"бельгия бельгія спа",hungaroring:"венгрия угорщина будапешт",zandvoort:"нидерланды нідерланди",monza:"италия італія монца",baku:"азербайджан баку",marina_bay:"сингапур сінгапур",americas:"остин остін сша",rodriguez:"мексика",interlagos:"бразилия бразилія сан паулу",losail:"катар",vegas:"лас вегас",yas_marina:"абу даби абу дабі оаэ оае",madring:"мадрид испания іспанія",sepang:"малайзия малайзія",imola:"имола імола"};
+          const hay=[r.raceName,r.Circuit?.circuitName,r.Circuit?.Location?.country,r.Circuit?.Location?.locality,aliases[r.Circuit?.circuitId],r.round].filter(Boolean).join(" ").toLocaleLowerCase();
+          return (!q||hay.includes(q))&&(state.calendarFilter==="all"||(state.calendarFilter==="favorites"?favorites.has(keyFor(r)):state.calendarFilter==="past"?past:!past));
+        });
+        if(!filtered.length){target.innerHTML='<div class="state-card"><div class="state-title">'+(state.calendarFilter==="favorites"?"Нет избранных гонок":races.length?"Гонки не найдены":"Расписание пока отсутствует")+'</div><div class="state-desc">'+(state.calendarFilter==="favorites"?"Откройте Гран-при и нажмите «В избранное».":races.length?"Измените поиск или фильтр.":"Выберите другой сезон или обновите данные.")+'</div></div>';return}
+        target.innerHTML=filtered.map(r=>{
+          const past=isRacePast(r),isNext=next===r, dt=formatKyivDateTime(r.date,r.time),c=r.Circuit||{},loc=c.Location||{};
+          return '<article class="race-card'+(isNext?' is-next':past?' is-past':'')+'"'+raceAttrs(r)+' role="button" tabindex="0" aria-label="Подробнее о '+escapeHtml(r.raceName)+'">'+
+            '<div class="round-box"><span class="round-prefix">Этап</span><span class="round-num">'+escapeHtml(pad2(Number(r.round)||0))+'</span></div><div class="race-body"><div class="race-top"><h3 class="race-name">'+escapeHtml(r.raceName||"Гран-при")+(favorites.has(keyFor(r))?' <span class="favorite-mark" aria-label="в избранном">★</span>':'')+'</h3>'+
+            (isNext?'<span class="race-tag race-tag-next">Следующая</span>':past?'<span class="race-tag race-tag-past">Дата прошла</span>':'')+'</div><div class="race-circuit">'+escapeHtml([c.circuitName,loc.country].filter(Boolean).join(" · "))+'</div><div class="race-datetime">'+escapeHtml(dt.fullText)+'</div></div>'+miniTrack(c)+'</article>';
         }).join("");
-
-        panels.calendar.innerHTML =
-          '<div class="section-head">' +
-            '<h2 class="section-title">Календарь ' + escapeHtml(season) + '</h2>' +
-            '<span class="section-meta">' + escapeHtml(races.length) + ' этапов · Киев</span>' +
-          '</div>' +
-          '<div class="calendar-list">' + itemsHtml + '</div>';
       }
 
-      function renderStandingsPanel(data) {
-        const dTable = (data.driverData && data.driverData.MRData && data.driverData.MRData.StandingsTable) || {};
-        const dLists = Array.isArray(dTable.StandingsLists) ? dTable.StandingsLists : [];
-        const dList = dLists[0] || {};
-        const drivers = Array.isArray(dList.DriverStandings) ? dList.DriverStandings.slice(0, 10) : [];
-
-        const cTable = (data.constructorData && data.constructorData.MRData && data.constructorData.MRData.StandingsTable) || {};
-        const cLists = Array.isArray(cTable.StandingsLists) ? cTable.StandingsLists : [];
-        const cList = cLists[0] || {};
-        const constructors = Array.isArray(cList.ConstructorStandings) ? cList.ConstructorStandings.slice(0, 5) : [];
-
-        const season = dList.season || cList.season || dTable.season || "";
-        const round = dList.round || cList.round || "";
-        const metaText = [season ? "Сезон " + season : "", round ? "после " + round + " этапа" : ""].filter(Boolean).join(" · ");
-
-        let driversHtml = '<p class="offseason-text">Личный зачёт пока не сформирован.</p>';
-        if (drivers.length > 0) {
-          driversHtml =
-            '<div class="standings-list">' +
-              drivers.map(function (item, idx) {
-                const pos = item.position || String(idx + 1);
-                const posClass = Number(pos) <= 3 ? " pos-" + pos : "";
-                const drv = item.Driver || {};
-                const fullName = [drv.givenName, drv.familyName].filter(Boolean).join(" ") || "Пилот";
-                const cons = Array.isArray(item.Constructors) && item.Constructors[0] ? item.Constructors[0] : {};
-                const color = getTeamColor(cons.constructorId);
-                const wins = Number(item.wins) || 0;
-                const sub = [cons.name || "Команда", wins > 0 ? "побед: " + wins : ""].filter(Boolean).join(" · ");
-
-                return (
-                  '<div class="standing-row' + posClass + '">' +
-                    '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
-                    '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
-                    '<div class="row-main">' +
-                      '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
-                      '<div class="row-sub">' + escapeHtml(sub) + '</div>' +
-                    '</div>' +
-                    '<div class="pts-badge">' + escapeHtml(item.points || "0") + '<span class="pts-unit">очк</span></div>' +
-                  '</div>'
-                );
-              }).join("") +
-            '</div>';
-        }
-
-        let constructorsHtml = '<p class="offseason-text">Кубок конструкторов пока не сформирован.</p>';
-        if (constructors.length > 0) {
-          constructorsHtml =
-            '<div class="standings-list">' +
-              constructors.map(function (item, idx) {
-                const pos = item.position || String(idx + 1);
-                const posClass = Number(pos) <= 3 ? " pos-" + pos : "";
-                const cons = item.Constructor || {};
-                const color = getTeamColor(cons.constructorId);
-                const wins = Number(item.wins) || 0;
-                const sub = [cons.nationality || "", wins > 0 ? "побед: " + wins : ""].filter(Boolean).join(" · ") || "Команда Ф1";
-
-                return (
-                  '<div class="standing-row' + posClass + '">' +
-                    '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
-                    '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
-                    '<div class="row-main">' +
-                      '<div class="row-title">' + escapeHtml(cons.name || "Команда") + '</div>' +
-                      '<div class="row-sub">' + escapeHtml(sub) + '</div>' +
-                    '</div>' +
-                    '<div class="pts-badge">' + escapeHtml(item.points || "0") + '<span class="pts-unit">очк</span></div>' +
-                  '</div>'
-                );
-              }).join("") +
-            '</div>';
-        }
-
-        panels.standings.innerHTML =
-          '<div class="card">' +
-            '<div class="section-head" style="margin:0 0 12px">' +
-              '<h2 class="section-title">Топ-10 пилотов</h2>' +
-              (metaText ? '<span class="section-meta">' + escapeHtml(metaText) + '</span>' : '') +
-            '</div>' +
-            driversHtml +
-          '</div>' +
-          '<div class="card">' +
-            '<div class="section-head" style="margin:0 0 12px">' +
-              '<h2 class="section-title">Топ-5 команд</h2>' +
-              '<span class="section-meta">Кубок конструкторов</span>' +
-            '</div>' +
-            constructorsHtml +
-          '</div>';
+      function renderStandingsPanel(data){
+        const d=data.driverRecord?.payload?.MRData?.StandingsTable?.StandingsLists?.[0]||{};
+        const c=data.constructorRecord?.payload?.MRData?.StandingsTable?.StandingsLists?.[0]||{};
+        const drivers=Array.isArray(d.DriverStandings)?d.DriverStandings:[],teams=Array.isArray(c.ConstructorStandings)?c.ConstructorStandings:[];
+        const isDriver=state.standingsMode==="drivers", items=isDriver?drivers:teams;
+        const list=isDriver?d:c, lead=Number(items[0]?.points)||0;
+        const season=list.season||state.standingsYear;
+        const rows=items.map((item,i)=>{
+          const driver=item.Driver||{},cons=isDriver?(item.Constructors?.[0]||{}):(item.Constructor||{});
+          const pos=Number(item.position)||i+1, pts=Number(item.points)||0;
+          const gap=Math.max(0,lead-pts), pct=lead>0?Math.min(100,Math.max(0,100*pts/lead)):0;
+          const name=isDriver?[driver.givenName,driver.familyName].filter(Boolean).join(" "):cons.name;
+          const color=getTeamColor(cons.constructorId);
+          return '<div class="standing-row'+(pos<=3?' pos-'+pos:'')+'"><div class="pos-pill">'+pos+'</div><div class="team-stripe" style="background:'+color+'"></div><div class="row-main"><div class="row-title">'+escapeHtml(name||"—")+'</div><div class="row-sub">'+escapeHtml([isDriver?cons.name:null,item.wins!=null?"Побед: "+item.wins:null,i>0?"−"+Math.round(gap*100)/100+" от лидера":null].filter(Boolean).join(" · "))+'</div><div class="points-progress"><i style="width:'+pct+'%;background:'+color+'"></i></div></div><div class="pts-badge">'+escapeHtml(item.points??"0")+'<span class="pts-unit">очк.</span></div></div>';
+        }).join("");
+        panels.standings.innerHTML=dataNote([data.driverRecord,data.constructorRecord])+'<div class="section-head"><h2 class="section-title">Чемпионат</h2><select class="settings-select" id="standings-year" aria-label="Сезон" style="width:auto;height:42px">'+seasonOptions(state.standingsYear)+'</select></div><div class="filter-row standings-switch">'+[["drivers","Пилоты · "+drivers.length],["teams","Команды · "+teams.length]].map(([v,label])=>'<button class="filter-btn'+(v===state.standingsMode?' active':'')+'" data-standing-mode="'+v+'" type="button" aria-pressed="'+(v===state.standingsMode)+'">'+label+'</button>').join("")+'</div><div class="card"><div class="section-head"><h3 class="section-title">'+(isDriver?"Личный зачёт":"Кубок конструкторов")+'</h3><span class="section-meta">'+escapeHtml(season)+(list.round?' · после R'+escapeHtml(list.round):'')+'</span></div>'+
+          (items.length&&spoilersHidden('standings:'+state.standingsYear)?spoilerCard('standings:'+state.standingsYear,'Зачёт скрыт'):items.length?'<div class="standings-list">'+rows+'</div>':'<div class="future-notice">'+((isDriver?data.driverError:data.constructorError)?"Не удалось загрузить зачёт. Нажмите «Обновить».":"Зачёт ещё не сформирован или отсутствует в источнике.")+'</div>')+'</div>';
       }
+
 
       function extractWikiTitleFromUrl(url) {
         if (!url) return null;
@@ -2455,7 +2582,7 @@
             return null;
           }
 
-          const thumbnail = page.thumbnail && page.thumbnail.source ? String(page.thumbnail.source) : null;
+          const thumbnail = page.thumbnail && page.thumbnail.source ? validUrl(String(page.thumbnail.source)) : null;
           const wikitext =
             page.revisions &&
             page.revisions[0] &&
@@ -2482,20 +2609,18 @@
         }
       }
 
-      async function fetchRoundResults(round, force) {
-        const key = String(round);
-        if (!force && Object.prototype.hasOwnProperty.call(state.cache.roundResults, key)) {
-          return state.cache.roundResults[key];
-        }
+      async function fetchRoundResults(race, force) {
+        const key = String(race.season) + "/" + String(race.round);
+        
         try {
-          const data = await fetchJson(API.roundResults(key));
+          const record = await apiData(apiUrl(race.season, race.round + "/results"), force);
+          const data = record.payload;
           const races =
             data && data.MRData && data.MRData.RaceTable && Array.isArray(data.MRData.RaceTable.Races)
               ? data.MRData.RaceTable.Races
               : [];
           const raceWithResults = races[0] || null;
-          state.cache.roundResults[key] = raceWithResults;
-          return raceWithResults;
+          return { raceWithResults, record };
         } catch (err) {
           console.warn("Не удалось загрузить результаты этапа " + key + ":", err);
           throw err;
@@ -2591,7 +2716,7 @@
         const cid = circuit.circuitId ? String(circuit.circuitId).trim() : "";
         if (!cid) return null;
         const entry = window.TRACKS[cid];
-        if (!entry || !Array.isArray(entry.points) || entry.points.length < 3) {
+        if (!entry || !entry.closed || !Array.isArray(entry.points) || entry.points.length < 3) {
           return null;
         }
         return { id: cid, data: entry };
@@ -2820,8 +2945,8 @@
         let yaw = DEFAULT_YAW;
         let pitch = DEFAULT_PITCH;
         let zoom = 1.0;
-        let autoRotate = true;
-        let paused = false;
+        let autoRotate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        let paused = !autoRotate;
         let isTopDown = false;
         let carProgress = 0;
 
@@ -3850,9 +3975,10 @@
             '<div class="card">' +
               '<div class="section-head" style="margin:0 0 12px">' +
                 '<h3 class="section-title">Трасса и характеристики</h3>' +
-                '<span class="section-meta">3D · OSM</span>' +
+                '<span class="section-meta">3D · ' + (trackInfo.data.source === "geojson" ? "GeoJSON" : "OSM") + '</span>' +
               '</div>' +
               renderTrack3DFigureHtml(circuitName, trackInfo.id) +
+              (Number(race.season)<appYear?'<p class="watch-note">Показана доступная современная конфигурация. Историческая трасса могла отличаться.</p>':'') +
               '<div id="detail-wiki-specs-slot">' + specsHtml + '</div>' +
             '</div>'
           );
@@ -3874,11 +4000,11 @@
         }
 
         if (!wiki) {
-          return "";
+          return '<div class="card"><h3 class="section-title">Трасса</h3><p class="watch-note">Геометрия и характеристики пока недоступны.</p></div>';
         }
 
         const specsHtml = buildWikiSpecsHtml(wikiState);
-        const hasMap = Boolean(wiki.thumbnail);
+        const hasMap = Boolean(validUrl(wiki.thumbnail));
         const hasSpecs = Boolean(specsHtml);
 
         if (!hasMap && !hasSpecs) {
@@ -3934,6 +4060,7 @@
 
       function renderDetailResultsHtml(race, resultsState, wikiData) {
         const past = isRacePast(race);
+        if(past&&spoilersHidden(keyFor(race)))return spoilerCard(keyFor(race),"Результаты скрыты");
 
         if (!past) {
           return (
@@ -3980,13 +4107,13 @@
               '<div class="section-head" style="margin:0 0 10px">' +
                 '<h3 class="section-title">Результаты гонки</h3>' +
               '</div>' +
-              '<div class="future-notice">Гонка ещё не состоялась</div>' +
+              '<div class="future-notice">Результаты ещё не опубликованы или отсутствуют в источнике.</div>' +
             '</div>'
           );
         }
 
         const podium = results.slice(0, 3);
-        const top10 = results.slice(0, 10);
+        const top10 = results;
         const fastestLap = findFastestLap(results);
         const lengthKm = wikiData && wikiData.specs ? wikiData.specs.length_km : null;
         const avgSpeed = calcAverageSpeedKmh(results[0], lengthKm);
@@ -4050,7 +4177,7 @@
           '</div>';
 
         const top10Html =
-          '<div class="sub-heading">Топ-10 гонки</div>' +
+          '<div class="sub-heading">Полная классификация</div>' +
           '<div class="results-table-list">' +
             top10.map(function (res, idx) {
               const pos = res.position || String(idx + 1);
@@ -4061,13 +4188,14 @@
               const color = getTeamColor(cons.constructorId);
               const pts = res.points != null ? String(res.points) : "0";
               const laps = res.laps != null ? String(res.laps) : "—";
+              const finish = (res.Time && res.Time.time) || res.status || "";
               return (
                 '<div class="result-row' + posClass + '">' +
                   '<div class="pos-pill">' + escapeHtml(pos) + '</div>' +
                   '<div class="team-stripe" style="background:' + escapeHtml(color) + '" aria-hidden="true"></div>' +
                   '<div class="row-main">' +
                     '<div class="row-title">' + escapeHtml(fullName) + '</div>' +
-                    '<div class="row-sub">' + escapeHtml(cons.name || "Команда") + '</div>' +
+                    '<div class="row-sub">' + escapeHtml([cons.name || "Команда",finish].filter(Boolean).join(" · ")) + '</div>' +
                   '</div>' +
                   '<div class="result-metrics">' +
                     '<div class="result-pts">' + escapeHtml(pts) + ' <span class="pts-unit">очк</span></div>' +
@@ -4084,11 +4212,48 @@
               '<h3 class="section-title">Результаты гонки</h3>' +
               '<span class="section-meta">Этап ' + escapeHtml(race.round || "") + '</span>' +
             '</div>' +
+            dataNote([resultsState.record]) +
             highlightsHtml +
             podiumHtml +
             top10Html +
           '</div>'
         );
+      }
+
+      function sessionResultsCard(race){
+        const q=parseRaceDate(race.Qualifying?.date,race.Qualifying?.time);
+        const sprint=parseRaceDate(race.Sprint?.date,race.Sprint?.time);
+        const qualifyingAvailable=isRacePast(race)||(q&&q.hasTime&&q.date.getTime()<Date.now());
+        const sprintAvailable=Boolean(sprint&&((sprint.hasTime&&sprint.date.getTime()<Date.now())||isRacePast(race)));
+        if(!qualifyingAvailable&&!sprintAvailable)return "";
+        return '<section class="card"><div class="section-head"><h3 class="section-title">Другие сессии</h3></div><div class="filter-row">'+
+          (qualifyingAvailable?'<button type="button" data-session-results="qualifying" class="filter-btn" aria-pressed="false">Квалификация</button>':'')+
+          (sprintAvailable?'<button type="button" data-session-results="sprint" class="filter-btn" aria-pressed="false">Спринт</button>':'')+
+          '</div><div id="session-results-slot"><p class="watch-note">Выберите сессию, чтобы увидеть классификацию.</p></div></section>';
+      }
+      function renderSessionClassification(record,kind){
+        const stage=raceList(record.payload)[0];
+        const quali=kind==="qualifying", rows=quali?stage?.QualifyingResults:stage?.SprintResults;
+        if(!Array.isArray(rows)||!rows.length)return '<p class="watch-note">Результаты этой сессии пока отсутствуют в источнике.</p>';
+        return dataNote([record])+'<div class="standings-list">'+rows.map((res,i)=>{
+          const driver=res.Driver||{},team=res.Constructor||{},name=[driver.givenName,driver.familyName].filter(Boolean).join(" ");
+          const time=(res.Time?.time||res.status||"—");
+          const splits=quali?'<div class="qualifying-times">'+["Q1","Q2","Q3"].map(key=>'<div><span>'+key+'</span><strong>'+escapeHtml(res[key]||"—")+'</strong></div>').join("")+'</div>':'';
+          return '<div class="standing-row session-result-row"><div class="pos-pill">'+escapeHtml(res.position||i+1)+'</div><div class="team-stripe" style="background:'+getTeamColor(team.constructorId)+'"></div><div class="row-main"><div class="row-title">'+escapeHtml(name||"—")+'</div><div class="row-sub">'+escapeHtml(team.name||"—")+'</div>'+splits+'</div>'+
+            (quali?'':'<div class="session-sprint-metric">'+escapeHtml(time)+'<small>'+escapeHtml(res.points??"0")+' очк.</small></div>')+'</div>';
+        }).join("")+'</div>';
+      }
+      async function loadSessionResults(race,kind){
+        if(!["qualifying","sprint"].includes(kind)||!/^\d{4}:\d+$/.test(keyFor(race)))return;
+        const slot=document.getElementById("session-results-slot");if(!slot)return;
+        const request=String((Number(slot.dataset.request)||0)+1);
+        slot.dataset.request=request;
+        document.querySelectorAll("[data-session-results]").forEach(btn=>{const on=btn.dataset.sessionResults===kind;btn.classList.toggle("active",on);btn.setAttribute("aria-pressed",String(on))});
+        slot.innerHTML='<p class="watch-note">Загрузка результатов…</p>';
+        try{
+          const record=await apiData(apiUrl(race.season,encodeURIComponent(race.round)+"/"+kind));
+          if(slot.isConnected&&slot.dataset.request===request&&state.detailRace&&keyFor(state.detailRace)===keyFor(race))slot.innerHTML=renderSessionClassification(record,kind);
+        }catch(_){if(slot.isConnected&&slot.dataset.request===request)slot.innerHTML='<p class="watch-note">Нет ответа от источника. Нажмите вкладку сессии для повтора.</p>'}
       }
 
       function renderDetailPanel(race, wikiState, resultsState) {
@@ -4100,8 +4265,8 @@
         const countryLine = [loc.locality, loc.country].filter(Boolean).join(", ") || "Страна уточняется";
 
         const statusBadge = past
-          ? '<span class="badge badge-muted">Прошла</span>'
-          : '<span class="badge badge-red"><span class="badge-dot"></span>Предстоящая гонка</span>';
+          ? '<span class="badge badge-muted">Дата прошла</span>'
+          : '<span class="badge badge-red"><span class="badge-dot"></span>'+(dt.hasTime && dt.dateObj && dt.dateObj.getTime()<=Date.now()?'Время старта прошло':'Предстоящая гонка')+'</span>';
 
         let actionButtonsHtml = "";
         if (loc.lat != null && loc.long != null && String(loc.lat).trim() !== "" && String(loc.long).trim() !== "") {
@@ -4123,7 +4288,7 @@
             '</a>';
         }
 
-        const wikiUrl = circuit.url || race.url || "";
+        const wikiUrl = validUrl(circuit.url || race.url || "");
         if (wikiUrl) {
           actionButtonsHtml +=
             '<a class="btn-link" href="' + escapeHtml(wikiUrl) + '" target="_blank" rel="noopener noreferrer">' +
@@ -4166,7 +4331,6 @@
           '<div class="card card-hero">' +
             '<div class="hero-top">' +
               statusBadge +
-              '<span class="badge badge-muted">Этап №' + escapeHtml(race.round || "—") + '</span>' +
             '</div>' +
             '<h2 class="hero-title">' + escapeHtml(race.raceName || "Гран-при Формулы 1") + '</h2>' +
             '<div class="meta-list" style="margin-bottom:0">' +
@@ -4196,8 +4360,10 @@
             '</div>' +
           '</div>' +
 
+          favoriteButton(race) + renderSessions(race) + renderWatch(race) +
           '<div id="detail-wiki-slot">' + renderWikiSectionHtml(race, wikiState) + '</div>' +
           '<div id="detail-results-slot">' + renderDetailResultsHtml(race, resultsState, wikiState.data) + '</div>' +
+          sessionResultsCard(race) +
 
           '<div class="card">' +
             '<div class="actions-grid" style="margin-top:0">' +
@@ -4250,9 +4416,12 @@
         }
       }
 
-      function closeRaceDetail() {
+      function closeRaceDetail(fromHistory) {
+        if (!state.detailRace) return;
+        if (!fromHistory && history.state && history.state.f1Detail) history.back();
         destroyCircuitMapAnimation();
         state.detailRace = null;
+        state.detailView=null;
         state.circuitMapFlat = false;
         state.detailRequestId++;
         state.loading.detail = false;
@@ -4260,9 +4429,9 @@
         setTelegramBackButton(false);
 
         Object.keys(panels).forEach(function (key) {
-          panels[key].classList.toggle("is-active", key === "calendar");
+          panels[key].classList.toggle("is-active", key === state.activeTab);
         });
-
+        if (state.activeTab === "next" && state.cache.next) renderNextPanel(state.cache.next);
         window.scrollTo(0, state.calendarScrollY || 0);
       }
 
@@ -4271,6 +4440,7 @@
 
         if (!state.detailRace) {
           state.calendarScrollY = window.scrollY || 0;
+          try { history.pushState({f1Detail:true}, "", location.href); } catch (_) {}
         }
 
         stopCountdown();
@@ -4292,6 +4462,7 @@
 
         const wikiState = { loading: Boolean(circuitUrl), data: null };
         const resultsState = { loading: past, data: null, error: null };
+        state.detailView={wikiState,resultsState};
 
         renderDetailPanel(race, wikiState, resultsState);
 
@@ -4310,11 +4481,12 @@
 
         if (past) {
           tasks.push(
-            fetchRoundResults(race.round, Boolean(force))
-              .then(function (raceWithResults) {
+            fetchRoundResults(race, Boolean(force))
+              .then(function (result) {
                 if (reqId !== state.detailRequestId) return;
                 resultsState.loading = false;
-                resultsState.data = raceWithResults;
+                resultsState.data = result.raceWithResults;
+                resultsState.record = result.record;
                 updateDetailResultsSlot(race, resultsState, wikiState.data);
               })
               .catch(function (err) {
@@ -4342,95 +4514,70 @@
         btnRefresh.classList.toggle("is-loading", anyLoading);
       }
 
-      async function loadNextTab(force) {
-        if (!force && state.cache.next) {
-          renderNextPanel(state.cache.next);
-          return;
-        }
-        if (state.loading.next) return;
-        state.loading.next = true;
-        setRefreshLoading();
-        renderLoading(panels.next, "Загружаем данные о следующей гонке и последних результатах…");
-
-        try {
-          const nextData = await fetchJson(API.next);
-          let lastData = null;
-          try {
-            lastData = await fetchJson(API.lastResults);
-          } catch (lastErr) {
-            // Do not crash next-race view if last results fail independently
-            console.warn("Не удалось загрузить результаты последней гонки:", lastErr);
+      async function loadNextTab(force){
+        if(state.loading.next)return;
+        if(state.cache.next&&!force&&Date.now()-state.cache.next.loaded<DATA_TTL){renderNextPanel(state.cache.next);return}
+        state.loading.next=true;setRefreshLoading();
+        if(!state.cache.next)renderLoading(panels.next,"Получаем ближайший этап и результаты…");
+        try{
+          const all=await Promise.allSettled([apiData(apiUrl("current","next"),force),apiData(apiUrl("current","last/results"),force)]);
+          let nr=all[0].status==="fulfilled"?all[0].value:null,lr=all[1].status==="fulfilled"?all[1].value:null;
+          let nextRace=raceList(nr?.payload).find(r=>!isRacePast(r))||null,lastRace=raceList(lr?.payload)[0]||null;
+          const records=[nr,lr];
+          let scheduleError=false;
+          if(!nextRace){
+            for(const year of [appYear,appYear+1]){
+              try{const upcoming=await apiData(apiUrl(year,""),force);records.push(upcoming);nextRace=raceList(upcoming.payload).find(r=>!isRacePast(r))||null;if(nextRace)break}catch(_){scheduleError=true}
+            }
           }
-          state.cache.next = { nextData: nextData, lastData: lastData };
+          if(!lastRace){
+            try{let thisYear=await apiData(apiUrl(appYear,"last/results"),force);records.push(thisYear);lastRace=raceList(thisYear.payload)[0]||null; if(!lastRace){let prev=await apiData(apiUrl(appYear-1,"last/results"),force);records.push(prev);lastRace=raceList(prev.payload)[0]||null}}catch(_){}
+          }
+          if(!nr&&!lr&&!nextRace&&!lastRace)throw Error("Нет подключения или API недоступен. Повторите попытку.");
+          state.cache.next={nextRace,lastRace,records,partial:!nr||!lr||scheduleError,loaded:Date.now()};
           renderNextPanel(state.cache.next);
-        } catch (err) {
-          console.error("Ошибка загрузки вкладки «Гонка»:", err);
-          renderError(panels.next, err && err.message ? err.message : "Ошибка сети", "next");
-        } finally {
-          state.loading.next = false;
-          setRefreshLoading();
-        }
+        }catch(err){renderError(panels.next,err.message,"next")}
+        finally{state.loading.next=false;setRefreshLoading()}
       }
-
-      async function loadCalendarTab(force) {
-        if (!force && state.cache.calendar) {
+      async function loadCalendarTab(force){
+        const year=state.calendarYear;
+        if(state.cache.calendar?.year===year&&!force&&Date.now()-state.cache.calendar.loaded<DATA_TTL){renderCalendarPanel(state.cache.calendar);return}
+        const id=++state.calendarRequest;state.loading.calendar=true;setRefreshLoading();
+        if(state.cache.calendar?.year!==year){
+          panels.calendar.innerHTML='<div class="section-head"><h2 class="section-title">Календарь</h2><select class="settings-select" id="calendar-year" aria-label="Сезон" style="width:auto">'+seasonOptions(year)+'</select></div><div class="state-card"><div class="spinner"></div><div class="state-title">Загрузка расписания…</div></div>';
+        }
+        try{
+          const record=await apiData(apiUrl(year,""),force);
+          if(id!==state.calendarRequest)return;
+          state.cache.calendar={...record,year,loaded:Date.now()};
           renderCalendarPanel(state.cache.calendar);
-          return;
-        }
-        if (state.loading.calendar) return;
-        state.loading.calendar = true;
-        setRefreshLoading();
-        renderLoading(panels.calendar, "Загружаем календарь сезона…");
-
-        try {
-          const calendarData = await fetchJson(API.calendar);
-          state.cache.calendar = calendarData;
-          renderCalendarPanel(calendarData);
-        } catch (err) {
-          console.error("Ошибка загрузки календаря:", err);
-          renderError(panels.calendar, err && err.message ? err.message : "Ошибка сети", "calendar");
-        } finally {
-          state.loading.calendar = false;
-          setRefreshLoading();
-        }
+        }catch(err){if(id===state.calendarRequest){renderError(panels.calendar,err.message,"calendar");panels.calendar.insertAdjacentHTML("afterbegin",'<div class="filter-bar"><label for="calendar-year">Сезон</label><select id="calendar-year">'+seasonOptions(year)+'</select></div>')}}
+        finally{if(id===state.calendarRequest){state.loading.calendar=false;setRefreshLoading()}}
+      }
+      async function loadStandingsTab(force){
+        const year=state.standingsYear;
+        if(state.cache.standings?.year===year&&!force&&Date.now()-state.cache.standings.loaded<DATA_TTL){renderStandingsPanel(state.cache.standings);return}
+        const id=++state.standingsRequest;state.loading.standings=true;setRefreshLoading();
+        if(state.cache.standings?.year!==year)panels.standings.innerHTML='<div class="section-head"><h2 class="section-title">Чемпионат</h2><select class="settings-select" id="standings-year" aria-label="Сезон" style="width:auto">'+seasonOptions(year)+'</select></div><div class="state-card"><div class="spinner"></div><div class="state-title">Загрузка зачётов…</div></div>';
+        try{
+          const result=await Promise.allSettled([apiData(apiUrl(year,"driverstandings"),force),apiData(apiUrl(year,"constructorstandings"),force)]);
+          if(id!==state.standingsRequest)return;
+          state.cache.standings={year,loaded:Date.now(),driverRecord:result[0].status==="fulfilled"?result[0].value:null,constructorRecord:result[1].status==="fulfilled"?result[1].value:null,driverError:result[0].status==="rejected",constructorError:result[1].status==="rejected"};
+          renderStandingsPanel(state.cache.standings);
+        }finally{if(id===state.standingsRequest){state.loading.standings=false;setRefreshLoading()}}
       }
 
-      async function loadStandingsTab(force) {
-        if (!force && state.cache.standings) {
-          renderStandingsPanel(state.cache.standings);
-          return;
-        }
-        if (state.loading.standings) return;
-        state.loading.standings = true;
-        setRefreshLoading();
-        renderLoading(panels.standings, "Загружаем личный зачёт и кубок конструкторов…");
-
-        try {
-          const results = await Promise.all([
-            fetchJson(API.driverStandings),
-            fetchJson(API.constructorStandings)
-          ]);
-          state.cache.standings = {
-            driverData: results[0],
-            constructorData: results[1]
-          };
-          renderStandingsPanel(state.cache.standings);
-        } catch (err) {
-          console.error("Ошибка загрузки зачётов:", err);
-          renderError(panels.standings, err && err.message ? err.message : "Ошибка сети", "standings");
-        } finally {
-          state.loading.standings = false;
-          setRefreshLoading();
-        }
-      }
 
       function switchTab(tabName) {
+        haptic();
+        if (state.detailRace && history.state && history.state.f1Detail) history.replaceState(null, "", location.href);
         if (tabName !== "next") {
           stopCountdown();
         }
         destroyCircuitMapAnimation();
         state.activeTab = tabName;
         state.detailRace = null;
+        state.detailView=null;
         state.circuitMapFlat = false;
         state.detailRequestId++;
         state.loading.detail = false;
@@ -4471,39 +4618,25 @@
           loadStandingsTab(true);
         } else {
           // On "About" tab, clear all caches so returning to any tab fetches fresh data
-          state.cache.next = null;
-          state.cache.calendar = null;
-          state.cache.standings = null;
-          state.cache.roundResults = {};
-          loadNextTab(true);
+          renderPreferences();
+          showToast("Настройки обновлены");
         }
       }
 
-      function findCalendarRaceByRound(roundStr) {
-        const races =
-          state.cache.calendar &&
-          state.cache.calendar.MRData &&
-          state.cache.calendar.MRData.RaceTable &&
-          Array.isArray(state.cache.calendar.MRData.RaceTable.Races)
-            ? state.cache.calendar.MRData.RaceTable.Races
-            : [];
-        return races.find(function (r) {
-          return String(r.round) === String(roundStr);
-        }) || null;
+      function findCalendarRaceByRound(roundStr,season){
+        return rememberRace.get(String(season||state.calendarYear)+":"+String(roundStr))||null;
       }
+      window.addEventListener("popstate",()=>{if(state.detailRace)closeRaceDetail(true)});
+      function refreshAfterPause(){
+        if(document.hidden||state.detailRace||state.activeTab==="about")return;
+        if(document.activeElement?.matches("input,textarea,select"))return;
+        const entry=state.cache[state.activeTab];
+        if(entry&&Date.now()-entry.loaded>=DATA_TTL)refreshActiveTab();
+      }
+      document.addEventListener("visibilitychange",refreshAfterPause);
+      window.addEventListener("online",refreshAfterPause);
+      document.addEventListener("click",e=>{if(e.target.closest("[data-open-calendar]"))switchTab("calendar")});
 
-      // Telegram BackButton support when viewing details
-      try {
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton) {
-          window.Telegram.WebApp.BackButton.onClick(function () {
-            if (state.detailRace) {
-              closeRaceDetail();
-            }
-          });
-        }
-      } catch (e) {
-        // Ignore if not in Telegram WebView
-      }
 
       // Event listeners
       navButtons.forEach(function (btn) {
@@ -4517,6 +4650,7 @@
       });
 
       document.addEventListener("click", function (event) {
+        if (handleExtraClick(event)) return;
         const toggleCircuitBtn = event.target.closest("[data-circuit-toggle]");
         if (toggleCircuitBtn) {
           toggleCircuitMapFlat();
@@ -4538,7 +4672,7 @@
         const raceCard = event.target.closest("[data-race-round]");
         if (raceCard) {
           const round = raceCard.getAttribute("data-race-round");
-          const race = findCalendarRaceByRound(round);
+          const race = findCalendarRaceByRound(round, raceCard.getAttribute("data-race-season"));
           if (race) {
             openRaceDetail(race, false);
           }
@@ -4554,24 +4688,27 @@
           return;
         }
 
-        const extLink = event.target.closest("a.btn-link");
-        if (extLink && window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function") {
-          try {
+        const extLink = event.target.closest("a[href]");
+        if (extLink) {
+          const url = validUrl(extLink.getAttribute("href"));
+          if (!url) { event.preventDefault(); return; }
+          const tg = telegram();
+          if (tg && typeof tg.openLink === "function") {
             event.preventDefault();
-            window.Telegram.WebApp.openLink(extLink.href);
-          } catch (e) {
-            window.open(extLink.href, "_blank", "noopener,noreferrer");
+            try { if (new URL(url).hostname === "t.me" && tg.openTelegramLink) tg.openTelegramLink(url); else tg.openLink(url); }
+            catch (_) { window.open(url, "_blank", "noopener,noreferrer"); }
           }
         }
+
       });
 
       document.addEventListener("keydown", function (event) {
         if (event.key !== "Enter" && event.key !== " ") return;
         const raceCard = event.target.closest("[data-race-round]");
-        if (raceCard) {
+        if (raceCard && raceCard.tagName !== "BUTTON") {
           event.preventDefault();
           const round = raceCard.getAttribute("data-race-round");
-          const race = findCalendarRaceByRound(round);
+          const race = findCalendarRaceByRound(round, raceCard.getAttribute("data-race-season"));
           if (race) {
             openRaceDetail(race, false);
           }
@@ -4585,6 +4722,9 @@
       }
 
       // Initial load
+      renderPreferences();
+      applyTheme();
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTelegram, {once:true}); else initTelegram();
       loadNextTab(false);
     })();
   </script>

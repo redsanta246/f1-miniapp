@@ -887,7 +887,8 @@ def has_new_schema(entry: dict) -> bool:
         and "bbox" in entry
         and "closed" in entry
         and "points_count" in entry
-        and entry.get("source") in ("relation", "way")
+        and entry.get("source") in ("relation", "way", "geojson")
+        and entry.get("closed") is True
     )
 
 
@@ -961,7 +962,7 @@ def main() -> int:
 
     print(f"Season {season}: {len(circuits)} unique circuits found.\n", flush=True)
 
-    tracks = load_existing_tracks(OUTPUT_PATH) if args.resume else {}
+    tracks = load_existing_tracks(OUTPUT_PATH)  # retain validated fallback and historical tracks
     dead_endpoints: set[str] = set()
 
     for idx, circuit in enumerate(circuits, start=1):
@@ -970,7 +971,7 @@ def main() -> int:
         lat = circuit["lat"]
         lon = circuit["lon"]
 
-        if args.resume and has_new_schema(tracks.get(cid, {})):
+        if has_new_schema(tracks.get(cid, {})) and (args.resume or tracks[cid].get("source") == "geojson"):
             entry = tracks[cid]
             print(
                 f"[{idx:02d}/{len(circuits):02d}] {cid} ({name}) -> cached "
@@ -1024,6 +1025,8 @@ def main() -> int:
                     "    -> No matching relation or way found.",
                     flush=True,
                 )
+        elif not closed or (REFERENCE_LENGTHS_KM.get(cid) and abs(length_m / 1000 / REFERENCE_LENGTHS_KM[cid] - 1) > .05):
+            print("    -> Rejected incomplete or inconsistent geometry; preserving existing track.", flush=True)
         else:
             length_km = round(length_m / 1000.0, 3)
             bbox = compute_bbox(raw_geom)
