@@ -33,7 +33,15 @@ assert.equal(sessions([{...race,date:'2027-02-30',FirstPractice:null,SprintQuali
 assert.equal(await bot.setup(now),false);assert.equal(bot.get('setup').status,'existing_webhook_not_changed');assert(!calls.includes('setWebhook'));
 webhook='';username='wrong_bot';assert.equal(await bot.setup(now),false);assert.equal(bot.get('setup').status,'wrong_bot');assert(!calls.includes('setWebhook'));
 username='Formula_one_app_bot';assert.equal(await bot.setup(now),true);assert.equal(webhook,env.WORKER_ORIGIN+'/telegram');assert.equal(menu.text,'Original');assert(!calls.includes('setChatMenuButton'));
-const health=await worker.fetch(new Request(env.WORKER_ORIGIN+'/health'),env);assert.equal((await health.json()).status,'ready');
+const health=await worker.fetch(new Request(env.WORKER_ORIGIN+'/health'),env);assert.equal(health.headers.get('access-control-allow-origin'),'https://redsanta246.github.io');const healthData=await health.json();assert.equal(healthData.status,'ready');assert.equal(healthData.scheduler,'waiting');assert.equal(healthData.version,'3.2');assert(!JSON.stringify(healthData).includes(env.BOT_TOKEN));
+assert.equal((await bot.health(now+76*60e3)).status,'verification_stale');
+const original=env.BOT_TOKEN;env.BOT_TOKEN='12345:other_fake_test_token_just_for_tests';assert.equal((await bot.health(now)).status,'waiting_for_cron');env.BOT_TOKEN=original;
+const savedSetup=bot.get('setup');bot.set('setup',{status:'configuration_required',checked:now});assert.equal((await bot.health(now)).status,'waiting_for_cron');bot.set('setup',savedSetup);
+assert.equal((await worker.fetch(new Request(env.WORKER_ORIGIN+'/setup',{method:'POST'}),env)).status,403);
+env.SETUP_KEY='a'.repeat(64);assert.equal((await worker.fetch(new Request(env.WORKER_ORIGIN+'/setup',{method:'POST',headers:{Authorization:'Bearer wrong'}}),env)).status,403);
+assert.equal((await (await worker.fetch(new Request(env.WORKER_ORIGIN+'/setup',{method:'POST',headers:{Authorization:'Bearer '+env.SETUP_KEY}}),env)).json()).status,'ready');delete env.SETUP_KEY;
+assert.equal((await worker.fetch(new Request(env.WORKER_ORIGIN+'/setup',{method:'POST',headers:{Authorization:'Bearer '+'a'.repeat(64)}}),env)).status,403);
+
 const bad=await worker.fetch(new Request(webhook,{method:'POST',body:'{}'}),env);assert.equal(bad.status,403);
 const invalid=await worker.fetch(new Request(webhook,{method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':token},body:'bad'}),env);assert.equal(invalid.status,400);
 let seq=1;
@@ -47,7 +55,7 @@ await command(3,'/subscribe','en');await command(3,'/when 15');
 await command(1,'/lang uk');assert.equal(bot.sub(1).lang,'uk');await command(1,'/when 99');assert.equal(bot.sub(1).lead,30);
 const dupe=update(1,'/status');await bot.handleUpdate(dupe,now);const before=sent.length;await bot.handleUpdate(dupe,now);assert.equal(sent.length,before);
 await command(1,'/next');assert(sent.at(-1).text.includes('Практика 1'));
-sent=[];await bot.tick(now);assert.equal(sent.filter(x=>x.chat_id===1).length,2);assert.equal(sent.filter(x=>x.chat_id===2).length,1);assert.equal(sent.filter(x=>x.chat_id===3).length,1);assert(sent.find(x=>x.chat_id===2).text.includes('Гонка'));
+sent=[];await bot.tick(now);assert.equal((await bot.health(now)).scheduler,'running');assert.equal((await bot.health(now+16*60e3)).scheduler,'stale');assert.equal(sent.filter(x=>x.chat_id===1).length,2);assert.equal(sent.filter(x=>x.chat_id===2).length,1);assert.equal(sent.filter(x=>x.chat_id===3).length,1);assert(sent.find(x=>x.chat_id===2).text.includes('Гонка'));
 await bot.tick(now);assert.equal(sent.length,4);
 await command(1,'/stop');assert.equal(bot.sub(1),null);assert.equal(bot.one('SELECT chat FROM deliveries WHERE chat=?',1),null);
 await command(4,'/subscribe','en');failChat=4;failCode=403;await bot.tick(now+60e3);assert.equal(bot.sub(4),null);

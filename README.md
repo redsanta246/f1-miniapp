@@ -1,4 +1,4 @@
-# Race Control — F1 Mini App 2.1
+# Race Control — F1 Mini App 3.2
 
 Обновление существующего проекта `redsanta246/f1-miniapp` (исходный коммит
 `3eea86c94857a947f13cd6a913a7a7458bd052f2`). Обычный статический сайт,
@@ -131,3 +131,10 @@ Historical statistics derived from [F1DB v2026.23.0](https://github.com/f1db/f1d
 Historical circuit paths from [julesr0y/f1-circuits-svg](https://github.com/julesr0y/f1-circuits-svg), Jules Roy and contributors, **CC BY 4.0**. Paths and season metadata from the minimal source set are recorded in tools/historical-circuits.json; they are sampled, normalized and rendered as interactive extruded schematic ribbons. Multi-contour crossover variants are joined near the source crossover; the small disconnected outline artifact in Nürburgring's old layout is excluded. No survey-grade elevation, buildings, exact road width, start/finish or real animation direction are claimed. License: tools/LICENSE-historical-circuits.txt. All 1,172 recorded events have a matching layout, not necessarily measured terrain. Future configurations are based on catalogued layouts only.
 
 Run `node tests/test_archive.cjs` to verify coverage, all compressed seasons, distinct era/round variants, source counts and reminder time windows. Run existing logic and browser regressions as documented above.
+
+## Race Control 3.2 — сервер и диагностика
+
+- Worker `race-control-bot` развёрнут на Cloudflare. Токен добавлен владельцем как Secret; Telegram подтвердил webhook.
+- В настройках Mini App отображается текущий статус подключения Telegram и недавнего запуска планировщика; кнопка повторной проверки и обработка недоступной сети. Статус соединения не означает, что конкретный пользователь подписан.
+- Диагностика API не раскрывает секреты, чат-ID или данные подписок. Опциональный внутренний запуск настройки защищён отдельным случайным секретом `SETUP_KEY`, который отсутствует в рабочей конфигурации после настройки.
+- При следующих публикациях Worker сохраняйте существующие secret bindings. Mini App по-прежнему публикуется GitHub Pages независимо.

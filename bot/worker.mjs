@@ -1,6 +1,8 @@
 /** Race Control Telegram bot. No credentials or personal data in GitHub. */
 const APP="https://redsanta246.github.io/f1-miniapp/";
 const BOT="formula_one_app_bot";
+const APP_ORIGIN=new URL(APP).origin;
+const VERSION='3.2';
 const ENDPOINT="https://api.jolpi.ca/ergast/f1/";
 const MIN=60000, DAY=24*60*MIN, LATE=5*MIN;
 const KINDS={FirstPractice:["fp1","Practice 1"],SecondPractice:["fp2","Practice 2"],ThirdPractice:["fp3","Practice 3"],SprintQualifying:["sq","Sprint qualifying"],SprintShootout:["sq","Sprint qualifying"],Sprint:["sprint","Sprint"],Qualifying:["qual","Qualifying"],Race:["race","Race"]};
@@ -48,15 +50,15 @@ export class RaceControlBot{
  sub(chat){return this.one('SELECT * FROM subscriptions WHERE chat=?',chat)}
  remove(chat){this.sql.exec('DELETE FROM subscriptions WHERE chat=?',chat);this.sql.exec('DELETE FROM deliveries WHERE chat=?',chat)}
  save(sub){this.sql.exec('INSERT OR REPLACE INTO subscriptions(chat,lang,lead,mode) VALUES (?,?,?,?)',sub.chat,sub.lang,sub.lead,sub.mode)}
- async setup(now){
+ async setup(now,force=false){
   const env=this.env,url=webhookUrl(env.WORKER_ORIGIN);
   if(!tokenSet(env)||!url){this.set('setup',{status:'configuration_required',checked:now});return false}
   const signature=await secretFor(env.BOT_TOKEN);
   const old=this.get('setup');
-  if(old?.status==='ready'&&old.signature===signature&&old.url===url&&now-old.checked<60*MIN)return true;
-  const fail=state=>{this.set('setup',{status:state,checked:now});return false};
+  if(!force&&old?.status==='ready'&&old.signature===signature&&old.url===url&&now-old.checked<60*MIN)return true;
+  const fail=state=>{this.set('setup',{status:state,checked:now,signature,url});return false};
   const me=await api(env,'getMe');
-  if(!me.ok)return fail('telegram_unavailable_or_invalid_token');
+  if(!me.ok)return fail(me.code===401?'invalid_token':'telegram_unavailable_or_invalid_token');
   if(String(me.result?.username||'').toLowerCase()!==BOT)return fail('wrong_bot');
   const info=await api(env,'getWebhookInfo');
   if(!info.ok)return fail('telegram_unavailable');
@@ -98,7 +100,19 @@ export class RaceControlBot{
   if(!result.ok&&result.code!==403&&result.code!==400)return reply('Retry',503);
   this.sql.exec('INSERT OR IGNORE INTO updates(id,expiry) VALUES (?,?)',update.update_id,now+2*DAY);return reply('OK');
  }
+ async health(now){
+  const configured=tokenSet(this.env)&&!!webhookUrl(this.env.WORKER_ORIGIN);
+  const saved=this.get('setup'),last=this.get('last_tick');
+  let status='configuration_required';
+  if(configured){
+   const signature=await secretFor(this.env.BOT_TOKEN);
+   status=saved?.signature===signature&&saved.url===webhookUrl(this.env.WORKER_ORIGIN)?saved.status:'waiting_for_cron';
+   if(status==='ready'&&now-saved.checked>75*MIN)status='verification_stale';
+  }
+  return {service:'Race Control bot',version:VERSION,status,scheduler:!Number.isFinite(last)?'waiting':now-last>15*MIN?'stale':'running'};
+ }
  async tick(now){
+  this.set('last_tick',now);
   this.sql.exec('DELETE FROM updates WHERE expiry<?',now);this.sql.exec('DELETE FROM deliveries WHERE expiry<?',now);
   if(!await this.setup(now))return;
   if(!this.one('SELECT chat FROM subscriptions LIMIT 1'))return;
@@ -118,9 +132,10 @@ export class RaceControlBot{
   // Serialize asynchronous operations in this object so overlapping cron/webhook calls cannot double-send.
   const operation=this.queue.then(async()=>{
    const path=new URL(request.url).pathname,now=Date.now();
-   if(path==='/health')return json({service:'Race Control bot',status:tokenSet(this.env)&&webhookUrl(this.env.WORKER_ORIGIN)?this.get('setup')?.status||'waiting_for_cron':'configuration_required'});
+   if(path==='/health')return json(await this.health(now));
    if(request.method!=='POST')return reply('Not found',404);
    if(path==='/tick'){await this.tick(now);return reply('OK')}
+   if(path==='/setup'){await this.setup(now,true);return json(await this.health(now))}
    if(path==='/update'){return await this.handleUpdate(await request.json(),now)}
    return reply('Not found',404);
   });this.queue=operation.catch(()=>{});try{return await operation}catch{return reply('Temporary failure',503)}
@@ -130,7 +145,16 @@ function stub(env){return env.BOT_STATE.get(env.BOT_STATE.idFromName('race-contr
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
-  if(request.method==='GET'&&(path==='/'||path==='/health'))return stub(env).fetch('https://internal/health');
+  if(request.method==='GET'&&(path==='/'||path==='/health')){
+   const upstream=await stub(env).fetch('https://internal/health');
+   const headers=new Headers(upstream.headers);headers.set('access-control-allow-origin',APP_ORIGIN);
+   return new Response(upstream.body,{status:upstream.status,headers});
+  }
+  // Optional owner-only setup, disabled unless a separate high-entropy secret is bound.
+  if(request.method==='POST'&&path==='/setup'){
+   if(typeof env.SETUP_KEY!=='string'||!/^[a-f0-9]{64}$/.test(env.SETUP_KEY)||!equal(request.headers.get('Authorization'),'Bearer '+env.SETUP_KEY))return reply('Forbidden',403);
+   return stub(env).fetch('https://internal/setup',{method:'POST'});
+  }
   if(request.method!=='POST'||path!=='/telegram')return reply('Not found',404);
   if(!tokenSet(env)||!webhookUrl(env.WORKER_ORIGIN))return reply('Not configured',503);
   const provided=request.headers.get('X-Telegram-Bot-Api-Secret-Token');if(!equal(provided,await secretFor(env.BOT_TOKEN)))return reply('Forbidden',403);

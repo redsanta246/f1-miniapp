@@ -1518,7 +1518,15 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 @media(max-width:350px){.hero-grid{grid-template-columns:minmax(0,1fr) 86px}.track-preview{height:86px}.btn-refresh-sm span{display:none}.hero-grid .hero-title{font-size:23px}.content{padding-left:10px;padding-right:10px}.race-card{gap:6px;padding:10px 8px}.race-card .track-preview{width:43px;height:43px}.round-box{min-width:40px}.card{padding:14px}.watch-search{grid-template-columns:1fr}.filter-btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
-  /* Race Control 3.0 historic archive and paddock */
+  .bot-health{display:grid;gap:9px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-elevated)}
+  .bot-health-head{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:750;min-width:0}
+  .bot-health-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--text-muted)}
+  .bot-health[data-state="ready"] .bot-health-dot{background:#35b879;box-shadow:0 0 0 3px #35b87926}
+  .bot-health[data-state="warning"] .bot-health-dot{background:#e7a643;box-shadow:0 0 0 3px #e7a64326}
+  .bot-health[data-state="error"] .bot-health-dot{background:#e25858;box-shadow:0 0 0 3px #e2585826}
+  .bot-health .watch-note{margin:0;overflow-wrap:anywhere}
+  .bot-health .watch-btn{min-height:40px}
+    /* Race Control 3.0 historic archive and paddock */
 .nav-inner{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.nav-btn span{font-size:10px}.nav-btn{padding-inline:3px}
 .archive-label{font-size:12px;color:var(--text-muted);display:block;margin:14px 0 7px}.archive-results{margin-top:12px}.archive-result{display:flex;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.archive-result:last-child{border-bottom:0}.archive-result .row-main{min-width:0;flex:1}.archive-metric{font-size:12px;font-variant-numeric:tabular-nums;font-weight:750;max-width:32%;text-align:right;overflow-wrap:anywhere}.archive-more{margin:12px 0;color:var(--text-muted);font-size:13px}.archive-more summary{cursor:pointer;padding:9px 0;font-weight:600}.archive-result .qualifying-times{gap:5px}.archive-result .qualifying-times strong{font-size:11px}
 .profile-link{font:inherit;font-weight:700;color:var(--text);background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px;max-width:100%;overflow-wrap:anywhere}
@@ -1580,7 +1588,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <div class="about-list">
             <div class="about-item">
               <div class="about-label">Источник данных</div>
-              <div class="about-value"><b>Race Control 3.1</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
+              <div class="about-value"><b>Race Control 3.2</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
             </div>
             <div class="about-item">
               <div class="about-label">Часовой пояс</div>
@@ -1824,6 +1832,48 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       function reminderLink(){
         return '<a class="btn-link" data-bot-reminders href="https://t.me/Formula_one_app_bot?start=reminders" target="_blank" rel="noopener noreferrer"><span>Напоминания в Telegram</span><span aria-hidden="true">↗</span></a>';
       }
+      const BOT_HEALTH_URL="https://race-control-bot.alexonetapmachine.workers.dev/health";
+      const BOT_HEALTH_STATES={
+        ready:["ready","Telegram-бот подключён"],
+        waiting_for_cron:["warning","Ожидается проверка Telegram"],
+        configuration_required:["warning","Сервер требует настройки"],
+        verification_stale:["warning","Проверка Telegram устарела"],
+        invalid_token:["error","Токен бота не принят Telegram"],
+        wrong_bot:["error","Настроен другой Telegram-бот"],
+        existing_webhook_not_changed:["warning","Бот связан с другим сервером"],
+        telegram_unavailable_or_invalid_token:["error","Telegram не подтвердил подключение"],
+        telegram_unavailable:["error","Telegram временно недоступен"],
+        webhook_registration_failed:["error","Не удалось зарегистрировать webhook"],
+        webhook_verification_failed:["error","Telegram не подтвердил webhook"],
+        unavailable:["error","Не удалось проверить сервер"],
+        checking:["neutral","Проверяем подключение…"]
+      };
+      let botHealth={status:"checking"},botHealthTime=0,botHealthTask=null;
+      function paintBotHealth(){
+        const el=document.getElementById("bot-health");if(!el)return;
+        const [tone,label]=BOT_HEALTH_STATES[botHealth.status]||BOT_HEALTH_STATES.unavailable;
+        const scheduler=botHealth.scheduler==="running"?"Планировщик работает":botHealth.scheduler==="stale"?"Планировщик давно не запускался":botHealth.scheduler==="waiting"?"Ожидается первый запуск планировщика":"Статус планировщика неизвестен";
+        el.dataset.state=tone;el.querySelector("[data-bot-health-label]").textContent=label;
+        el.querySelector("[data-bot-health-detail]").textContent=botHealth.status==="checking"?"":scheduler;
+        el.querySelector("[data-bot-health-refresh]").disabled=Boolean(botHealthTask);
+      }
+      async function refreshBotHealth(force=false){
+        if(botHealthTask)return botHealthTask;
+        if(!force&&botHealthTime&&Date.now()-botHealthTime<60000){paintBotHealth();return}
+        botHealth={status:"checking"};
+        const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+        botHealthTask=(async()=>{
+          try{
+            const response=await fetch(BOT_HEALTH_URL,{signal:controller.signal,credentials:"omit",cache:"no-store"});
+            if(!response.ok)throw Error("health");
+            const data=await response.json();
+            if(data?.service!=="Race Control bot"||!Object.hasOwn(BOT_HEALTH_STATES,data.status))throw Error("health");
+            botHealth={status:data.status,scheduler:data.scheduler};
+          }catch(_){botHealth={status:"unavailable"}}
+          finally{clearTimeout(timeout);botHealthTime=Date.now();botHealthTask=null;paintBotHealth()}
+        })();
+        paintBotHealth();return botHealthTask;
+      }
       function renderPreferences(){
         const el=document.getElementById("preferences");
         if(!el)return;
@@ -1831,12 +1881,13 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           '<div class="settings-item"><label for="theme-select">Оформление</label><select id="theme-select" class="settings-select"><option value="auto">Как в Telegram</option><option value="dark">Тёмное</option><option value="light">Светлое</option></select></div>'+
           '<div class="settings-item"><label for="haptic-select">Виброотклик Telegram</label><select id="haptic-select" class="settings-select"><option value="on">Включён</option><option value="off">Выключен</option></select></div>'+
           '<div class="settings-item"><label for="spoiler-select">Режим без спойлеров</label><select id="spoiler-select" class="settings-select"><option value="off">Показывать результаты</option><option value="on">Скрывать до нажатия</option></select><p class="watch-note">Подиум, классификация и зачёты не раскроют победителя случайно.</p></div>'+
-          '<div class="settings-item">'+reminderLink()+'<p class="watch-note">Откройте бота и отправьте /subscribe. Подписка действует только после подтверждения ботом. Если бот не отвечает, сервер ещё не подключён.</p></div>'+
+          '<div class="settings-item"><div id="bot-health" class="bot-health" aria-live="polite"><div class="bot-health-head"><span class="bot-health-dot" aria-hidden="true"></span><span data-bot-health-label>Проверяем подключение…</span></div><p class="watch-note" data-bot-health-detail></p><button type="button" class="watch-btn" data-bot-health-refresh>Проверить подключение</button></div>'+reminderLink()+'<p class="watch-note">Откройте бота и отправьте /subscribe. Подписка действует только после подтверждения ботом.</p><p class="watch-note">/status — настройки напоминаний · /stop — отключить</p></div>'+
           '<div class="settings-item"><button class="watch-btn" data-clear-cache type="button">Очистить кэш спортивных данных</button><p class="watch-note">Ваши ссылки на трансляции и настройки сохранятся.</p></div>';
         el.querySelector("#language-select").value=["ru","uk","en"].includes(prefs.language)?prefs.language:"ru";
         el.querySelector("#theme-select").value=["auto","light","dark"].includes(prefs.theme)?prefs.theme:"auto";
         el.querySelector("#haptic-select").value=prefs.haptics?"on":"off";
         el.querySelector("#spoiler-select").value=prefs.spoilers?"on":"off";
+        paintBotHealth();
       }
       const inflight=new Map();
       const DATA_TTL=5*60*1000;
@@ -2371,7 +2422,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }
         html+=lastRace&&spoilersHidden(keyFor(lastRace))?spoilerCard(keyFor(lastRace),"Последняя гонка"):renderLastRacePodiumCard(lastRace);
         if(lastRace)html+='<button class="hero-action secondary" style="margin:-4px 0 16px" type="button"'+raceAttrs(lastRace)+'>Результаты последней гонки ↗</button>';
-        if(!nextRace)html+='<div class="card"><h3 class="section-title">Смотреть и следить</h3><div class="actions-grid">'+renderExternalLinksHtml()+'</div></div>';
+        if(!nextRace)html+='<div class="card"><h3 class="section-title">Смотреть и следить</h3><div class="actions-grid">'+renderExternalLinksHtml()+'</div>'+reminderLink()+'</div>';
         panels.next.innerHTML=html;
         if(nextRace&&state.activeTab==="next"&&!state.detailRace){
           const session=nextSession(nextRace);
@@ -4665,7 +4716,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           loadCalendarTab(false);
         } else if (tabName === "standings") {
           loadStandingsTab(false);
-        } else if(tabName==="paddock"){loadPaddock()}
+        } else if(tabName==="paddock"){loadPaddock()} else if(tabName==="about"){refreshBotHealth()}
       }
 
       function refreshActiveTab() {
@@ -4682,6 +4733,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         } else if(state.activeTab==="paddock"){loadPaddock(true)} else {
           // On "About" tab, clear all caches so returning to any tab fetches fresh data
           renderPreferences();
+          refreshBotHealth(true);
           showToast("Настройки обновлены");
         }
       }
@@ -4691,7 +4743,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       }
       window.addEventListener("popstate",()=>{if(state.detailRace)closeRaceDetail(true)});
       function refreshAfterPause(){
-        if(document.hidden||state.detailRace||state.activeTab==="about"||state.activeTab==="paddock")return;
+        if(document.hidden||state.detailRace)return;
+        if(state.activeTab==="about"){refreshBotHealth();return}
+        if(state.activeTab==="paddock")return;
         if(document.activeElement?.matches("input,textarea,select"))return;
         const entry=state.cache[state.activeTab];
         if(entry&&Date.now()-entry.loaded>=DATA_TTL)refreshActiveTab();
@@ -4699,6 +4753,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       document.addEventListener("visibilitychange",refreshAfterPause);
       window.addEventListener("online",refreshAfterPause);
       document.addEventListener("click",e=>{if(e.target.closest("[data-open-calendar]"))switchTab("calendar")});
+      document.addEventListener("click",e=>{if(e.target.closest("[data-bot-health-refresh]"))refreshBotHealth(true)});
 
 
       // Event listeners

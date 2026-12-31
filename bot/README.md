@@ -1,6 +1,6 @@
-# Race Control 3.1 — @Formula_one_app_bot
+# Race Control 3.2 — @Formula_one_app_bot
 
-The GitHub Pages Mini App remains independent. This Cloudflare Worker provides opt-in background Telegram messages, using an automatically provisioned SQLite-backed Durable Object. No paid server or computer is required for a small deployment on Workers Free, within its limits. **The bot is not live until its owner configures Cloudflare.**
+The GitHub Pages Mini App remains independent. This Cloudflare Worker provides opt-in background Telegram messages, using an automatically provisioned SQLite-backed Durable Object. No paid server or computer is required for a small deployment on Workers Free, within its limits. The owner has configured the Cloudflare deployment; check /health for current status.
 
 ## Включение с телефона
 
@@ -43,3 +43,11 @@ Subscription data (chat ID, language, lead time and session mode) stays in the p
 Uses Jolpica-F1 current and following calendar year, 5-minute checks, short schedule caching and at most 30-minute stale data during temporary API outages. A time must be provided by the source. It sends up to 20 reminders per scheduled invocation during the applicable lead window (plus a five-minute grace period). For a large public bot, implement fan-out/queues and review free-plan limits before promotion. Network failures are retried; a rare ambiguous delivery response can duplicate a message. Known successful deliveries are deduplicated. Reminders are best effort, not guaranteed to the minute. Schedule revisions after a reminder may not trigger another reminder. All displayed times use Europe/Kyiv. No live credentials or real bot messages are used by automated tests.
 
 Run `node tests/test_bot.mjs` (Node 22+ with node:sqlite) for offline integration tests; mock Telegram/Jolpica and real SQLite. `npx --yes wrangler@4.102.0 deploy --dry-run` checks the Worker bundle (no publication).
+
+### Status endpoint (3.2)
+
+`GET /health` returns the service name, release, Telegram verification state, and scheduler state (`waiting`, `running`, or `stale`). It is read-only, with CORS enabled for the GitHub Pages origin. `ready` confirms registration, not subscription or delivery. `running` indicates a recent cron invocation, not successful delivery. `verification_stale` means the last Telegram check is older than 75 minutes. A rotated token or previously missing configuration returns `waiting_for_cron` until verified. `invalid_token` indicates a Telegram 401 response.
+
+Owner recovery only: a separate temporary 32-byte random hexadecimal `SETUP_KEY` secret can enable an authenticated `POST /setup` with `Authorization: Bearer <SETUP_KEY>` to verify/initialize the webhook without delivering reminders. The endpoint is disabled by default; delete this secret immediately after recovery. Never use the bot token for this purpose. This route preserves an existing unrelated webhook.
+
+Worker updates using the Cloudflare REST API must preserve `secret_text` bindings and the existing Durable Object namespace. The production setup key was deleted after verification.
