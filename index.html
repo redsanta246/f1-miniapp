@@ -1580,7 +1580,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <div class="about-list">
             <div class="about-item">
               <div class="about-label">Источник данных</div>
-              <div class="about-value"><b>Race Control 3.0</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
+              <div class="about-value"><b>Race Control 3.1</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
             </div>
             <div class="about-item">
               <div class="about-label">Часовой пояс</div>
@@ -1821,6 +1821,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(!el){el=document.createElement("div");el.id="app-toast";el.setAttribute("role","status");el.style.cssText="position:fixed;left:50%;bottom:calc(var(--nav-height) + var(--safe-bottom) + 14px);transform:translateX(-50%);max-width:90%;z-index:100;background:var(--bg-card);color:var(--text);border:1px solid var(--border-strong);box-shadow:0 7px 28px #0004;padding:12px 18px;border-radius:12px;font-size:13px;text-align:center";document.body.append(el)}
         el.textContent=message;clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.remove(),3000);
       }
+      function reminderLink(){
+        return '<a class="btn-link" data-bot-reminders href="https://t.me/Formula_one_app_bot?start=reminders" target="_blank" rel="noopener noreferrer"><span>Напоминания в Telegram</span><span aria-hidden="true">↗</span></a>';
+      }
       function renderPreferences(){
         const el=document.getElementById("preferences");
         if(!el)return;
@@ -1828,6 +1831,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           '<div class="settings-item"><label for="theme-select">Оформление</label><select id="theme-select" class="settings-select"><option value="auto">Как в Telegram</option><option value="dark">Тёмное</option><option value="light">Светлое</option></select></div>'+
           '<div class="settings-item"><label for="haptic-select">Виброотклик Telegram</label><select id="haptic-select" class="settings-select"><option value="on">Включён</option><option value="off">Выключен</option></select></div>'+
           '<div class="settings-item"><label for="spoiler-select">Режим без спойлеров</label><select id="spoiler-select" class="settings-select"><option value="off">Показывать результаты</option><option value="on">Скрывать до нажатия</option></select><p class="watch-note">Подиум, классификация и зачёты не раскроют победителя случайно.</p></div>'+
+          '<div class="settings-item">'+reminderLink()+'<p class="watch-note">Откройте бота и отправьте /subscribe. Подписка действует только после подтверждения ботом. Если бот не отвечает, сервер ещё не подключён.</p></div>'+
           '<div class="settings-item"><button class="watch-btn" data-clear-cache type="button">Очистить кэш спортивных данных</button><p class="watch-note">Ваши ссылки на трансляции и настройки сохранятся.</p></div>';
         el.querySelector("#language-select").value=["ru","uk","en"].includes(prefs.language)?prefs.language:"ru";
         el.querySelector("#theme-select").value=["auto","light","dark"].includes(prefs.theme)?prefs.theme:"auto";
@@ -1938,7 +1942,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const dt=formatKyivDateTime(r.date,r.time),isNext=next&&r.key===next.key;
           return '<div class="session-row'+(isNext?' session-next':'')+'"><div><div class="session-name'+(r.race?' session-race':'')+'">'+escapeHtml(r.name)+'</div><div class="session-date">'+escapeHtml(dt.dateText)+(isNext?' · <span class="next-session-label">ближайшая</span>':'')+'</div></div><div class="session-time">'+escapeHtml(dt.timeText.replace(" (Киев)",""))+'</div></div>'
         }).join("")+'</div>'+
-          (next?'<button type="button" class="hero-action secondary" data-export-weekend="'+escapeHtml(keyFor(race))+'">Добавить уик-энд в календарь (.ics)</button><p class="watch-note">Файл с будущими сессиями и напоминаниями за 30 минут. Импорт зависит от календаря телефона.</p>':'')+'</div>';
+          (next?'<button type="button" class="hero-action secondary" data-export-weekend="'+escapeHtml(keyFor(race))+'">Добавить уик-энд в календарь (.ics)</button><p class="watch-note">Файл с будущими сессиями и напоминаниями за 30 минут. Импорт зависит от календаря телефона.</p>'+reminderLink()+'<p class="watch-note">Подписка действует только после подтверждения ботом.</p>':'')+'</div>';
       }
       function watchKey(race){return PREFIX+"watch_"+keyFor(race)}
       function watchSeasonKey(race){return PREFIX+"watch_season_"+String(race.season)}

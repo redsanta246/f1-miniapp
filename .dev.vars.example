@@ -1,0 +1,4 @@
+# Local development only. For production set BOT_TOKEN as a Secret in the Cloudflare dashboard.
+BOT_TOKEN=
+# Set to the actual deployed Worker URL without /telegram. Example: https://race-control-bot.example.workers.dev
+WORKER_ORIGIN=
