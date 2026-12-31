@@ -9,9 +9,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parent.parent
-YEAR=datetime.now(timezone.utc).year
-DATE=(datetime.now(timezone.utc)+timedelta(days=10)).date().isoformat()
-PAST=(datetime.now(timezone.utc)-timedelta(days=10)).date().isoformat()
+# Fixed synthetic season keeps test fixtures independent of UTC/Kyiv year boundaries.
+NOW=datetime(2027,6,15,12,tzinfo=timezone.utc)
+YEAR=NOW.year
+DATE=(NOW+timedelta(days=10)).date().isoformat()
+PAST=(NOW-timedelta(days=10)).date().isoformat()
 def race(round, cid, name, date, year=YEAR):
     return dict(season=str(year),round=str(round),raceName=name,date=date,time="14:00:00Z",
                 Circuit=dict(circuitId=cid,circuitName=name+" Circuit",url="https://en.wikipedia.org/wiki/Test",Location=dict(country="Test country",locality="Test city",lat="1",long="2")),
@@ -47,7 +49,7 @@ def main():
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2)
-        page=context.new_page();errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+        page=context.new_page();page.clock.set_fixed_time(NOW);errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         page.route("https://api.jolpi.ca/**",route_api);page.route("https://en.wikipedia.org/**",wiki)
         page.route("https://telegram.org/js/telegram-web-app.js",lambda route:route.fulfill(body=""))
         health_url="https://race-control-bot.alexonetapmachine.workers.dev/health"
