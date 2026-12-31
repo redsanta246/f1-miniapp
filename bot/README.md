@@ -1,10 +1,45 @@
-# Optional Telegram reminder backend (not deployed)
-The static Mini App cannot deliver background Telegram messages. This independent Cloudflare Workers service implements an opt-in private-chat reminder bot. It does not change the existing bot until you configure it.
+# Race Control 3.1 — @Formula_one_app_bot
 
-1. Create a Worker (using this ES module as its entrypoint) and a KV namespace, bind it under the name RC_SUBSCRIPTIONS.
-2. Configure encrypted Worker secrets BOT_TOKEN (the token from BotFather) and WEBHOOK_SECRET (random 32+ character secret composed of letters, numbers, _ or -). Never commit them or paste them in chat.
-3. Configure a scheduled trigger `*/5 * * * *` (UTC). Scheduling and third-party network delays can make reminders late; they are best effort.
-4. Register the `https://YOUR-WORKER.workers.dev/telegram` URL as the Telegram Bot API webhook with the same secret_token, then verify getWebhookInfo. Setting a webhook replaces the bot's previous webhook; do not change an existing production bot without checking its current backend.
-5. In private chat, /start explains the service; /subscribe opts in, /stop opts out and deletes the subscription key. /status checks state. A sent marker expires within one day. No broadcast by default. No payment integrations.
+The GitHub Pages Mini App remains independent. This Cloudflare Worker provides opt-in background Telegram messages, using an automatically provisioned SQLite-backed Durable Object. No paid server or computer is required for a small deployment on Workers Free, within its limits. **The bot is not live until its owner configures Cloudflare.**
 
-Requires a Cloudflare account, a bot token and permission to configure its webhook. Test with a separate test bot before switching your existing bot. There is no live backend or subscription button in this static release.
+## Включение с телефона
+
+1. Войдите или создайте аккаунт на [Cloudflare Dashboard](https://dash.cloudflare.com/). Откройте **Workers & Pages → Create application → Connect to GitHub** и подключите только репозиторий `redsanta246/f1-miniapp`.
+2. Выберите ветку **master**, имя Worker **race-control-bot**, корень репозитория (пустое поле или `/`), пустую команду Build и Deploy command **npx --yes wrangler@4.102.0 deploy**. Разворачивается только `bot/worker.mjs`, а не сайт. `wrangler.toml` автоматически создаёт хранилище и Cron Trigger. Если предложен платный план, не подключайте его без собственного решения: SQLite-backed Durable Objects доступны на Free.
+3. После Deploy откройте Worker → **Settings → Variables and Secrets → Add**. Добавьте:
+   - `BOT_TOKEN`, тип **Secret**: вставьте токен именно @Formula_one_app_bot из BotFather. Не присылайте токен в чат, не сохраняйте в GitHub, не добавляйте к ссылкам. Если токен ранее попал в публичное место, перевыпустите его через BotFather.
+   - `WORKER_ORIGIN`, тип **Text**: скопируйте опубликованный URL Worker (например, `https://race-control-bot.<your-subdomain>.workers.dev`, без `/telegram`). Сохраните/Deploy.
+4. Подождите первый Cron Trigger (обычно несколько минут после распространения конфигурации; распространение триггера может занять дольше). Откройте URL Worker с `/health`. Ответ `{"service":"Race Control bot","status":"ready"}` означает, что Telegram подтвердил URL webhook. Если имя бота не совпадает или webhook указывает на другой сервер, настройка **не меняет** существующий webhook.
+5. Откройте [@Formula_one_app_bot](https://t.me/Formula_one_app_bot), отправьте `/start`, затем `/subscribe` и `/status`. Убедитесь, что бот отвечает. Проверьте `/next`. Для отключения используйте `/stop`.
+
+Не передавайте токен или скриншоты с ним. Для диагностики можно прислать только публичный URL Worker или текст статуса /health.
+
+## Команды
+
+- /start — справка и открытие Mini App. Не подписывает автоматически.
+- /subscribe — явное включение напоминаний, по умолчанию за 30 минут до всех сессий.
+- /status — состояние подписки и выбранные параметры.
+- /next — ближайшая сессия по расписанию, доступна без подписки.
+- /when 15 | 30 | 60 — время напоминания.
+- /race — только гонки; /all — все сессии.
+- /lang ru | uk | en — язык активной подписки.
+- /stop — удалить подписку и её маркеры доставки.
+
+The Worker verifies the token belongs to the intended bot (case-insensitive), derives a webhook secret from the token, registers/verifies the webhook automatically, and refuses to overwrite a webhook pointing elsewhere. Private-chat command menu is configured; an existing custom menu button is preserved. The authenticated webhook only handles private chat messages with matching sender; no group messages or broadcast without opt-in. /health reveals only setup state, not chat IDs or credentials. Internal cron and database routes cannot be called from public endpoints.
+
+### Troubleshooting
+
+- `configuration_required`: validate the two variables and deploy.
+- `waiting_for_cron`: wait for the scheduler; check Worker Triggers.
+- `wrong_bot`: token belongs to a different bot. Do not share it.
+- `existing_webhook_not_changed`: an unrelated webhook exists. Verify backend ownership before replacing it. This code will not disable it automatically.
+- `telegram_unavailable_or_invalid_token` / `telegram_unavailable` / `webhook_registration_failed` / `webhook_verification_failed`: check variables, Workers logs (without tokens), and Telegram availability.
+- `ready`: URL registered and verified; test commands and actual delivery separately.
+
+### Privacy and limits
+
+Subscription data (chat ID, language, lead time and session mode) stays in the private Durable Object database, never in the public repo or Mini App. /stop deletes subscription and delivery rows; short-lived update IDs (not chat IDs) expire after two days on the next cron tick. Cloudflare may retain database recovery snapshots under its own retention policy. Blocked chats are removed automatically when Telegram reports 403. No payment, advertising or telemetry.
+
+Uses Jolpica-F1 current and following calendar year, 5-minute checks, short schedule caching and at most 30-minute stale data during temporary API outages. A time must be provided by the source. It sends up to 20 reminders per scheduled invocation during the applicable lead window (plus a five-minute grace period). For a large public bot, implement fan-out/queues and review free-plan limits before promotion. Network failures are retried; a rare ambiguous delivery response can duplicate a message. Known successful deliveries are deduplicated. Reminders are best effort, not guaranteed to the minute. Schedule revisions after a reminder may not trigger another reminder. All displayed times use Europe/Kyiv. No live credentials or real bot messages are used by automated tests.
+
+Run `node tests/test_bot.mjs` (Node 22+ with node:sqlite) for offline integration tests; mock Telegram/Jolpica and real SQLite. `npx --yes wrangler@4.102.0 deploy --dry-run` checks the Worker bundle (no publication).

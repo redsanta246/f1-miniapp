@@ -122,7 +122,7 @@ python3 tests/test_app.py
 - Compact per-year gzip JSON; latest modern browsers decompress only the selected season. Cache Storage (where available) retains downloaded immutable season data. App continues using Jolpica for current/upcoming seasons and falls back to available archive.
 - Paddock: searchable season drivers/constructors, career and season statistics, championship progress chart, two-driver comparison, season cars and lineups, local followed profiles and personalized results feed. Free Wikimedia thumbnails are fetched only where a corresponding article/photo and license are verified; otherwise the profile shows initials and a Wikimedia photo link for cars.
 - RU / UK / EN UI language selector; source names and some external-source text remain in the original language. Spoiler mode gates classification, season standings and Paddock. Local favorites, themes and links remain on your device.
-- Optional reminder Worker (bot/worker.mjs); not deployed/connected, requires the owner's Cloudflare account and secure BotFather credentials. See bot/README.md.
+- Race Control 3.1: Telegram reminder links on the home and settings tabs. Deploy-ready Cloudflare Worker for @Formula_one_app_bot with explicit opt-in, three languages, selectable lead time/session filter, next-session command, automatic protected webhook registration and private SQLite storage. Requires initial owner deployment and secret configuration; no live bot claimed. [Mobile setup guide](bot/README.md).
 
 ### Reproducible sources and limitations
 

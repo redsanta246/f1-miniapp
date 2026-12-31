@@ -23,11 +23,14 @@ jobs:
         run: |
           node tests/test_logic.cjs
           node tests/test_archive.cjs
+          node tests/test_bot.mjs
           python tools/build_archive.py
           git diff --exit-code -- archive-tracks.js
           python tools/import_geojson.py
           python tools/build_tracks_js.py
           git diff --exit-code -- tracks.js tracks.json
+      - name: Worker deployment dry run
+        run: npx --yes wrangler@4.102.0 deploy --dry-run --outdir /tmp/race-control-worker
       - name: Install browser test dependencies
         run: |
           python -m pip install playwright==1.62.0
