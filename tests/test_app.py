@@ -55,12 +55,104 @@ def route_api(route):
     route.fulfill(json=data,headers={"Access-Control-Allow-Origin":"*"})
 def wiki(route):
     route.fulfill(json={"query":{"pages":[{"title":"Test","revisions":[{"slots":{"main":{"content":"| length_km = 5.412\n| turns = 19"}}}]}]}},headers={"Access-Control-Allow-Origin":"*"})
+def schedule_contract(browser,base):
+    # Synthetic responses only. Never write fixtures to the application cache outside this context.
+    page=browser.new_page(viewport={"width":320,"height":740},color_scheme="dark")
+    page.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
+    page.set_default_timeout(6000)
+    errors=[]
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    feed=[]
+    def api(route):
+        if "/2027.json" not in route.request.url:
+            return route.fulfill(json=races([]),headers={"Access-Control-Allow-Origin":"*"})
+        if feed is None:return route.abort()
+        route.fulfill(json=races(feed),headers={"Access-Control-Allow-Origin":"*"})
+    page.route("https://**",lambda r:r.abort())
+    page.route("https://api.jolpi.ca/**",api)
+    page.goto(base)
+    expect(page.locator("#panel-next .fia-date")).to_have_count(1)
+    def refresh():
+        page.locator("#btnRefresh").click()
+        expect(page.locator("#btnRefresh")).to_be_enabled()
+    item=race(9,"algarve","Test A","2027-03-14")
+    item.pop("FirstPractice")
+    item.pop("Qualifying")
+    item["time"]=None
+    feed=[item]
+    refresh()
+    expect(page.locator("#panel-next .schedule-source")).to_contain_text("Неполное расписание")
+    expect(page.locator("#panel-next [data-export-weekend]")).to_have_count(0)
+    page.locator("#tab-calendar").click()
+    expect(page.locator("#fia-extra-list .fia-date")).to_have_count(23)
+    expect(page.locator("#fia-extra-list [data-fia-history=portimao]")).to_have_count(0)
+    item["time"]="12:00:00Z"
+    item["FirstPractice"]={"date":"2027-02-30","time":"12:00:00Z"}
+    item["Qualifying"]={"date":"2027-03-13","time":"24:00:00Z"}
+    refresh()
+    expect(page.locator("#calendar-items .race-datetime")).to_contain_text("14:00")
+    page.locator("#calendar-items article").click()
+    export=page.locator("#panel-detail [data-export-weekend]")
+    with page.expect_download() as dl:export.click()
+    text=Path(dl.value.path()).read_text()
+    uid=next(line for line in text.splitlines() if line.startswith("UID:"))
+    assert text.count("BEGIN:VEVENT")==1 and "DTSTART:20270314T120000Z" in text
+    item.update(round="10",date="2027-06-20",time="13:30:00Z",Circuit={"circuitId":"portimao","circuitName":"Test circuit"})
+    refresh()
+    expect(page.locator("#panel-detail .session-time").last).to_contain_text("16:30")
+    expect(page.locator("#panel-detail .schedule-alert")).to_contain_text("Расписание изменилось")
+    with page.expect_download() as dl:export.click()
+    text=Path(dl.value.path()).read_text()
+    assert uid in text and "DTSTART:20270620T133000Z" in text and "20270314" not in text
+    page.get_by_role("button",name="Назад",exact=True).click()
+    expect(page.locator("#calendar-items .race-datetime")).to_contain_text("16:30")
+    feed=None
+    refresh()
+    expect(page.locator("#panel-calendar .schedule-source.stale")).to_be_visible()
+    page.locator("#tab-next").click()
+    expect(page.locator("#panel-next .schedule-source.stale")).to_be_visible()
+    expect(page.locator("#panel-next [data-export-weekend]")).to_have_count(0)
+    expect(page.locator("#panel-next .countdown-wrap")).to_have_count(0)
+    page.screenshot(path="/tmp/f1-saved-schedule.png")
+    feed=[item]
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(page.locator("#panel-next [data-export-weekend]")).to_have_count(1)
+    expect(page.locator("#panel-next .schedule-source.stale")).to_have_count(0)
+    feed=[item,dict(item,Circuit={"circuitId":"istanbul"})]
+    refresh()
+    expect(page.locator("#panel-next .fia-date")).to_have_count(1)
+    feed=[]
+    refresh()
+    page.locator("#tab-calendar").click()
+    expect(page.locator("#calendar-items .fia-date")).to_have_count(24)
+    feed=[item]
+    refresh()
+    expect(page.locator("#calendar-items article")).to_have_count(1)
+    page.set_viewport_size({"width":1440,"height":900})
+    page.emulate_media(color_scheme="light")
+    page.locator(".fia-extra summary").click()
+    page.screenshot(path="/tmp/f1-mixed-schedule.png")
+    feed=[race(i,"fixture_"+str(i),"Fixture "+str(i),"2027-07-"+str(i).zfill(2)) for i in range(1,25)]
+    refresh()
+    expect(page.locator("#calendar-items article")).to_have_count(24)
+    expect(page.locator(".fia-extra")).to_have_count(0)
+    for lang,label in (("en","Season schedule"),("uk","Розклад сезону"),("ru","Расписание сезона")):
+        page.locator("#tab-about").click()
+        page.locator("#language-select").select_option(lang)
+        page.locator("#tab-calendar").click()
+        expect(page.locator("#panel-calendar .schedule-source")).to_contain_text(label)
+    page.screenshot(path="/tmp/f1-complete-schedule.png")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth") and not errors,errors
+    page.close()
+    print("PASS schedule sources, identity, Kyiv times, export, outage and recovery")
+
 def main():
     os.chdir(ROOT)
     server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler);threading.Thread(target=server.serve_forever,daemon=True).start()
     base=f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
+        schedule_contract(browser,base)
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2,color_scheme="dark")
         page=context.new_page();page.clock.set_fixed_time(NOW);errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         page.route("https://api.jolpi.ca/**",route_api);page.route("https://en.wikipedia.org/**",wiki)
