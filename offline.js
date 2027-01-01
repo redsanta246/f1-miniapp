@@ -1,7 +1,7 @@
 /* Offline manager: static shell and explicitly saved archive seasons. */
 (function(root){
 "use strict";
-const CACHE="racecontrol-shell-4.3";let selected=null,busy=false,message="",shell=false,unsupported=false,slot=null,years=[],archive=null,attempt=0;
+const CACHE="racecontrol-shell-4.4";let selected=null,busy=false,message="",shell=false,unsupported=false,slot=null,years=[],archive=null,attempt=0;
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function shellReady(){
  try{if(!("caches" in root)||!("serviceWorker" in navigator)){unsupported=true;return false}
