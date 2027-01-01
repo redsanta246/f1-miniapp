@@ -27,6 +27,38 @@
     return {season:String(year),round:String(round),raceName:e.name,date:e.date,time:e.time,Circuit:circuit(e.circuit),...e.sessions};
   }
   function schedule(year){return Object.keys(entries[year]||{}).sort((a,b)=>Number(a)-Number(b)).map(r=>race(year,r))}
+  // A circuit index contains only actual championship events, not inferred season/layout pairs.
+  let atlasIndex=null;
+  const searchNormalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const circuitTerms={bahrain:"бахрейн сахир бахрейнський",monaco:"монако монте карло",silverstone:"сильверстоун сільверстоун великобритания велика британія",monza:"монца монца италия італія",'spa-francorchamps':"спа франкоршам бельгия бельгія",jacarepagua:"жакарепагуа рио ріо бразилия бразилія",interlagos:"интерлагос інтерлагос сан паулу бразилия бразилія",nurburgring:"нюрбургринг нюрбургрінг германия німеччина",hockenheimring:"хоккенхаймринг хоккенгаймринг германия німеччина",suzuka:"сузука судзука япония японія",melbourne:"мельбурн австралия австралія",catalunya:"барселона каталунья испания іспанія",spielberg:"шпильберг ред булл австрия австрія",hungaroring:"хунгароринг хунгарорінг венгрия угорщина",baku:"баку азербайджан",imola:"имола імола сан марино",zandvoort:"зандворт нидерланды нідерланди",shanghai:"шанхай китай",'yas-marina':"яс марина абу даби абу дабі оаэ оае",jeddah:"джидда саудовская аравия саудівська аравія",'marina-bay':"марина бей сингапур сінгапур",montreal:"монреаль канада жиля вильнёва",miami:"майами маямі сша",'las-vegas':"лас вегас сша",austin:"остин остін сша",'mexico-city':"мексика мехико мексиканський",lusail:"лусаил лусаїл катар",madring:"мадрид испания іспанія",'buenos-aires':"буэнос айрес буенос айрес аргентина",sepang:"сепанг малайзия малайзія",kyalami:"кьялами кьяламі юар південна африка"};
+  function buildAtlas(){
+    if(atlasIndex)return atlasIndex;
+    atlasIndex=new Map();
+    for(const [year,rounds] of Object.entries(entries))for(const [round,e] of Object.entries(rounds)){
+      if(!data.circuits?.[e.circuit]||!geo.layouts?.[e.layout])continue;
+      if(!atlasIndex.has(e.circuit))atlasIndex.set(e.circuit,{...data.circuits[e.circuit],id:e.circuit,events:[],layouts:[]});
+      const c=atlasIndex.get(e.circuit);
+      c.events.push({year:Number(year),round:Number(round),date:e.date,name:e.name,layout:e.layout,length:e.length,turns:e.turns,direction:e.direction,type:e.type});
+    }
+    for(const c of atlasIndex.values()){
+      c.events.sort((a,b)=>b.year-a.year||b.round-a.round);
+      const grouped=new Map();
+      for(const e of c.events){if(!grouped.has(e.layout))grouped.set(e.layout,[]);grouped.get(e.layout).push(e)}
+      c.layouts=[...grouped].map(([id,events])=>({id,events,years:[...new Set(events.map(e=>e.year))].sort((a,b)=>a-b)}));
+      c.years=[...new Set(c.events.map(e=>e.year))].sort((a,b)=>a-b);
+      c.search=searchNormalize([c.id,c.name,c.locality,c.country,circuitTerms[c.id],...new Set(c.events.map(e=>e.name)),...Object.keys(geo.aliases||{}).filter(k=>geo.aliases[k]===c.id)].join(" "));
+    }
+    return atlasIndex;
+  }
+  function circuitHistory(id){return buildAtlas().get(canonical(id))||null}
+  function circuitCatalog({query="",year=null,sort="name",multi=false}={}){
+    const words=searchNormalize(query).split(" ").filter(Boolean);
+    return [...buildAtlas().values()].filter(c=>(year==null||c.years.includes(Number(year)))&&(!multi||c.layouts.length>1)&&words.every(w=>c.search.includes(w))).sort((a,b)=>sort==="events"?b.events.length-a.events.length||a.name.localeCompare(b.name):sort==="recent"?b.events[0].date.localeCompare(a.events[0].date)||a.name.localeCompare(b.name):a.name.localeCompare(b.name));
+  }
+  function layoutEvent(id,layout,year,round){
+    const c=circuitHistory(id),g=c?.layouts.find(x=>x.id===layout);if(!g)return null;
+    return year==null?g.events[0]:g.events.find(e=>e.year===Number(year)&&e.round===Number(round))||null;
+  }
   function enrich(r){
     const e=event(r);return e?{...r,...Object.fromEntries(Object.entries(e.sessions||{}).filter(([k])=>!r[k]?.date))}:r;
   }
@@ -88,5 +120,5 @@
     const wrap=(key,rows)=>record({MRData:{StandingsTable:{StandingsLists:[{season:String(year),round:String(Object.keys(s.rounds).length),[key]:rows}]}}});
     return {driverRecord:wrap("DriverStandings",drivers),constructorRecord:wrap("ConstructorStandings",teams)};
   }
-  global.RaceArchive={data,event,track,canonical,schedule,enrich,profile,identify,decode,season,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
+  global.RaceArchive={data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
 })(window);
