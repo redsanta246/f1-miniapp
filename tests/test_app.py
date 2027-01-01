@@ -125,6 +125,8 @@ def main():
         expect(page.locator("#panel-detail .watch-link")).to_have_attribute("href","https://example.org/watch")
         expect(page.locator("#detail-results-slot .result-row")).to_have_count(22)
         # Race analysis is opt-in and joins timing records split across pages.
+        page.locator("[data-race-analysis-jump]").click()
+        expect(page.locator("#race-replay-slot")).to_be_focused()
         expect(page.locator("#race-replay-slot .replay-table-row")).to_have_count(22)
         page.locator('[data-replay-action="load"]').click()
         expect(page.locator("[data-replay-lap-label]")).to_have_text("1 / 3",timeout=15000)
