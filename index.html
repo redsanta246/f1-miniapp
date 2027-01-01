@@ -1589,6 +1589,15 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 .account-panel{border:1px solid var(--border-strong);border-radius:16px;padding:14px!important;background:var(--bg-card)}
 .account-status{display:flex;align-items:center;gap:12px;margin:12px 0}.account-avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#ba1526,#6e1727);font-weight:800;font-size:20px}
 .account-status .watch-note{margin:4px 0}.account-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px;margin:10px 0}.account-actions .watch-btn{width:100%;min-height:42px;white-space:normal}.account-wide{grid-column:1/-1}.account-heading{margin-top:20px}.account-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin:12px 0}.account-form select{width:100%;min-width:0}.account-check{display:flex;gap:9px;align-items:center;margin:12px 0;line-height:1.4;font-size:13px}.account-check input{flex:none;width:19px;height:19px;accent-color:#e3293b}.account-danger,.account-error{color:var(--f1-red-bright)}.account-error{font-size:13px;line-height:1.45}
+[data-track3d-orbit][aria-pressed=true]{border-color:var(--f1-red-bright);color:var(--text)}
+/* 3.7 — historical race analysis, compact for Telegram mobile */
+.replay-summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.replay-summary-stats>div{border:1px solid var(--border);background:var(--bg);border-radius:10px;display:grid;gap:6px;padding:9px 7px}.replay-summary-stats small,.replay-fastest small{font-size:10px;color:var(--text-muted);line-height:1.3}.replay-summary-stats b{font-size:18px;font-variant-numeric:tabular-nums}.replay-fastest{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px}.replay-fastest>div{display:grid;gap:4px;min-width:0}.replay-fastest strong{font-size:12px;overflow-wrap:anywhere}.replay-fastest>b{white-space:nowrap;font-size:15px;color:#a478e9;font-variant-numeric:tabular-nums}#race-replay-slot{scroll-margin-top:95px}.replay-quick{display:flex;width:100%;justify-content:space-between;align-items:center;margin:8px 0 14px;min-height:44px;font-size:13px}.replay-card{overflow:hidden;min-width:0}.replay-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.replay-tabs .filter-btn{white-space:normal;min-height:41px;line-height:1.18}.replay-tabs .filter-btn[aria-pressed=true],.replay-metric-toggle .filter-btn[aria-pressed=true]{color:var(--text);border-color:var(--f1-red-bright);background:rgba(218,38,59,.14)}
+.replay-load{background:var(--bg);border:1px solid var(--border-strong);border-radius:13px;padding:12px;margin-bottom:14px}.replay-load p{margin:0 0 10px}.replay-load button{width:100%;font-size:13px;min-height:42px}.replay-source{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;color:var(--text-muted)}.replay-source button{font-size:12px;min-height:34px}.replay-message{border-left:3px solid #eb9541;padding-left:9px}.replay-highlight{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(110deg,rgba(39,174,105,.13),transparent);border:1px solid var(--border-strong);border-radius:12px;padding:12px;margin:10px 0}.replay-highlight div{min-width:0;display:grid;gap:4px}.replay-highlight small,.replay-highlight span{font-size:11px;color:var(--text-muted);overflow-wrap:anywhere}.replay-highlight strong{font-size:15px;overflow-wrap:anywhere}.replay-highlight>b{color:#36bb7b;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.replay-delta{background:var(--bg)}.replay-delta>b{color:var(--text);font-size:18px}
+.replay-table-head,.replay-table-row{display:grid;grid-template-columns:minmax(0,1fr) 39px 39px 37px;gap:5px;align-items:center}.replay-table-head{font-size:9px;color:var(--text-muted);text-align:center;padding:10px 0 7px}.replay-table-head span:first-child{text-align:left}.replay-table-row{border-top:1px solid var(--border);padding:10px 0;text-align:center;font-variant-numeric:tabular-nums;font-size:13px}.replay-table-row div{text-align:left;min-width:0}.replay-table-row strong,.replay-order-row strong{display:block;font-size:12px;overflow-wrap:anywhere}.replay-table-row small,.replay-order-row small{display:block;font-size:10px;color:var(--text-muted);margin-top:3px;overflow-wrap:anywhere}.replay-gain{color:#36bb7b}.replay-loss{color:var(--f1-red-bright)}
+.replay-live{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:13px;padding:12px}.replay-live>div{display:grid;gap:4px;min-width:0}.replay-live>div:first-child strong{font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}.replay-live-lead{text-align:right}.replay-live-lead strong{font-size:13px;overflow-wrap:anywhere}
+.replay-controls{display:grid;grid-template-columns:35px minmax(0,1fr) 35px 58px;gap:5px;margin:10px 0;align-items:stretch}.replay-controls button,.replay-controls select{min-width:0;width:100%;padding:8px 4px;font-size:12px;min-height:39px}.replay-range{width:100%;accent-color:#eb3048;margin:3px 0 12px;display:block}.replay-order{max-height:350px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:12px}.replay-order-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px;border-bottom:1px solid var(--border);border-left:3px solid var(--driver-accent,transparent);font-variant-numeric:tabular-nums}.replay-order-row:last-child{border-bottom:0}.replay-order-row>b{font-size:12px;color:var(--driver-accent,var(--text-muted))}.replay-order-row>span{font-size:11px;white-space:nowrap}.replay-subtitle{margin:17px 0 9px;font-size:14px}.replay-drivers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}.replay-drivers label{display:flex;min-width:0;align-items:center;gap:5px;font-weight:800}.replay-drivers select{width:100%;min-width:0;font-size:12px;padding:8px 3px}.replay-chart{display:block;width:100%;height:auto;margin:8px 0 2px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:visible}.replay-chart text{font-size:9px;fill:var(--text-muted);font-variant-numeric:tabular-nums}.replay-grid{stroke:var(--border-strong);stroke-width:.65}.replay-cursor{stroke:var(--text-muted);stroke-width:1;stroke-dasharray:3 3}.replay-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.replay-metrics>div{border:1px solid var(--border);border-top:3px solid var(--driver-accent);border-radius:12px;padding:9px;display:grid;gap:4px;min-width:0}.replay-metrics span{font-size:12px;font-weight:700;overflow-wrap:anywhere}.replay-metrics small{color:var(--text-muted);font-size:10px}.replay-metrics strong{font-size:17px;font-variant-numeric:tabular-nums}.replay-metrics b{font-size:14px;font-variant-numeric:tabular-nums}.replay-metric-toggle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}.replay-check{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.35;color:var(--text-muted)}.replay-check input{accent-color:#eb3048;width:18px;height:18px;flex:none}
+.replay-pit-list{display:grid;gap:11px}.replay-pit-row{border-bottom:1px solid var(--border);padding-bottom:10px}.replay-pit-name{display:flex;justify-content:space-between;gap:8px;font-size:12px}.replay-pit-name span{color:var(--text-muted)}.replay-pit-track{height:6px;border-radius:6px;background:var(--border-strong);margin:11px 5px 8px;position:relative}.replay-pit-track i{position:absolute;width:10px;height:10px;top:-2px;border-radius:50%;transform:translateX(-50%);background:var(--f1-red-bright);box-shadow:0 0 0 2px var(--bg-card)}.replay-pit-values{display:flex;flex-wrap:wrap;gap:5px}.replay-pit-values span{font-size:10px;color:var(--text-muted);padding:4px 6px;background:var(--bg);border-radius:5px;white-space:nowrap}
+@media(min-width:620px){.replay-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.replay-order{max-height:460px}}
 </style>
 </head>
 <body>
@@ -1643,7 +1652,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <div class="about-list">
             <div class="about-item">
               <div class="about-label">Источник данных</div>
-              <div class="about-value"><b>Race Control 3.6</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
+              <div class="about-value"><b>Race Control 3.7</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
             </div>
             <div class="about-item">
               <div class="about-label">Часовой пояс</div>
@@ -1712,9 +1721,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
   <script src="archive-core.js?v=3.4"></script>
   <script src="analytics-data.js?v=3.5"></script>
   <script src="analytics-core.js?v=3.5"></script>
-  <script src="locales.js?v=3.6"></script>
+  <script src="locales.js?v=3.7"></script>
   <script src="locale-core.js"></script>
   <script src="profile-sync.js?v=3.6"></script>
+  <script src="replay-core.js?v=3.7"></script>
+  <script src="replay-ui.js?v=3.7"></script>
   <script>
     (function () {
       "use strict";
@@ -2097,6 +2108,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(event.target.id==="calendar-search"){state.calendarQuery=event.target.value;renderCalendarItems()}
       });
       function handleExtraClick(event){
+        if(event.target.closest("[data-race-analysis-jump]")){const slot=document.getElementById("race-replay-slot");if(slot){slot.scrollIntoView({block:"start",behavior:"auto"});slot.focus({preventScroll:true})}return true}
         const fav=event.target.closest("[data-favorite-key]");
         if(fav){
           const key=fav.dataset.favoriteKey,added=toggleFavorite(key);
@@ -2117,6 +2129,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           if(state.detailRace&&state.detailView){
             updateDetailResultsSlot(state.detailRace,state.detailView.resultsState,state.detailView.wikiState.data);
             if(A?.event(state.detailRace)){updateDetailWikiSlot(state.detailRace,state.detailView.wikiState,state.detailView.resultsState);loadArchiveRace(state.detailRace,state.detailRequestId)}
+            if(!replayCleanup)mountRaceReplay(state.detailRace);
           }else if(state.activeTab==="next"&&state.cache.next)renderNextPanel(state.cache.next);
           else if(state.activeTab==="standings"&&state.cache.standings)renderStandingsPanel(state.cache.standings);
           else if(state.activeTab==="paddock")renderPaddock();
@@ -2141,7 +2154,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(event.target.closest("[data-clear-cache]")){
           for(const k of Array.from(memory.keys()))if(k.startsWith(PREFIX+"api_"))removeValue(k);
           try{Object.keys(localStorage).filter(k=>k.startsWith(PREFIX+"api_")).forEach(removeValue)}catch(_){}
-          state.cache.next=null;state.cache.calendar=null;state.cache.standings=null;state.cache.roundResults={};
+          state.cache.next=null;state.cache.calendar=null;state.cache.standings=null;state.cache.roundResults={};window.RCReplayUI?.clear();
           showToast("Кэш очищен");return true
         }
         return false
@@ -3078,6 +3091,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const pauseBtn = wrap.querySelector("[data-track3d-pause]");
         const pauseLabel = pauseBtn ? pauseBtn.querySelector("[data-track3d-pause-label]") : null;
         const pauseIcon = pauseBtn ? pauseBtn.querySelector("[data-track3d-pause-icon]") : null;
+        const orbitBtn=wrap.querySelector("[data-track3d-orbit]");
         const zoomInBtn = wrap.querySelector('[data-track3d-zoom="in"]');
         const zoomOutBtn = wrap.querySelector('[data-track3d-zoom="out"]');
 
@@ -3154,6 +3168,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }
 
         function syncControlButtons() {
+          if(orbitBtn)orbitBtn.setAttribute("aria-pressed",String(autoRotate));
           if (resetBtn) {
             resetBtn.setAttribute("aria-pressed", isTopDown ? "true" : "false");
           }
@@ -3184,7 +3199,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const rect = stageEl.getBoundingClientRect();
           const w = Math.max(1, Math.round(rect.width || stageEl.clientWidth || 300));
           const h = Math.max(1, Math.round(rect.height || stageEl.clientHeight || 268));
-          const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+          const nextDpr = Math.min(window.devicePixelRatio || 1, 1.75);
           if (w === viewW && h === viewH && nextDpr === dpr) return;
           viewW = w;
           viewH = h;
@@ -3287,8 +3302,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
           // 1. Dark background with soft radial gradient
           const bgGrad = ctx.createRadialGradient(cx, h * 0.44, 8, cx, h * 0.5, Math.max(w, h) * 0.72);
-          bgGrad.addColorStop(0, "#1a1d2a");
-          bgGrad.addColorStop(0.5, "#10121b");
+          bgGrad.addColorStop(0, "#25303c");
+          bgGrad.addColorStop(0.5, "#141923");
           bgGrad.addColorStop(1, "#07080d");
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, w, h);
@@ -3494,6 +3509,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             ctx.lineWidth = 0.85;
             ctx.stroke();
 
+            // Fine illuminated road edges; no fabricated physical elevations.
+            ctx.beginPath();ctx.moveTo(pLx[i],pLy[i]);ctx.lineTo(pLx[j],pLy[j]);ctx.moveTo(pRx[i],pRy[i]);ctx.lineTo(pRx[j],pRy[j]);
+            ctx.strokeStyle="rgba(244,248,255,.38)";ctx.lineWidth=.7;ctx.stroke();
             // Subtle dashed racing centerline
             if ((i & 1) === 0 && i > 1) {
               ctx.beginPath();
@@ -3607,7 +3625,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             return;
           }
 
-          const dtSec = lastFrameTs ? Math.min((ts - lastFrameTs) / 1000, 0.08) : 0;
+          if(lastFrameTs&&ts-lastFrameTs<1000/30){rafId=requestAnimationFrame(tick);return}
+          const dtSec = lastFrameTs ? Math.min((ts - lastFrameTs) / 1000, 0.1) : 0;
           lastFrameTs = ts;
 
           // Update smooth camera transition if active
@@ -3668,6 +3687,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           }
           activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
           autoRotate = false;
+          syncControlButtons();
           camAnim = null;
 
           if (activePointers.size === 1) {
@@ -3733,6 +3753,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             startCameraTransition(DEFAULT_YAW, DEFAULT_PITCH, 1.0, 380);
           }
         }
+
+        function handleOrbitClick(){if(destroyed)return;autoRotate=!autoRotate;if(autoRotate){paused=false;isTopDown=false;startCameraTransition(yaw,DEFAULT_PITCH,zoom,300)}syncControlButtons();syncPlayback()}
 
         function handlePauseClick() {
           if (destroyed) return;
@@ -3804,6 +3826,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if (expandBtn) expandBtn.addEventListener("click", handleExpandClick);
         if (resetBtn) resetBtn.addEventListener("click", handleResetClick);
         if (pauseBtn) pauseBtn.addEventListener("click", handlePauseClick);
+        if(orbitBtn)orbitBtn.addEventListener("click",handleOrbitClick);
         if (zoomInBtn) zoomInBtn.addEventListener("click", handleZoomInClick);
         if (zoomOutBtn) zoomOutBtn.addEventListener("click", handleZoomOutClick);
         window.addEventListener("resize", handleResize);
@@ -3850,6 +3873,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           if (expandBtn) expandBtn.removeEventListener("click", handleExpandClick);
           if (resetBtn) resetBtn.removeEventListener("click", handleResetClick);
           if (pauseBtn) pauseBtn.removeEventListener("click", handlePauseClick);
+          if(orbitBtn)orbitBtn.removeEventListener("click",handleOrbitClick);
           if (zoomInBtn) zoomInBtn.removeEventListener("click", handleZoomInClick);
           if (zoomOutBtn) zoomOutBtn.removeEventListener("click", handleZoomOutClick);
           window.removeEventListener("resize", handleResize);
@@ -4146,6 +4170,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
                   '</svg>' +
                   '<span data-track3d-pause-label>Пауза</span>' +
                 '</button>' +
+                '<button type="button" class="circuit-toggle-btn is-secondary" data-track3d-orbit aria-pressed="true" title="Автоматическое вращение камеры">Орбита</button>' +
                 '<div class="circuit-zoom-group" role="group" aria-label="Масштаб 3D-трассы">' +
                   '<button type="button" class="circuit-zoom-btn" data-track3d-zoom="out" aria-label="Уменьшить масштаб">−</button>' +
                   '<button type="button" class="circuit-zoom-btn" data-track3d-zoom="in" aria-label="Увеличить масштаб">+</button>' +
@@ -4561,10 +4586,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             '</div>' +
           '</div>' +
 
-          favoriteButton(race) + renderSessions(race) + renderWatch(race) +
+          favoriteButton(race) + (past?'<button type="button" class="hero-action secondary replay-quick" data-race-analysis-jump>'+(Number(race.season)>=1996?"Анализ гонки · Race Replay":"Анализ гонки")+' <span aria-hidden="true">↓</span></button>':"") + renderSessions(race) + renderWatch(race) +
           '<div id="detail-wiki-slot">' + renderWikiSectionHtml(race, wikiState) + '</div>' +
           '<div id="detail-results-slot">' + renderDetailResultsHtml(race, resultsState, wikiState.data) + '</div>' +
           (A?.event(race)?'<section id="archive-race-extra"></section>':sessionResultsCard(race)) +
+          '<section id="race-replay-slot" tabindex="-1" aria-label="Анализ гонки"></section>' +
 
           '<div class="card">' +
             '<div class="actions-grid" style="margin-top:0">' +
@@ -4573,6 +4599,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           '</div>';
 
         initCircuitMapAnimation();
+        mountRaceReplay(race);
       }
 
       function updateDetailWikiSlot(race, wikiState, resultsState) {
@@ -4617,7 +4644,19 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }
       }
 
+      let replayCleanup=null;
+      function destroyRaceReplay(){if(replayCleanup){replayCleanup();replayCleanup=null}}
+      function mountRaceReplay(race){
+        const slot=document.getElementById("race-replay-slot");if(!slot)return;
+        destroyRaceReplay();slot.innerHTML="";
+        if(!isRacePast(race))return;
+        if(spoilersHidden(keyFor(race))){slot.innerHTML=spoilerCard(keyFor(race),"Анализ гонки скрыт");return}
+        const req=state.detailRequestId;
+        replayCleanup=window.RCReplayUI?.mount(slot,race,{archive:A,allowed:()=>state.detailRace&&state.detailRequestId===req&&!spoilersHidden(keyFor(race)),results:async()=>{const d=await fetchRoundResults(race,false);return d.raceWithResults?.date===race.date?d.raceWithResults.Results||[]:[]}});
+      }
+
       function closeRaceDetail(fromHistory) {
+        destroyRaceReplay();
         if (!state.detailRace) return;
         if (!fromHistory && history.state && history.state.f1Detail) history.back();
         destroyCircuitMapAnimation();
@@ -4638,6 +4677,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       }
 
       async function openRaceDetail(race, force) {
+        destroyRaceReplay();
         if (!race) return;
         if(A)race=A.enrich(race);
 
@@ -4787,6 +4827,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
 
       function switchTab(tabName) {
+        destroyRaceReplay();
         haptic();
         if (state.detailRace && history.state && history.state.f1Detail) history.replaceState(null, "", location.href);
         if (tabName !== "next") {

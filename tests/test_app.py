@@ -5,6 +5,7 @@ Run from the project root: python tests/test_app.py
 import json, os, re, threading
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from urllib.parse import urlparse, parse_qs
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 
@@ -21,7 +22,7 @@ def race(round, cid, name, date, year=YEAR):
                 Qualifying=dict(date=date,time="11:00:00Z"))
 future=race(2,"miami","Miami test Grand Prix",DATE); past=race(1,"monaco","Monaco test Grand Prix",PAST)
 past["Sprint"]=dict(date=PAST,time="10:00:00Z")
-past["Results"]=[dict(position=str(i+1),Driver=dict(givenName="Test",familyName=f"Driver {i+1}"),Constructor=dict(name="Team",constructorId="ferrari"),points=str(max(0,25-i)),laps="50",status="Finished") for i in range(22)]
+past["Results"]=[dict(position=str(i+1),Driver=dict(driverId=f"test_driver_{i+1}",givenName="Test",familyName=f"Driver {i+1}"),Constructor=dict(name="Team",constructorId="ferrari"),grid=str(i+1),points=str(max(0,25-i)),laps="50",status="Finished") for i in range(22)]
 def races(items,year=YEAR):return {"MRData":{"RaceTable":{"season":str(year),"Races":items}}}
 def stands(driver,year=YEAR):
     if driver:items=[dict(position=str(i+1),points=str(240-i*10),wins=str(i%2),Driver=dict(givenName="Test",familyName=f"Driver {i+1}"),Constructors=[dict(name="Test Team",constructorId="ferrari")]) for i in range(22)]
@@ -35,9 +36,21 @@ def route_api(route):
     elif "constructorstandings" in path:data=stands(False,year)
     elif "/next.json" in path:data=races([future])
     elif "/last/results.json" in path:data=races([past],year)
+    elif "/laps.json" in path:
+        offset=int(parse_qs(urlparse(route.request.url).query).get("offset",["0"])[0])
+        records=[(1,"test_driver_1","1","1:31.000"),(1,"test_driver_2","2","1:32.000"),(2,"test_driver_1","2","1:35.000"),(2,"test_driver_2","1","1:29.000"),(3,"test_driver_1","1","1:28.000"),(3,"test_driver_2","2","1:30.000")]
+        grouped={}
+        for n,d,pos,t in records[offset:offset+3]:
+            grouped.setdefault(n,[]).append(dict(driverId=d,position=pos,time=t))
+        data=races([dict(past,Laps=[dict(number=str(n),Timings=v) for n,v in grouped.items()])],year)
+        data["MRData"].update(offset=str(offset),total=str(len(records)),limit="100")
+    elif "/pitstops.json" in path:
+        data=races([dict(past,PitStops=[dict(driverId="test_driver_1",lap="2",stop="1",duration="24.500")])],year)
+        data["MRData"].update(offset="0",total="1",limit="100")
     elif "/qualifying.json" in path:data=races([dict(past,season=str(year),QualifyingResults=[dict(position="1",Driver=dict(givenName="Test",familyName="Driver Q"),Constructor=dict(name="Team",constructorId="ferrari"),Q1="1:22.111",Q2="1:21.111",Q3="1:20.111")])],year)
     elif "/sprint.json" in path:data=races([dict(past,season=str(year),SprintResults=past["Results"])],year)
-    elif "/results.json" in path:data=races([dict(past,season=str(year))],year)
+    elif "/results.json" in path:
+        data=races([dict(past,season=str(year))],year);data["MRData"].update(offset="0",total=str(len(past["Results"])),limit="100")
     else:data=races([dict(past,season=str(year)),dict(future,season=str(year))],year)
     route.fulfill(json=data,headers={"Access-Control-Allow-Origin":"*"})
 def wiki(route):
@@ -73,6 +86,8 @@ def main():
         expect(page.locator(".circuit-3d-canvas")).to_have_attribute("width",re.compile(r"^[1-9]\d+$"))
         page.locator("[data-track3d-pause]").click()
         expect(page.locator("[data-track3d-pause]")).to_have_attribute("aria-pressed","true")
+        page.locator("[data-track3d-orbit]").click()
+        expect(page.locator("[data-track3d-orbit]")).to_have_attribute("aria-pressed","false")
         page.locator('[data-track3d-zoom="in"]').click()
         original_height=page.locator("#panel-detail .circuit-3d-stage").bounding_box()["height"]
         page.locator("#panel-detail [data-track3d-expand]").click()
@@ -109,6 +124,32 @@ def main():
         page.locator("#calendar-items article").click()
         expect(page.locator("#panel-detail .watch-link")).to_have_attribute("href","https://example.org/watch")
         expect(page.locator("#detail-results-slot .result-row")).to_have_count(22)
+        # Race analysis is opt-in and joins timing records split across pages.
+        page.locator("[data-race-analysis-jump]").click()
+        expect(page.locator("#race-replay-slot")).to_be_focused()
+        expect(page.locator("#race-replay-slot .replay-table-row")).to_have_count(22)
+        page.locator('[data-replay-action="load"]').click()
+        expect(page.locator("[data-replay-lap-label]")).to_have_text("1 / 3",timeout=15000)
+        expect(page.locator(".replay-order-row")).to_have_count(2)
+        page.locator('[data-replay-action="next"]').click()
+        expect(page.locator("[data-replay-lap-label]")).to_have_text("2 / 3")
+        expect(page.locator(".replay-order-row").first).to_contain_text("Test Driver 2")
+        page.locator('[data-replay-tab="pace"]').click()
+        expect(page.locator(".replay-metrics")).to_contain_text("1:28.000")
+        expect(page.locator(".replay-chart")).to_be_visible()
+        page.locator('[data-replay-metric="delta"]').click()
+        expect(page.locator(".replay-chart")).to_be_visible()
+        page.locator("[data-replay-exclude]").check()
+        expect(page.locator(".replay-metrics")).to_contain_text("1:31.000")
+        page.locator('[data-replay-tab="pits"]').click()
+        expect(page.locator(".replay-pit-values")).to_contain_text("24.500 s")
+        page.locator('[data-replay-tab="replay"]').click()
+        page.locator('[data-replay-speed]').select_option("200")
+        page.locator('[data-replay-action="play"]').click()
+        expect(page.locator("[data-replay-lap-label]")).to_have_text("3 / 3",timeout=5000)
+        page.screenshot(path="/tmp/f1-replay.png",full_page=True)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.evaluate("Object.keys(localStorage).some(k=>k.startsWith('racecontrol_replay_v1_'))")
         page.get_by_role("button",name="Квалификация",exact=True).click()
         expect(page.locator("#session-results-slot")).to_contain_text("1:20.111")
         page.get_by_role("button",name="Спринт",exact=True).click()
@@ -125,6 +166,10 @@ def main():
         expect(page.locator("#archive-session")).to_be_visible()
         page.locator("#archive-session").select_option("grid")
         expect(page.locator("#archive-session-rows .archive-result").first).to_be_visible()
+        expect(page.locator("#race-replay-slot .replay-table-row").first).to_be_visible()
+        page.locator('[data-replay-tab="replay"]').click()
+        expect(page.locator("#race-replay-slot")).to_contain_text("с 1996 года")
+        expect(page.locator('[data-replay-action="load"]')).to_have_count(0)
         page.screenshot(path="/tmp/f1-historic.png",full_page=True)
         page.get_by_role("button",name="Назад",exact=True).click()
         expect(page.locator("#panel-calendar")).to_be_visible()
