@@ -41,6 +41,12 @@ assert.equal(X.timeMs("1:32.608"),92608);assert.equal(X.timeMs("37.5"),37500);as
 const teams=X.compare(s24,2024,"teams",["red-bull","ferrari"]);same(teams[0].finish,[1,3]);same(teams[0].points,[44,27]);
 const old=X.compare(load(1950),1950,"teams",["alfa-romeo","ferrari"]);assert(old.every(r=>r.points.every(p=>p===null)));
 const titles=X.records("drivers","titles");assert.equal(titles[0].value,7);assert.equal(titles[1].value,7);assert.equal(titles[0].rank,1);assert.equal(titles[1].rank,1);
+const s88=load(1988);
+assert.equal(s88.drivers["alain-prost"][4],105);
+assert.equal(X.seasonValues(s88,"drivers","alain-prost")[4],87);
+assert.equal(X.records("drivers","points",s88)[0].id,"ayrton-senna");
+assert.equal(X.records("drivers","points",s88)[1].value,87);
+assert.equal(X.records("teams","points",load(1950)).length,0);
 const wins=X.records("drivers","wins",s24);assert.equal(wins[0].id,"max-verstappen");assert.equal(wins[0].value,9);
 for(const c of A.circuitCatalog()){
   const all=X.circuitStats(c.id,null,"drivers","wins");assert.equal(all.events,c.events.length);

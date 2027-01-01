@@ -1704,7 +1704,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
   <script src="tracks.js"></script>
   <script src="archive-tracks.js"></script>
   <script src="archive-data.js"></script>
-  <script src="paddock-data.js?v=3.4"></script>
+  <script src="paddock-data.js?v=3.5"></script>
   <script src="archive-core.js?v=3.4"></script>
   <script src="analytics-data.js?v=3.5"></script>
   <script src="analytics-core.js?v=3.5"></script>
@@ -4977,8 +4977,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       const paddock={year:archiveYears[0]||appYear,mode:"drivers",q:"",profile:null,data:null,req:0,compare:[],all:false,limit:40};
       function saveFollow(kind,id){const key=kind+":"+id;if(follow.has(key))follow.delete(key);else follow.add(key);storeValue(profilePrefsKey,JSON.stringify([...follow]));}
       function statGrid(pairs){return '<div class="specs-grid">'+pairs.map(([label,val])=>'<div class="spec-item"><div class="spec-label">'+h(label)+'</div><div class="spec-value">'+h(val??"—")+'</div></div>').join("")+'</div>'}
-      const seasonLabels=["Место","Стартов","Побед","Подиумов","Очков (сезон)","Поулов","Быстрых кругов","Побед в спринтах"];
-      const careerLabels=["Стартов","Побед","Подиумов","Поулов","Быстрых кругов","Титулов","Очков (карьера)","Заявок"];
+      const seasonLabels=["Место","Стартов","Побед","Подиумов","Очки (зачёт)","Поулов","Быстрых кругов","Побед в спринтах"];
+      const careerLabels=["Стартов","Побед","Подиумов","Поулов","Быстрых кругов","Титулов","Очки F1DB (карьера)","Заявок"];
       function seasonSelect(){
         return '<select id="paddock-year" class="settings-select" aria-label="Сезон Паддока">'+archiveYears.map(y=>'<option value="'+y+'"'+(y===paddock.year?' selected':'')+'>'+y+'</option>').join("")+'</select>';
       }
@@ -5004,7 +5004,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             return '<button type="button" class="person-card" data-profile="'+h(id)+'" data-profile-kind="'+kind+'" data-profile-year="'+year+'"><span class="person-monogram">'+h(kind==="drivers"?(p.abbr||p.name.slice(0,3)):p.name.slice(0,2).toUpperCase())+'</span><span class="row-main"><span class="row-title">'+h(p.name)+'</span><span class="row-sub">'+h([p.country,profileYears(years)].filter(Boolean).join(" · "))+'</span></span><span aria-hidden="true">›</span></button>';
           }).join("")+'</div>':'<p class="watch-note">Никого не найдено.</p>')+(ids.length>paddock.limit?'<button type="button" class="watch-btn atlas-more" data-paddock-more>Показать ещё ('+Math.min(40,ids.length-paddock.limit)+')</button>':'');
         }
-        const list=Object.entries(paddock.data?.[kind]||{}).filter(([id])=>A.profile(id,kind));
+        const list=Object.entries(paddock.data?.[kind]||{}).filter(([id])=>A.profile(id,kind)).map(([id,row])=>[id,X?.seasonValues(paddock.data,kind,id)||row]);
         const query=paddock.q.trim().toLowerCase();
         const filtered=list.filter(([id])=>{const p=A.profile(id,kind);return !query||[p.name,p.country,id].join(" ").toLowerCase().includes(query)}).sort((a,b)=>{
           const pa=Number(a[1][0]),pb=Number(b[1][0]);return (pa||9999)-(pb||9999)||A.profile(a[0],kind).name.localeCompare(A.profile(b[0],kind).name);
@@ -5055,13 +5055,13 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const team=A.profile(c.team,"teams"),year=paddock.year,years=c.years;
         const lineup=(paddock.data.lineups?.[c.team]||[]).map(k=>profileLink(k,"drivers",A.profile(k)?.name,year));
         const other=A.carCatalog({year,team:c.team}).filter(v=>v.id!==id);
-        const teamStats=paddock.data.teams?.[c.team];
+        const teamStats=X?.seasonValues(paddock.data,"teams",c.team)||paddock.data.teams?.[c.team];
         return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual car-visual" id="profile-image" hidden></div><h2 class="hero-title">'+h(c.name)+'</h2><p class="row-sub">'+h([team?.name,team?.country].filter(Boolean).join(" · "))+'</p><a class="watch-btn car-photo-link" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(c.name)+'&title=Special:MediaSearch&type=image">Фото на Wikimedia Commons ↗</a></div>'+
           '<div class="card"><h3 class="section-title">История шасси</h3>'+statGrid([["Первый сезон",years[0]],["Последний сезон",years.at(-1)],["Сезонов",years.length],["Конструктор",team?.name]])+'<div class="related-links chassis-years">'+years.map(y=>carLink(c,y,String(y))).join("")+'</div></div>'+
           '<div class="card"><h3 class="section-title">Конструктор · '+year+'</h3>'+profileLink(c.team,"teams",team?.name,year)+(teamStats?statGrid(seasonLabels.slice(0,5).map((label,i)=>[label,teamStats[i]])):"")+'<p class="watch-note">Показатели конструктора за сезон, не конкретного шасси.</p>'+(lineup.length?'<h4 class="sub-heading">Пилоты конструктора в сезоне</h4><div class="related-links">'+lineup.join("")+'</div>':'')+(other.length?'<h4 class="sub-heading">Другие шасси конструктора</h4><div class="related-links">'+other.map(v=>carLink(v,year)).join("")+'</div>':'')+'<p class="watch-note">Архив подтверждает участие шасси в сезоне, но не привязывает каждую гонку и пилота к конкретной машине. Технические характеристики не выдумываются.</p></div>';
       }
       function entityProfile(kind,id){
-        const p=A.profile(id,kind),stats=paddock.data?.[kind]?.[id];if(!p)return "";
+        const p=A.profile(id,kind),stats=X?.seasonValues(paddock.data,kind,id)||paddock.data?.[kind]?.[id];if(!p)return "";
         const isDriver=kind==="drivers",saved=follow.has(kind+":"+id),cars=isDriver?[]:A.carCatalog({year:paddock.year,team:id});
         const related=isDriver?Object.entries(paddock.data.lineups||{}).filter(([,v])=>v.includes(id)).map(([k])=>profileLink(k,"teams",A.profile(k,"teams")?.name,paddock.year)): (paddock.data.lineups?.[id]||[]).map(k=>profileLink(k,"drivers",A.profile(k)?.name,paddock.year));
         return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual" id="profile-image"><div class="profile-initials">'+h(isDriver?p.abbr||p.name.slice(0,3):p.name.slice(0,2).toUpperCase())+'</div></div><h2 class="hero-title">'+h(p.name)+'</h2><p class="row-sub">'+h([p.country,isDriver&&p.birth?p.birth:null,isDriver&&p.number?"#"+p.number:null].filter(Boolean).join(" · "))+'</p><button type="button" class="favorite-btn'+(saved?' saved':'')+'" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-pressed="'+saved+'">'+(saved?"★ В избранном":"☆ В избранное")+'</button>'+(stats?'<button type="button" class="watch-btn profile-compare" data-profile-compare="'+h(id)+'" data-kind="'+kind+'">Сравнить с другим участником</button>':"")+'</div>'+
@@ -5150,7 +5150,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const header='<div class="card"><h3 class="section-title">Таблица рекордов</h3><div class="analytics-form"><label><span class="archive-label">Период</span><select id="record-scope" class="settings-select">'+selectOptions({all:"Вся история",season:"Выбранный сезон"},analytics.recordScope)+'</select></label><label><span class="archive-label">Категория</span><select id="record-kind" class="settings-select">'+selectOptions({drivers:"Пилоты",teams:"Конструкторы"},analytics.recordKind)+'</select></label></div><label for="record-metric" class="archive-label">Показатель</label><select id="record-metric" class="settings-select">'+selectOptions(metrics,analytics.recordMetric)+'</select></div>';
         if(all&&spoilersHidden("analytics:all"))return header+spoilerCard("analytics:all","Рекорды всей истории скрыты");
         const rows=X.records(analytics.recordKind,analytics.recordMetric,all?null:paddock.data);
-        const note=analytics.recordMetric==="points"&&all?"Исторические очки не нормализованы: правила начисления менялись.":"Нулевые и отсутствующие значения не включаются. Равные результаты делят место.";
+        const note=analytics.recordMetric==="points"?(all?"Исторические суммы F1DB не нормализованы: правила начисления менялись.":"Только официальные очки в итоговом зачёте сезона. До 1958 года зачёта конструкторов не было."):"Нулевые и отсутствующие значения не включаются. Равные результаты делят место.";
         return header+'<div class="card"><div class="section-head"><h3 class="section-title">'+h(metrics[analytics.recordMetric])+'</h3><span class="section-meta">'+h(all?"1950–2026":paddock.year)+'</span></div><p class="watch-note">'+note+'</p><div id="record-list">'+(rows.length?recordList(rows,analytics.recordKind,all?null:paddock.year,analytics.recordLimit):'<p class="watch-note">Нет подтверждённых результатов.</p>')+'</div>'+(rows.length>analytics.recordLimit?'<button type="button" class="watch-btn atlas-more" data-record-more>Показать ещё ('+Math.min(20,rows.length-analytics.recordLimit)+')</button>':"")+'</div>';
       }
       function compareView(){
@@ -5179,8 +5179,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }
         const rows=X.compare(paddock.data,paddock.year,kind,ids,team),names=ids.map(id=>A.profile(id,kind).name);
         const header='<div class="card"><h3 class="section-title">'+(mates?"Сравнение напарников":kind==="teams"?"Сравнение конструкторов":"Сравнение пилотов")+'</h3>'+controls+'<div class="analytics-profile-pair">'+ids.map((id,i)=>profileLink(id,kind,names[i],paddock.year)).join("")+'</div></div>';
-        const totals=mates?"":'<div class="card"><h3 class="section-title">Итоги сезона</h3><div class="compare-table">'+seasonLabels.map((l,i)=>'<div><span>'+h(l)+'</span><strong>'+h(paddock.data[kind][ids[0]]?.[i]??"—")+'</strong><strong>'+h(paddock.data[kind][ids[1]]?.[i]??"—")+'</strong></div>').join("")+'</div></div>';
-        return tabs+header+'<div class="card"><h3 class="section-title">Динамика по этапам</h3><p class="watch-note">'+(mates?"Позиции только за выбранного конструктора.":"Очки и места в зачёте — официальные значения после этапа; позиции сессий — из классификаций.")+'</p>'+analyticsChart(rows,ids,kind,analytics.chart)+'</div>'+duelCard(rows,kind,ids)+totals;
+        const totals=mates?"":'<div class="card"><h3 class="section-title">Итоги сезона</h3><div class="compare-table">'+seasonLabels.map((l,i)=>'<div><span>'+h(l)+'</span><strong>'+h(X.seasonValues(paddock.data,kind,ids[0])?.[i]??"—")+'</strong><strong>'+h(X.seasonValues(paddock.data,kind,ids[1])?.[i]??"—")+'</strong></div>').join("")+'</div></div>';
+        return tabs+header+'<div class="card"><h3 class="section-title">Динамика по этапам</h3><p class="watch-note">'+(mates?"Позиции только за выбранного конструктора.":"Очки и места в зачёте — официальные значения после этапа; позиции сессий — из классификаций.")+'</p>'+analyticsChart(rows,ids,kind,analytics.chart)+(kind==="teams"?'<p class="watch-note">При нескольких исторических зачётных записях конструктора показана лучшая запись, без сложения очков.</p>':'')+'</div>'+duelCard(rows,kind,ids)+totals;
       }
       const circuitAnalytics={scope:"layout",kind:"drivers",metric:"wins"};
       function circuitAnalyticsPanel(c,active){

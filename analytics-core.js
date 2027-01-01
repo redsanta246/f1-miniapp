@@ -52,6 +52,11 @@
     }
     return [...groups].map(([team,pairs])=>({team,pairs:[...pairs.values()]})).filter(g=>A.profile(g.team,"teams")).sort((a,b)=>A.profile(a.team,"teams").name.localeCompare(A.profile(b.team,"teams").name));
   }
+  function seasonValues(s,kind,id){
+    const stats=s?.[kind]?.[id];if(!stats)return null;
+    const row=(s[kind==="teams"?"cs":"ds"]||[]).find(r=>r[1]===id);
+    const copy=stats.slice();copy[0]=row?.[0]??null;copy[4]=number(row?.[2]);return copy;
+  }
   const careerMetric={starts:0,wins:1,podiums:2,poles:3,fastest:4,titles:5,points:6};
   const seasonMetric={starts:1,wins:2,podiums:3,points:4,poles:5,fastest:6};
   function rank(items){
@@ -63,7 +68,7 @@
     const entries=season?Object.entries(season[kind]||{}):Object.entries(A.data[kind]||{});
     return rank(entries.flatMap(([id,row])=>{
       const p=A.profile(id,kind);if(!p)return [];
-      return [{id,name:p.name,value:number((season?row:p.career)?.[slot])}];
+      return [{id,name:p.name,value:number((season?seasonValues(season,kind,id):p.career)?.[slot])}];
     }));
   }
   function timeMs(value){
@@ -91,5 +96,5 @@
     laps.sort((a,b)=>a.ms-b.ms||b.year-a.year||b.round-a.round);
     return {events:events.length,covered,leaders:rank([...buckets.values()]),recent:recent.sort((a,b)=>b.year-a.year||b.round-a.round),lapEvents,fastest:layout!=null||c.layouts.length===1?laps[0]||null:null};
   }
-  global.RCAnalysis={position,compare,duel,teammateGroups,records,timeMs,circuitStats};
+  global.RCAnalysis={position,compare,duel,teammateGroups,seasonValues,records,timeMs,circuitStats};
 })(window);
