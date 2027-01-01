@@ -1,4 +1,4 @@
-/* Race Control 5.3 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 5.4 — responsive product shell. Uses existing Telegram/theme tokens. */
 /* CONTROL primitives. Product-specific selectors consume these through the aliases below. */
 :root{
   --control-action:#c71832;
@@ -373,7 +373,7 @@ button:disabled{cursor:default;opacity:.58}
  #paddock-list .person-card{padding:10px}
 }
 
-/* Race Control 5.3 · weekend and circuit detail */
+/* Race Control 5.4 · weekend and circuit detail */
 :root[data-theme="dark"] body{background-image:radial-gradient(ellipse at 85% 0%,rgba(185,47,57,.075),transparent 27rem)}
 :root[data-theme="dark"] :is(.weekend,.atlas-profile,.atlas-profile+.card){background:linear-gradient(135deg,rgba(140,160,195,.1),transparent 75%),var(--bg-card);border-color:rgba(174,188,211,.18)}
 .weekend .section-head{display:flex;flex-flow:row wrap;align-items:baseline;gap:5px 12px;margin:0 0 8px}
@@ -523,3 +523,35 @@ input::placeholder{color:var(--text-muted);opacity:1}
  .btn-refresh-sm.is-loading svg,.spinner{animation:none!important}
  .btn-refresh-sm[aria-busy=true]{border-color:var(--control-ink)}
 }
+
+/* Race Analytics. Keep the same series order in the legend, plot and table. */
+:root{--plot-1:#ff778b;--plot-2:#59d6f3;--plot-3:#ffc36d;--plot-4:#c3a1ff;--plot-5:#58d69b}
+:root[data-theme="light"]{--plot-1:#b51136;--plot-2:#006891;--plot-3:#905100;--plot-4:#6634ad;--plot-5:#007046}
+.intel-chart,.stop-plot{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--control-inset)}
+.intel-chart text{font-size:11px;fill:var(--text-secondary)}
+.intel-cursor{stroke:var(--text);stroke-width:1.2}
+.intel-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr));gap:6px;color:var(--text);font-size:13px;font-weight:650;margin-top:15px}
+.intel-legend span{gap:8px;overflow-wrap:anywhere;background:var(--bg-elevated);border-radius:8px;padding:6px 8px}
+.intel-legend svg{flex:none}
+.plot-data{margin:4px 0 14px;border-bottom:1px solid var(--border);font-size:13px}
+.plot-data summary{padding:12px 2px;min-height:44px;font-weight:700;cursor:pointer;color:var(--text-secondary)}
+.plot-data>div{overflow:auto;max-height:340px;overscroll-behavior:contain}
+.plot-data table{width:100%;border-collapse:separate;border-spacing:0;text-align:right;font-variant-numeric:tabular-nums}
+.plot-data caption{text-align:left;font-weight:700;padding:8px}
+.plot-data :is(th,td){padding:9px 7px;border-bottom:1px solid var(--border)}
+.plot-data th{min-width:6.5em;overflow-wrap:anywhere}
+.plot-data th:first-child{position:sticky;left:0;min-width:4em;text-align:left;background:var(--bg-card)}
+.plot-data thead th{position:sticky;top:0;z-index:1;background:var(--bg-elevated)}
+.plot-data thead th:first-child{z-index:2}
+.plot-data [aria-current=true]>*{background:var(--bg-card-soft);color:var(--control-ink);font-weight:750}
+.stop-plot{margin:14px 0 0;padding:12px}
+.stop-plot>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:var(--text-secondary)}
+.stop-plot strong{font-size:14px;color:var(--text)}
+.stop-plot svg{width:100%;display:block;margin:14px 0 4px}
+.stop-plot+.plot-data td:last-child{text-align:left;min-width:10em}
+
+.plot-context{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:14px}
+.intel-legend{margin-top:8px}
+.intel-legend b{margin-left:auto;flex:none;font-variant-numeric:tabular-nums}
+.stop-plot .stop-peak{justify-content:flex-start;color:var(--plot-1);font-weight:720;margin-top:6px}
+.plot-data summary:focus-visible{outline-offset:-2px}

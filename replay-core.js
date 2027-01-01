@@ -55,7 +55,7 @@
      const driver=id(p?.driverId),lap=integer(p?.lap,1,MAX_LAP),stop=integer(p?.stop,1,100);
      if(!driver||!lap||!stop)continue;
      const key=driver+":"+stop;
-     if(!seen.has(key))seen.set(key,{driver,lap,stop,ms:milliseconds(p.duration||p.time)});
+     if(!seen.has(key))seen.set(key,{driver,lap,stop,ms:milliseconds(p.duration)});
    }
    return [...seen.values()].sort((a,b)=>a.lap-b.lap||a.stop-b.stop||a.driver.localeCompare(b.driver));
  }
@@ -111,7 +111,14 @@
      return {driver,stops:sorted,intervals,finish:classification?.finish??null,best:times.length?Math.min(...times):null,timed:times.length,total:times.length===sorted.length?times.reduce((a,b)=>a+b,0):null};
    });
    const timed=pits.filter(p=>Number.isFinite(p.ms)),fastest=timed.slice().sort((a,b)=>a.ms-b.ms||a.lap-b.lap)[0]||null;
-   return {maxLap,rows,count:pits.length,drivers:rows.length,timed:timed.length,fastest};
+   // Sparse by design. An unrecorded lap is not evidence of zero stops.
+   const byLap=new Map();
+   for(const stop of pits){
+     if(!byLap.has(stop.lap))byLap.set(stop.lap,[]);
+     byLap.get(stop.lap).push(stop.driver);
+   }
+   const laps=[...byLap].sort(([a],[b])=>a-b).map(([lap,drivers])=>({lap,drivers}));
+   return {laps,maxLap,rows,count:pits.length,drivers:rows.length,timed:timed.length,fastest};
  }
  const api={LIMIT,milliseconds,format,racePage,collect,timings,pitRows,classification,median,pace,splitSeries,lapChanges,pitStrategy};
  if(typeof module!=="undefined")module.exports=api;else root.RCReplay=api;

@@ -56,6 +56,22 @@ function mount(el,race,options){
    return stats+(best?'<div class="replay-highlight"><div><small>Лучший прогресс от старта</small><strong>'+esc(best.name)+'</strong><span>'+esc(best.team)+'</span></div><b>'+delta(best.gain)+'</b></div>':"")+
    '<div class="replay-table"><div class="replay-table-head"><span>Пилот</span><span>Старт</span><span>Финиш</span><span>±</span></div>'+classification.map(d=>'<div class="replay-table-row"><div><strong>'+esc(d.name)+'</strong><small>'+details(d)+'</small></div><span>'+esc(d.grid??"—")+'</span><span>'+esc(d.finish??"—")+'</span><b class="'+(d.gain>0?"replay-gain":d.gain<0?"replay-loss":"")+'">'+esc(delta(d.gain))+'</b></div>').join("")+'</div><p class="watch-note">Разница стартовой и итоговой позиции; не число обгонов. Пит-лейн и отсутствующие позиции: —.</p>';
  }
+ function stopChart(stats){
+   const peak=Math.max(...stats.laps.map(row=>row.drivers.length));
+   const peaks=stats.laps.filter(row=>row.drivers.length===peak);
+   const width=300/stats.maxLap,bar=Math.min(18,width*.75);
+   const bars=stats.laps.map(({lap,drivers})=>{
+     const height=62*drivers.length/peak;
+     return '<rect x="'+((lap-.5)*width-bar/2)+'" y="'+(64-height)+'" width="'+bar+'" height="'+height+'" rx="1" fill="var(--plot-'+(drivers.length===peak?1:2)+')"/>';
+   }).join("");
+   const rows=stats.laps.map(({lap,drivers})=>'<tr><th scope="row">'+lap+'</th><td>'+drivers.length+'</td><td>'+drivers.map(d=>esc(labelDriver(d))).join(", ")+'</td></tr>').join("");
+   return '<div class="stop-plot"><div><strong>Остановки по кругам</strong><span><span>Пик за круг</span> · '+peak+'</span></div>'+
+     (peaks.length===1?'<div class="stop-peak"><span>Круг</span> '+peaks[0].lap+'</div>':'')+
+     '<svg viewBox="0 0 300 67" role="img" aria-label="Остановки по кругам"><path d="M0 2H300M0 33H300M0 65H300" stroke="var(--border-strong)" stroke-dasharray="3 3"/>'+bars+'</svg>'+
+     '<div><span>1</span><span>Круг</span><span>'+stats.maxLap+'</span></div></div>'+
+     '<details class="plot-data"><summary>Круги с остановками</summary><div tabindex="0"><table><caption>'+esc(pitSource)+'</caption><thead><tr><th scope="col">Круг</th><th scope="col">Записей</th><th scope="col">Пилоты</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
+     '<p class="watch-note">Только опубликованные остановки. Пропуски возможны. Составы шин неизвестны.</p>';
+ }
  function pitsHtml(){
    if(!summaryLoaded&&!model)return '<p class="watch-note">Загружаем данные пит-стопов…</p>';
    if(!pits.length)return '<p class="watch-note">Нет опубликованных данных пит-стопов для этого этапа.</p>';
@@ -67,7 +83,7 @@ function mount(el,race,options){
    const visible=order.filter(d=>pitDriver==="all"||d.driver===pitDriver);
    return '<div class="section-head"><h4 class="section-title">Стратегия остановок</h4><span class="section-meta">'+esc(pitSource)+'</span></div>'+
    '<div class="replay-pit-summary"><div><small>Записи остановок</small><strong>'+stats.count+'</strong></div><div><small>Пилоты с записями</small><strong>'+stats.drivers+'</strong></div><div><small>Кругов в данных</small><strong>'+max+'</strong></div><div><small>Минимальная длительность</small><strong>'+duration(fastest?.ms)+'</strong>'+(fastest?'<small>'+esc(labelDriver(fastest.driver))+'</small>':"")+'</div></div>'+
-   '<div class="replay-pit-toolbar"><label>Сортировка<select class="settings-select" data-replay-pit-sort>'+options.map(([k,n])=>'<option value="'+k+'"'+(pitSort===k?" selected":"")+'>'+n+'</option>').join("")+'</select></label><label>Пилот<select class="settings-select" data-replay-pit-driver><option value="all">Все пилоты</option>'+stats.rows.slice().sort((a,b)=>labelDriver(a.driver).localeCompare(labelDriver(b.driver))).map(d=>'<option value="'+esc(d.driver)+'"'+(pitDriver===d.driver?" selected":"")+'>'+esc(labelDriver(d.driver))+'</option>').join("")+'</select></label></div>'+
+   stopChart(stats)+'<div class="replay-pit-toolbar"><label>Сортировка<select class="settings-select" data-replay-pit-sort>'+options.map(([k,n])=>'<option value="'+k+'"'+(pitSort===k?" selected":"")+'>'+n+'</option>').join("")+'</select></label><label>Пилот<select class="settings-select" data-replay-pit-driver><option value="all">Все пилоты</option>'+stats.rows.slice().sort((a,b)=>labelDriver(a.driver).localeCompare(labelDriver(b.driver))).map(d=>'<option value="'+esc(d.driver)+'"'+(pitDriver===d.driver?" selected":"")+'>'+esc(labelDriver(d.driver))+'</option>').join("")+'</select></label></div>'+
    '<div class="replay-pit-axis"><span>0</span><span>'+Math.round(max/2)+' кр.</span><span>'+max+' кр.</span></div><div class="replay-pit-list">'+visible.map(d=>{
      const pp=d.stops;
      return '<div class="replay-pit-row"><div class="replay-pit-name"><strong>'+esc(labelDriver(d.driver))+'</strong><span>'+pp.length+' · стоп.</span></div><div class="replay-pit-track" aria-hidden="true">'+d.intervals.map(i=>'<span class="pit-interval" style="left:'+(i.start/max*100).toFixed(2)+'%;width:'+((i.end-i.start)/max*100).toFixed(2)+'%"></span>').join("")+pp.map(p=>'<i style="left:'+(p.lap/max*100).toFixed(2)+'%"></i>').join("")+'</div><div class="replay-pit-values">'+pp.map(p=>'<span>'+p.lap+' кр. · '+duration(p.ms)+'</span>').join("")+'</div>'+
