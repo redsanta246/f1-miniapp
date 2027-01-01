@@ -83,16 +83,46 @@ export function cleanProfile(p){
  return {prefs:{theme,language,haptics,spoilers},favorites,follows};
 }
 const normalizeName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Draft: only subscriptions explicitly saved by a supporting client opt in.
+function referenceId(r){
+ const raw=String(r.Circuit?.circuitId||'').trim().toLowerCase();
+ const aliases={algarve:'portimao',istanbul_park:'istanbul',madrid:'madring',las_vegas:'vegas',lusail:'losail'};
+ const venue=Object.hasOwn(aliases,raw)?aliases[raw]:raw;
+ const name=typeof r.raceName==='string'?r.raceName.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' '):'';
+ if(!name||!/^[-a-z0-9_]+$/.test(venue))return null;
+ return r.season+':'+venue+':'+name;
+}
+function eventIndex(races){
+ const rounds=new Map(),seen=new Set(),duplicates=new Set();
+ for(const r of races){
+  const key=r.season+':'+r.round,id=referenceId(r);
+  if(seen.has(id))duplicates.add(id);
+  seen.add(id);
+  rounds.set(key,rounds.has(key)||r.cancelled===true||['Canceled','Cancelled'].includes(r.status)?null:id);
+ }
+ for(const [key,id] of rounds)if(duplicates.has(id))rounds.set(key,null);
+ return rounds;
+}
 function cleanReminder(p){
  if(!p||!['ru','uk','en'].includes(p.lang)||![15,30,60].includes(p.lead)||!['all','race'].includes(p.mode)||typeof p.favoriteOnly!=='boolean'||typeof p.results!=='boolean')return null;
  const races=listOf(p.races,raceKey,1600);if(!races||p.favoriteOnly&&!races.length||!Array.isArray(p.people)||p.people.length>200)return null;
+ const refs=p.eventRefs??[];
+ if(!Array.isArray(refs)||refs.length>40||(!p.favoriteOnly&&refs.length))return null;
+ const rounds=new Set(),ids=new Set();
+ for(const ref of refs){
+  if(!ref||typeof ref.round!=='string'||!races.includes(ref.round)||!ref.round.startsWith('2027:')||
+    typeof ref.id!=='string'||!/^2027:[-a-z0-9_]{1,80}:[^\x00-\x1f\x7f]{1,160}$/u.test(ref.id)||
+    rounds.has(ref.round)||ids.has(ref.id))return null;
+  rounds.add(ref.round);ids.add(ref.id);
+ }
+ if(refs.length&&races.some(k=>k.startsWith('2027:')&&!rounds.has(k)))return null;
  const people=[];
  for(const x of p.people){
   if(!x||!followKey(x.key)||typeof x.name!=='string'||x.name.length>120||!normalizeName(x.name)||/[\u0000-\u001f\u007f]/.test(x.name))return null;
   if(!people.some(v=>v.key===x.key))people.push({key:x.key,name:x.name});
  }
  if(p.results&&!people.length)return null;
- return {lang:p.lang,lead:p.lead,mode:p.mode,favoriteOnly:p.favoriteOnly,races:p.favoriteOnly?races:[],results:p.results,people:p.results?people:[]};
+ return {eventRefs:refs.map(({round,id})=>({round,id})),lang:p.lang,lead:p.lead,mode:p.mode,favoriteOnly:p.favoriteOnly,races:p.favoriteOnly?races:[],results:p.results,people:p.results?people:[]};
 }
 export function resultLines(results,people){
  const driverNames=new Set(people.filter(x=>x.key.startsWith('drivers:')).map(x=>normalizeName(x.name)));
@@ -145,7 +175,8 @@ export class RaceControlBot{
  get(key){const row=this.one('SELECT value FROM metadata WHERE key=?',key);try{return row?JSON.parse(row.value):null}catch{return null}}
  set(key,val){this.sql.exec('INSERT OR REPLACE INTO metadata(key,value) VALUES (?,?)',key,JSON.stringify(val))}
  sub(chat){return this.one('SELECT * FROM subscriptions WHERE chat=?',chat)}
- remove(chat){this.sql.exec('DELETE FROM notification_preferences WHERE chat=?',chat);this.sql.exec('DELETE FROM subscriptions WHERE chat=?',chat);this.sql.exec('DELETE FROM deliveries WHERE chat=?',chat)}
+ clearEventRefs(chat){this.sql.exec('DELETE FROM metadata WHERE key=?','event-filter:'+chat)}
+ remove(chat){this.clearEventRefs(chat);this.sql.exec('DELETE FROM notification_preferences WHERE chat=?',chat);this.sql.exec('DELETE FROM subscriptions WHERE chat=?',chat);this.sql.exec('DELETE FROM deliveries WHERE chat=?',chat)}
  save(sub){this.sql.exec('INSERT OR REPLACE INTO subscriptions(chat,lang,lead,mode) VALUES (?,?,?,?)',sub.chat,sub.lang,sub.lead,sub.mode)}
  profileAction(body){
   const old=this.get('sync-profile')||{revision:0,data:null};
@@ -164,16 +195,18 @@ export class RaceControlBot{
  reminderAction(body,now){
   if(!idOk(body.chat))return apiError('bad_request');
   const chat=body.chat;
-  if(body.action==='get')return json({reminders:this.reminderState(chat)});
-  if(body.action==='disable'){this.remove(chat);return json({reminders:null})}
+  if(body.action==='get')return json({eventFilters:1,reminders:this.reminderState(chat)});
+  if(body.action==='disable'){this.remove(chat);return json({eventFilters:1,reminders:null})}
   if(body.action!=='save')return apiError('bad_action');
   const d=cleanReminder(body.data);if(!d)return apiError('bad_reminders');
   if(!this.sub(chat)&&!body.canWrite)return apiError('bot_permission_required',403);
   const previous=this.one('SELECT * FROM notification_preferences WHERE chat=?',chat);
   const people=JSON.stringify(d.people),since=previous?.results===1&&d.results&&previous.people===people?previous.since:now;
   this.save({chat,lang:d.lang,lead:d.lead,mode:d.mode});
+  if(d.eventRefs.length)this.set('event-filter:'+chat,{rounds:JSON.stringify(d.races),ids:d.eventRefs.map(r=>r.id)});
+  else this.clearEventRefs(chat);
   this.sql.exec('INSERT OR REPLACE INTO notification_preferences(chat,favorite_only,races,results,people,since) VALUES (?,?,?,?,?,?)',chat,d.favoriteOnly?1:0,JSON.stringify(d.races),d.results?1:0,people,since);
-  return json({reminders:this.reminderState(chat)});
+  return json({eventFilters:1,reminders:this.reminderState(chat)});
  }
  async publishedResults(s,now){
   const key='published:'+s.key,old=this.get(key);if(old&&now-old.time<(old.results?6*60:15)*MIN)return old.results;
@@ -273,12 +306,34 @@ export class RaceControlBot{
   if(!this.one('SELECT chat FROM subscriptions LIMIT 1'))return;
   const data=await this.schedule(now);if(!data.available)return;
   let budget=20;
+  const index=eventIndex(data.races);
   for(const s of dueSessions(data.races,now,60)){
    const lead=Math.max(0,Math.ceil((s.time-now)/MIN));
-   const rows=[...this.sql.exec("SELECT s.* FROM subscriptions s LEFT JOIN deliveries d ON d.chat=s.chat AND d.session=? LEFT JOIN notification_preferences p ON p.chat=s.chat WHERE s.lead>=? AND (s.mode='all' OR ?='race') AND (p.chat IS NULL OR p.favorite_only=0 OR EXISTS (SELECT 1 FROM json_each(p.races) WHERE value=?)) AND (d.chat IS NULL OR (d.state='retry' AND d.retry<=?)) ORDER BY s.chat LIMIT ?",s.key,lead,s.code,s.key.split(':').slice(0,2).join(':'),now,budget)];
+   const round=s.key.split(':').slice(0,2).join(':'),event=index.get(round);
+   const eventKey=event?'event:'+event+':'+s.code:null;
+   // A moved round must not redirect an event subscription to its replacement.
+   // Match and deduplicate before LIMIT so an unrelated fan cannot starve the queue.
+   const rows=[...this.sql.exec(`SELECT s.*
+    FROM subscriptions s LEFT JOIN notification_preferences p ON p.chat=s.chat
+    LEFT JOIN metadata f ON f.key='event-filter:'||s.chat AND p.favorite_only=1 AND ? LIKE '2027:%'
+      AND json_extract(f.value,'$.rounds')=p.races
+
+    WHERE s.lead>=? AND (s.mode='all' OR ?='race')
+      AND (p.chat IS NULL OR p.favorite_only=0
+        OR (f.key IS NULL AND EXISTS (SELECT 1 FROM json_each(p.races) WHERE value=?))
+        OR (f.key IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(f.value,'$.ids') WHERE value=?)))
+      AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.chat=s.chat AND d.session IN (?,?) AND (d.state!='retry' OR d.retry>?))
+    ORDER BY s.chat LIMIT ?`,round,lead,s.code,round,event||null,s.key,eventKey,now,budget)];
    for(const sub of rows){
+    // Reserve both aliases synchronously before yielding. A stale batch can overlap another tick.
+    if(this.one("SELECT 1 FROM deliveries WHERE chat=? AND session IN (?,?) AND (state!='retry' OR retry>?)",sub.chat,s.key,eventKey,now))continue;
+    const keys=eventKey?[s.key,eventKey]:[s.key];
+    const record=state=>this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES '+keys.map(()=>'(?,?,?,?,?)').join(','),
+      ...keys.flatMap(key=>[sub.chat,key,state,now+5*MIN,now+2*DAY]));
+    record('pending');
     const lang=langOf(sub.lang),t=TEXT[lang],result=await send(this.env,sub.chat,`🏁 ${s.time>now?t.reminder:t.late}\n${sessionText(s,lang)}`,lang);budget--;
-    if(result.code===403){this.remove(sub.chat)}else{this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES (?,?,?,?,?)',sub.chat,s.key,result.ok||result.code===400?'sent':'retry',now+5*MIN,now+2*DAY)}
+    if(result.code===403)this.remove(sub.chat);
+    else record(result.ok||result.code===400?'sent':result.code?'retry':'unknown');
     if(result.code===429||budget<=0)return;
    }
   }

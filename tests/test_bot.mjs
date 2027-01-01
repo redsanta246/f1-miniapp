@@ -62,3 +62,85 @@ await command(4,'/subscribe','en');failChat=4;failCode=403;await bot.tick(now+60
 await command(5,'/subscribe','en');failChat=5;failCode=500;await bot.tick(now+60e3);assert.equal(bot.one('SELECT state FROM deliveries WHERE chat=?',5).state,'retry');failChat=0;const count=sent.length;await bot.tick(now+6*60e3);assert(sent.length>count);assert.equal(bot.one('SELECT state FROM deliveries WHERE chat=?',5).state,'sent');
 assert.equal((await worker.fetch(new Request(env.WORKER_ORIGIN+'/tick',{method:'POST'}),env)).status,404);
 console.log('PASS: secure webhook registration, existing-webhook preservation, wrong bot rejected, private explicit opt-in, language, filters, lead time, next session, deduplication, retry, blocked-chat cleanup, unsubscribe, no public cron trigger');
+
+// Isolated opt-in: this test reuses only mocked fetch and memory-backed SQLite.
+const refs=[{round:'2027:9',id:'2027:portimao:fixture west'}];
+const preference={lang:'en',lead:30,mode:'race',favoriteOnly:true,races:['2027:9'],people:[],results:false};
+const saveFilter=(chat,data)=>bot.reminderAction({chat,canWrite:true,action:'save',data},now);
+assert.equal(saveFilter(90,preference).status,200);
+assert.equal(saveFilter(91,{...preference,eventRefs:refs}).status,200);
+assert.equal(saveFilter(91,{...preference,eventRefs:[...refs,...refs]}).status,400);
+assert.equal(saveFilter(91,{...preference,eventRefs:[{round:'2027:10',id:refs[0].id}]}).status,400);
+assert.equal((await bot.reminderAction({chat:91,action:'get'},now).json()).eventFilters,1);
+assert.deepEqual(bot.reminderState(91).races,['2027:9']);
+const east=event(9,now+20*60e3,{raceName:'Fixture East',Circuit:{circuitId:'portimao'}});
+const west=event(11,now+22*60e3,{raceName:'Fixture West',Circuit:{circuitId:'algarve'}});
+let agenda=[east];
+bot.schedule=async()=>({races:agenda,available:true});
+sent=[];
+await bot.tick(now);
+assert.deepEqual(sent.filter(x=>x.chat_id>=90).map(x=>x.chat_id),[90]);
+agenda=[east,{...west,cancelled:true}];
+await bot.tick(now);
+agenda=[east,west,{...west,round:'12'}];
+await bot.tick(now);
+assert.equal(sent.filter(x=>x.chat_id===91).length,0);
+agenda=[east,west];
+await bot.tick(now);
+assert.match(sent.find(x=>x.chat_id===91).text,/Fixture West/);
+agenda=[{...west,round:'13'}];
+await bot.tick(now);
+assert.equal(sent.filter(x=>x.chat_id===91).length,1);
+assert.equal(saveFilter(91,preference).status,200);
+assert.equal(bot.get('event-filter:91'),null);
+assert.equal(saveFilter(91,{...preference,eventRefs:refs}).status,200);
+bot.remove(91);
+assert.equal(bot.get('event-filter:91'),null);
+assert.equal(bot.sub(91),null);
+console.log('PASS: opted-in event filters, legacy rounds, missing, duplicates, cancellation, reassignment and cleanup');
+
+// Legacy filter -> opt-in -> changed round -> numeric rollback, same SQLite storage.
+agenda=[{...west,round:'9'}];
+saveFilter(92,preference);
+saveFilter(93,{...preference,eventRefs:refs});
+const beforeRestart=bot.reminderState(92);
+const restart=new RaceControlBot({storage:{sql}},env);
+restart.setup=async()=>true;
+restart.schedule=bot.schedule;
+assert.deepEqual(restart.reminderState(92),beforeRestart);
+await Promise.all([bot.tick(now),restart.tick(now)]);
+const deliveriesTo=id=>sent.filter(x=>x.chat_id===id).length;
+for(const id of [92,93])assert.equal(deliveriesTo(id),1);
+saveFilter(92,{...preference,eventRefs:refs});
+agenda=[west];
+await restart.tick(now);
+saveFilter(93,{...preference,races:['2027:11']});
+await bot.tick(now);
+for(const id of [92,93])assert.equal(deliveriesTo(id),1);
+saveFilter(94,{...preference,races:['2027:11']});
+const transport=globalThis.fetch;
+globalThis.fetch=async(url,opts)=>{
+ if(JSON.parse(opts.body).chat_id===94)throw Error('lost acknowledgement');
+ return transport(url,opts);
+};
+try{await bot.tick(now)}finally{globalThis.fetch=transport}
+assert.equal(bot.one('SELECT state FROM deliveries WHERE chat=94').state,'unknown');
+await restart.tick(now+6*60e3);
+assert.equal(deliveriesTo(94),0);
+console.log('PASS: overlapping ticks, restart, numeric rollback, lost acknowledgement');
+if(process.env.BASELINE_WORKER){
+ const {RaceControlBot:OldBot}=await import(process.env.BASELINE_WORKER);
+ const old=new OldBot({storage:{sql}},env);
+ old.setup=async()=>true;
+ old.schedule=bot.schedule;
+ await old.tick(now+7*60e3);
+ assert.equal(deliveriesTo(94),0);
+ saveFilter(95,{...preference,races:['2027:11']});
+ await old.tick(now);
+ await restart.tick(now);
+ assert.equal(deliveriesTo(95),1);
+ assert.deepEqual(old.reminderState(95),restart.reminderState(95));
+ console.log('PASS: baseline worker rollback and forward on shared fake storage');
+}
+
+await import('./rehearse_reminders.mjs');
