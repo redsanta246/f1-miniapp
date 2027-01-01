@@ -2311,6 +2311,14 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(event.target.id==="calendar-search"){state.calendarQuery=event.target.value;renderCalendarItems()}
       });
       function handleExtraClick(event){
+        if(event.target.closest("[data-jump-track]")){
+          selectRaceSection("overview");
+          const map=document.getElementById("detail-wiki-slot");
+          map.tabIndex=-1;
+          map.focus({preventScroll:true});
+          map.scrollIntoView({block:"start",behavior:"instant"});
+          return true;
+        }
         const part=event.target.closest("[data-gp-page]");
         if(part){
           selectRaceSection(part.dataset.gpPage);
@@ -2908,7 +2916,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           scheduleStatus(record)+fiaNote()+'<button class="hero-action" type="button" data-open-calendar="2027">Календарь сезонов '+actionIcon()+'</button></section>';
       }
       function resultSlot(lastRace,record){
-        if(!lastRace)return "";
+        if(!lastRace)return record?.stale?dataNote([record]):"";
         let html=lastRace&&record?.stale?dataNote([record]):"";
         html+=lastRace&&spoilersHidden(keyFor(lastRace))?spoilerCard(keyFor(lastRace),"Последняя гонка"):renderLastRacePodiumCard(lastRace);
         if(lastRace)html+='<button class="hero-action secondary" style="margin:-4px 0 16px" type="button"'+raceAttrs(lastRace)+'>Результаты последней гонки ↗</button>';
@@ -4977,6 +4985,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }
       }
       function renderDetailPanel(race, wikiState, resultsState) {
+        const preview=miniTrack(race.Circuit||{},race);
         destroyCircuitMapAnimation();
         const circuit = race.Circuit || {};
         const loc = circuit.Location || {};
@@ -5045,13 +5054,13 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
               '</svg>' +
               '<span>Назад</span>' +
             '</button>' +
-            favoriteButton(race)+'<span class="badge badge-muted">Этап ' + escapeHtml(race.round || "—") + (race.season ? " · " + escapeHtml(race.season) : "") + '</span>' +
+            favoriteButton(race) +
           '</div>' +
 
           '<div class="card card-hero gp-card">' +
-            '<div class="gp-heading"><div><div class="hero-top">' + statusBadge + '</div>' +
+            '<div class="gp-heading"><div><div class="hero-top">' + statusBadge + '<span class="badge badge-muted">Этап ' + escapeHtml(race.round || "—") + (race.season ? " · " + escapeHtml(race.season) : "") + '</span>' + '</div>' +
             '<h2 class="hero-title">' + escapeHtml(race.raceName || "Гран-при Формулы 1") + '</h2></div>' +
-            miniTrack(circuit,race)+'</div>' +
+            (preview?'<button class="gp-track" type="button" data-jump-track aria-label="Перейти к 3D-карте">'+preview+'<span>3D ↓</span></button>':"")+'</div>' +
             '<div class="meta-list" style="margin-bottom:0">' +
               '<div class="meta-item">' +
                 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -5209,6 +5218,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
 
         const entering=!state.detailRace;
+        const section=entering?null:panels.detail.querySelector("[data-gp-page][aria-pressed=true]")?.dataset.gpPage;
         let moveFocus=entering||panels.detail.contains(document.activeElement);
         if (entering) {
           state.detailOrigin=origin||document.activeElement;
@@ -5258,6 +5268,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
         renderDetailPanel(race, wikiState, resultsState);
         if(origin?.closest(".result-slot"))selectRaceSection("results");
+        else if(section&&panels.detail.querySelector('[data-gp-page="'+section+'"]'))selectRaceSection(section);
         if(moveFocus)focusDetailBack();
 
         const tasks = [];
@@ -5851,7 +5862,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         try{const d=await A.season(year);if(req!==paddock.req)return;paddock.data=d;paddock.dataYear=year;if(state.activeTab==="paddock"&&!state.detailRace)renderPaddock()}
         catch(_){if(req===paddock.req&&paddock.mode==="feed"){renderPaddock();return}if(req===paddock.req)panels.paddock.innerHTML=paddockHead()+'<div class="state-card"><p>Архив сезона недоступен.</p><button class="watch-btn" data-paddock-retry>Повторить</button></div>'}
       }
-      function paddockList(kind,expanded=false){
+      const catalogKey=kind=>JSON.stringify([kind,paddock.year,paddock.q]);
+      function paddockList(kind){
         if(kind==="cars")return carList();
         if(paddock.all){
           const ids=A.entityCatalog(kind,paddock.q);
@@ -5878,7 +5890,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         }).sort((a,b)=>{
           const pa=Number(a[1][0]),pb=Number(b[1][0]);return (pa||9999)-(pb||9999)||A.profile(a[0],kind).name.localeCompare(A.profile(b[0],kind).name);
         });
-        const count=expanded||filtered.length<=12?Infinity:8;
+        const count=filtered.length<=12||paddock.expandedList===catalogKey(kind)?Infinity:8;
         return filtered.length?'<div class="catalog-count" role="status"><span>'+(kind==="drivers"?"Пилоты":"Команды")+'</span> · '+filtered.length+' / '+list.length+'</div><div class="paddock-list">'+filtered.slice(0,count).map(([id,v])=>{
           const p=A.profile(id,kind),saved=follow.has(kind+":"+id),rank=v[0];
           return '<button type="button" class="person-card" data-paddock-open="'+h(id)+'" data-kind="'+kind+'"><span class="person-monogram">'+h(kind==="drivers"?(p.abbr||p.name.slice(0,3)):p.name.slice(0,2).toUpperCase())+'</span><span class="row-main"><span class="row-title">'+h(p.name)+(saved?' <span class="favorite-mark">★</span>':'')+'</span><span class="row-sub">'+h([p.country,...(related.get(id)||[])].filter(Boolean).join(" · "))+'</span></span><span class="person-score">'+(rank?'<span class="catalog-rank">P'+h(rank)+'</span>':'')+h(v[4]??"—")+'<small>очк.</small></span></button>';
@@ -5895,7 +5907,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const hidden=spoilersHidden("paddock:"+year);
           return '<button type="button" class="history-row'+(year===paddock.year?' current':'')+'" data-profile="'+h(id)+'" data-profile-kind="'+kind+'" data-profile-year="'+year+'"><span class="history-year">'+year+'</span><span class="row-main"><strong>'+h(hidden?"Статистика скрыта":pos==null?"—":"P"+pos)+'</strong><small>'+h(hidden?"Открыть сезон":(starts??"—")+" · "+(wins??"—")+" · "+(podiums??"—"))+'</small></span><span class="history-points">'+h(hidden?"—":points??"—")+'<small>очк.</small></span><span aria-hidden="true">›</span></button>';
         };
-        return '<div class="card"><div class="section-head"><h3 class="section-title">История карьеры</h3><span class="section-meta">'+h(profileYears(rows.map(r=>r[0]).reverse()))+'</span></div><p class="watch-note">Стартов · побед · подиумов. Очки по правилам соответствующего сезона.</p><div class="history-list">'+rows.slice(0,6).map(item).join("")+'</div>'+(rows.length>6?'<details class="archive-more"><summary>Остальные сезоны ('+(rows.length-6)+')</summary><div class="history-list">'+rows.slice(6).map(item).join("")+'</div></details>':'')+'</div>';
+        return '<details class="fold history-fold"><summary><h3 class="section-title">История карьеры</h3><span class="section-meta">'+h(profileYears(rows.map(r=>r[0]).reverse()))+'</span></summary><p class="watch-note">Стартов · побед · подиумов. Очки по правилам соответствующего сезона.</p><div class="history-list">'+rows.map(item).join("")+'</div></details>';
       }
       function seasonTimeline(kind,id){
         const rows=A.seasonRounds(paddock.data,paddock.year,id,kind);
@@ -5911,7 +5923,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const sprint=r.sprint.length&&session!=="Спринт"?'<div class="round-sprint"><strong>Спринт</strong> · '+r.sprint.map(a=>h((kind==="teams"?A.profile(a.driverId)?.name+" · ":"")+(a.positionText??"—")+" · "+(a.points??"—"))).join(" / ")+' очк.</div>':"";
           return '<div class="season-round"><button class="round-heading" type="button" data-archive-open-year="'+paddock.year+'" data-archive-open-round="'+r.round+'"><span><small>R'+r.round+' · '+h(r.race.date)+'</small><strong>'+h(r.race.raceName)+'</strong></span><span aria-hidden="true">›</span></button>'+results+sprint+'</div>';
         };
-        return '<div class="card"><div class="section-head"><h3 class="section-title">Результаты по этапам</h3><span class="section-meta">'+rows.length+'</span></div><p class="watch-note">Позиции и очки из классификаций гонок; спринты отдельно. Нажмите на этап, чтобы открыть уик-энд.</p><div class="season-rounds">'+rows.slice(0,4).map(item).join("")+'</div>'+(rows.length>4?'<details class="archive-more"><summary>Все остальные этапы ('+(rows.length-4)+')</summary><div class="season-rounds">'+rows.slice(4).map(item).join("")+'</div></details>':'')+'</div>';
+        return '<details class="fold rounds-fold"><summary><h3 class="section-title">Результаты по этапам</h3><span class="section-meta">'+rows.length+'</span></summary><p class="watch-note">Позиции и очки из классификаций гонок; спринты отдельно. Нажмите на этап, чтобы открыть уик-энд.</p><div class="season-rounds">'+rows.map(item).join("")+'</div></details>';
       }
       function carList(){
         const cars=A.carCatalog({year:paddock.all?null:paddock.year,query:paddock.q});
@@ -6244,7 +6256,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(b.hasAttribute("data-record-more")){analytics.recordLimit+=20;renderPaddock();return}
         if(b.hasAttribute("data-more-season")){
           const list=document.getElementById("paddock-list");
-          list.innerHTML=paddockList(paddock.mode,true);
+          paddock.expandedList=catalogKey(paddock.mode);
+          list.innerHTML=paddockList(paddock.mode);
           list.querySelectorAll(".person-card")[8]?.focus();
           return;
         }
@@ -6260,7 +6273,16 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(b.hasAttribute("data-atlas-more")){atlas.limit+=atlasPageSize;renderAtlasList();return}
         if(b.hasAttribute("data-open-atlas")){goAtlasFromRace();return}
         if(b.hasAttribute("data-paddock-open")){paddock.profile={kind:b.dataset.kind,id:b.dataset.paddockOpen};renderPaddock();window.scrollTo(0,0);return}
-        if(b.hasAttribute("data-paddock-back")){paddock.profile=null;loadPaddock();return}
+        if(b.hasAttribute("data-paddock-back")){
+          const id=paddock.profile?.id;
+          paddock.profile=null;
+          loadPaddock().then(()=>{
+            if(state.activeTab!=="paddock"||paddock.profile||state.detailRace)return;
+            const card=[...panels.paddock.querySelectorAll("[data-paddock-open]")].find(c=>c.dataset.paddockOpen===id);
+            if(card){card.focus({preventScroll:true});card.scrollIntoView({block:"center",behavior:"instant"})}
+          });
+          return;
+        }
         if(b.hasAttribute("data-follow")){saveFollow(b.dataset.kind,b.dataset.follow);haptic("success");renderPaddock();return}
         if(b.hasAttribute("data-paddock-retry")){loadPaddock(true);return}
         if(b.hasAttribute("data-archive-retry")&&state.detailRace){loadArchiveRace(state.detailRace,state.detailRequestId);return}

@@ -625,3 +625,12 @@ body.finder-active{overflow:hidden}
 #gp-results,#gp-analysis{max-width:1024px;margin-inline:auto}
 .season-more{width:100%;margin-block:12px}
 @media(max-width:480px){.detail-topbar .badge{font-size:11px;padding:4px 6px}}
+.fold summary .section-title{font-size:14px;margin:0;flex:1}
+.fold summary .section-meta{white-space:nowrap;font-size:11px}
+@media(max-width:380px){.fold summary .section-meta{display:none}}
+.gp-heading .gp-track{flex:none;width:clamp(84px,29%,180px);background:none;border:0;color:var(--text);font:inherit;font-weight:700;font-size:12px;cursor:pointer;padding:0;border-radius:10px}
+.gp-heading .gp-track .track-preview{width:100%;aspect-ratio:1.55}
+.gp-track>span{display:inline-block;padding:2px 10px;background:var(--bg-elevated);border-radius:8px}
+#detail-wiki-slot{scroll-margin-top:calc(var(--safe-top) + 94px)}
+.gp-heading .hero-top{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}
+.gp-heading .hero-top .badge{font-size:10px;padding:4px 7px}
