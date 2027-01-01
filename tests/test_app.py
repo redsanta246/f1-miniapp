@@ -68,7 +68,7 @@ def schedule_contract(browser,base):
             return route.fulfill(json=races([]),headers={"Access-Control-Allow-Origin":"*"})
         if feed is None:return route.abort()
         route.fulfill(json=races(feed),headers={"Access-Control-Allow-Origin":"*"})
-    page.route("https://**",lambda r:r.abort())
+    page.route(re.compile(r"^https://"),lambda r:r.abort())
     page.route("https://api.jolpi.ca/**",api)
     page.goto(base)
     expect(page.locator("#panel-next .fia-date")).to_have_count(1)
@@ -146,12 +146,113 @@ def schedule_contract(browser,base):
     page.close()
     print("PASS schedule sources, identity, Kyiv times, export, outage and recovery")
 
+def event_contract(browser,base):
+    # Use an isolated context with all external requests intercepted.
+    p=browser.new_page(viewport={"width":320,"height":760},color_scheme="dark")
+    p.set_default_timeout(7500)
+    errors=[];p.on("pageerror",lambda e:errors.append(str(e)))
+    p.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
+    item=race(9,"algarve","Fixture West","2027-06-20")
+    old={"payload":races([item]),"time":1}
+    first=dict(item,round="11",Circuit={"circuitId":"portimao","circuitName":"Fixture circuit"},date="2027-06-27")
+    other=race(9,"portimao","Fixture East","2027-06-20")
+    feed=[first,other]
+    writes=[]
+    def route(r):
+        u=r.request.url
+        if 'telegram-web-app.js' in u:
+            return r.fulfill(body="window.Telegram={WebApp:{platform:'android',initData:'fixture-only',ready(){},expand(){},onEvent(){}}}",content_type="application/javascript")
+        if 'api.jolpi.ca/' in u:
+            return r.fulfill(json=races(feed if "/2027.json" in u else []),headers={"Access-Control-Allow-Origin":"*"})
+        if '/api/reminders' in u:
+            headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type"}
+            if r.request.method=="OPTIONS":return r.fulfill(status=204,headers=headers)
+            req=r.request.post_data_json
+            if req['action']=='save':writes.append(req['data'])
+            current=writes[-1] if writes else dict(lang="ru",lead=30,mode="all",results=False,people=[],favoriteOnly=True,races=["2027:9"])
+            return r.fulfill(json={"reminders":current,"user":{"id":"222","name":"Test","canWrite":True}},headers=headers)
+        return r.abort()
+    p.route(re.compile(r"^https://"),route)
+    p.add_init_script("""if(!localStorage.seeded){localStorage.seeded='1';localStorage.racecontrol_v2_favorites='["2027:9"]';
+      localStorage.setItem('racecontrol_v2_api_https://api.jolpi.ca/ergast/f1/2027.json?limit=100',JSON.stringify(%s))}"""%json.dumps(old))
+    p.goto(base)
+    def show_feed():
+        p.locator("#tab-paddock").click()
+        p.locator('[data-paddock-mode="feed"]').click()
+        expect(p.locator(".event-card")).to_have_count(1)
+    def reload_schedule():
+        p.locator("#tab-calendar").click()
+        p.locator("#btnRefresh").click()
+        expect(p.locator("#btnRefresh")).to_be_enabled()
+    expect(p.locator("#panel-next .schedule-source")).to_be_visible()
+    p.locator("#tab-calendar").click()
+    expect(p.locator("#calendar-items article")).to_have_count(2)
+    p.locator('[data-cal-filter="favorites"]').click()
+    expect(p.locator("#calendar-items article")).to_have_count(1)
+    expect(p.locator("#calendar-items article")).to_contain_text("Fixture West")
+    show_feed()
+    expect(p.locator(".event-card")).to_contain_text("R9 → R11")
+    p.locator(".event-card").evaluate("card=>card.scrollIntoView({block:'center',behavior:'instant'})")
+    p.screenshot(path="/tmp/f1-events-mobile.png")
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert p.evaluate("JSON.parse(localStorage.racecontrol_v2_favorites)")==["2027:9"]
+    p.locator("[data-event-settings]").click()
+    p.locator('[data-account="rem-get"]').click()
+    expect(p.locator(".event-summary")).to_contain_text("R11")
+    assert not writes
+    p.locator('[data-account="rem-save"]').click()
+    p.wait_for_function("!document.querySelector('[data-account=rem-save]').disabled")
+    assert len(writes)==1 and writes[0]["races"]==["2027:11"] and "eventRefs" not in writes[0]
+    feed=[other]
+    reload_schedule();show_feed()
+    expect(p.locator(".event-status")).to_have_text("Нет в расписании")
+    expect(p.locator("[data-feed-open]")).to_have_count(0)
+    p.locator("[data-event-settings]").click()
+    p.locator('[data-account="rem-save"]').click()
+    expect(p.locator(".account-error")).to_be_visible()
+    assert len(writes)==1
+    feed=[other,dict(first,cancelled=True)]
+    reload_schedule();show_feed()
+    expect(p.locator(".event-status")).to_have_text("Отмена подтверждена")
+    feed=[first,other]
+    reload_schedule();show_feed()
+    p.locator("[data-event-update]").click()
+    assert p.evaluate("JSON.parse(localStorage.racecontrol_v2_favorites)")==["2027:11"]
+    assert p.evaluate("JSON.parse(localStorage.racecontrol_v2_event_rollback_v1).keys")==["2027:9"]
+    p.reload()
+    expect(p.locator("#panel-next .schedule-source")).to_be_visible()
+    show_feed()
+    expect(p.locator(".event-card")).to_contain_text("Fixture West")
+    p.set_viewport_size({"width":1280,"height":840})
+    for lang,label in (("uk","У розкладі"),("en","On the schedule")):
+        p.locator("#tab-about").click()
+        p.locator("#language-select").select_option(lang)
+        p.locator("#theme-select").select_option("light")
+        show_feed()
+        expect(p.locator(".event-status")).to_have_text(label)
+    p.screenshot(path="/tmp/f1-events-desktop.png")
+    assert not errors and len(writes)==1,errors
+    # An old key without a cached identity must never attach on the next launch.
+    p.evaluate("""localStorage.removeItem('racecontrol_v2_event_bindings_v1');
+       localStorage.removeItem('racecontrol_v2_api_https://api.jolpi.ca/ergast/f1/2027.json?limit=100')""")
+    for attempt in range(2):
+        p.reload()
+        expect(p.locator("#panel-next .schedule-source")).to_be_visible()
+        show_feed()
+        expect(p.locator(".event-status")).to_have_text("Confirm the race")
+    p.locator("[data-bind-favorite]").click()
+    expect(p.locator(".event-status")).to_have_text("On the schedule")
+    assert not errors and len(writes)==1
+    p.close()
+    print("PASS: isolated favourite migration, repeat venue, renumber, missing, cancellation, explicit reminder review and rollback copy")
+
 def main():
     os.chdir(ROOT)
     server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler);threading.Thread(target=server.serve_forever,daemon=True).start()
     base=f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
+        event_contract(browser,base)
         schedule_contract(browser,base)
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2,color_scheme="dark")
         page=context.new_page();page.clock.set_fixed_time(NOW);errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
