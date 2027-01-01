@@ -204,6 +204,11 @@ def main():
         expect(page.locator("[data-follow]")).to_have_attribute("aria-pressed","true")
         expect(page.locator(".profile-badge")).to_contain_text("1985")
         expect(page.locator(".win-share strong")).to_have_text("5 / 16 · 31.3%")
+        for lang,label in (("en","Starts"),("uk","Стартів"),("ru","Стартов")):
+            page.locator("#tab-about").click()
+            page.locator("#language-select").select_option(lang)
+            page.locator("#tab-paddock").click()
+            expect(page.locator(".win-share")).to_contain_text(label)
         for width in (320,430,800,1280,1440):
             page.set_viewport_size({"width":width,"height":800})
             for theme in ("light","dark"):
