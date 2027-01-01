@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+ <defs><linearGradient id="red" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#fc3543"/><stop offset="1" stop-color="#ab002b"/></linearGradient></defs>
+ <path fill="url(#red)" d="M0 0H512V512H0Z"/>
+ <g fill="white" transform="translate(256 256) scale(.94) translate(-207 -256) skewX(-11)">
+  <path fill-rule="evenodd" d="M94 171H184Q255 171 255 229Q255 268 218 283L257 341H198L167 291H145V341H94ZM145 215V250H181Q203 250 203 232Q203 215 181 215Z"/>
+  <path d="M421 201L389 233Q374 214 352 214C301 214 301 298 352 298Q375 298 390 278L422 308Q399 345 351 345C235 345 235 167 351 167Q397 167 421 201Z"/>
+ </g>
+</svg>
