@@ -21,7 +21,8 @@ for(const year of Object.keys(A.data.events).map(Number)){
       assert(A.profile(id,kind),id);
       const rows=A.careerHistory(id,kind).filter(r=>r[0]===year);
       assert.equal(rows.length,1);
-      assert.equal(json(rows[0]),json([year,...stats.slice(0,5)]));
+      const official=(data[kind==="drivers"?"ds":"cs"]||[]).find(r=>r[1]===id);
+      assert.equal(json(rows[0]),json([year,official?.[0]??null,...stats.slice(1,4),official?.[2]??null]));
       careerRecords++;
     }
   }
@@ -57,6 +58,8 @@ assert.equal(seasons,77);assert.equal(races,1172);
 assert.equal(careerRecords,Object.values(P.drivers).flat().length+Object.values(P.teams).flat().length);
 assert.equal(chassisYears,carYearPairs.size);
 assert.equal(chassisYears,A.carCatalog().reduce((n,c)=>n+c.years.length,0));
+assert.equal(A.careerHistory("ferrari","teams")[0][5],null);
+assert.equal(A.careerHistory("alain-prost","drivers").find(r=>r[0]===1988)[5],87);
 assert.equal(A.careerHistory("ferrari","teams")[0][1],null); // No constructors' championship in 1950.
 assert.equal(A.carProfile("invalid"),null);
 console.log("PASS: "+careerRecords+" career season records, "+chassisYears+" chassis-season entries, "+races+" round links across "+seasons+" seasons.");

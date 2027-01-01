@@ -24,6 +24,9 @@ jobs:
           node tests/test_logic.cjs
           node tests/test_archive.cjs
           node tests/test_paddock.cjs
+          python tools/build_analytics.py
+          git diff --exit-code -- analytics-data.js
+          node tests/test_analytics.cjs
           python tools/build_paddock.py
           git diff --exit-code -- paddock-data.js
           node tests/test_bot.mjs
