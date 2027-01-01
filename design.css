@@ -1,4 +1,4 @@
-/* Race Control 5.4 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 5.5 — responsive product shell. Uses existing Telegram/theme tokens. */
 /* CONTROL primitives. Product-specific selectors consume these through the aliases below. */
 :root{
   --control-action:#c71832;
@@ -373,7 +373,7 @@ button:disabled{cursor:default;opacity:.58}
  #paddock-list .person-card{padding:10px}
 }
 
-/* Race Control 5.4 · weekend and circuit detail */
+/* Race Control 5.5 · weekend and circuit detail */
 :root[data-theme="dark"] body{background-image:radial-gradient(ellipse at 85% 0%,rgba(185,47,57,.075),transparent 27rem)}
 :root[data-theme="dark"] :is(.weekend,.atlas-profile,.atlas-profile+.card){background:linear-gradient(135deg,rgba(140,160,195,.1),transparent 75%),var(--bg-card);border-color:rgba(174,188,211,.18)}
 .weekend .section-head{display:flex;flex-flow:row wrap;align-items:baseline;gap:5px 12px;margin:0 0 8px}
@@ -555,3 +555,35 @@ input::placeholder{color:var(--text-muted);opacity:1}
 .intel-legend b{margin-left:auto;flex:none;font-variant-numeric:tabular-nums}
 .stop-plot .stop-peak{justify-content:flex-start;color:var(--plot-1);font-weight:720;margin-top:6px}
 .plot-data summary:focus-visible{outline-offset:-2px}
+
+/* Global archive search */
+.header-tools{display:flex;gap:7px;align-items:center;flex:none}
+#finder-open{width:44px;padding:0;justify-content:center}
+#finder-open svg{width:20px;height:20px}
+@media(max-width:435px){#btnRefresh span{display:none}#btnRefresh{width:44px;padding:0;justify-content:center}.header-row{gap:6px}}
+body.finder-active{overflow:hidden}
+#finder{color:var(--text);background:var(--bg-card);border:1px solid var(--border-strong);width:min(600px,calc(100% - 20px));max-width:none;border-radius:var(--control-radius);padding:0 16px;box-shadow:0 18px 60px #0004;position:fixed;inset:calc(var(--safe-top) + 4vh) 0 auto;margin:0 auto;max-height:85vh;max-height:calc(92dvh - var(--safe-top) - var(--safe-bottom));z-index:1100}
+#finder:not([open]){display:none}
+#finder[open]{display:flex;flex-direction:column}
+#finder::backdrop{background:#050912ac}
+.finder-head,#finder h3,.finder-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.finder-head{padding-block:7px;flex:none}
+#finder-title{font-size:var(--control-heading);margin:0;letter-spacing:-.02em}
+#finder button{border:0;color:var(--text);font:inherit;background:transparent;min-height:44px;cursor:pointer;border-radius:10px}
+#finder-close{width:44px;display:grid;place-items:center;flex:none;margin-right:-7px}
+#finder-query{background:var(--bg-elevated);color:var(--text);font-size:16px;border-radius:var(--control-button);border:1px solid var(--border-strong);width:100%;padding:12px 10px;min-height:46px;flex:none}
+#finder-results{overflow:auto;overscroll-behavior:contain;margin:8px -6px 0;padding:0 6px 16px;font-size:14px}
+#finder-results p,.finder-count,#finder small{color:var(--text-secondary);font-size:13px;line-height:1.4}
+#finder h3{margin:14px 0 7px;font-size:15px}
+#finder section h3{color:var(--control-ink)}
+#finder .finder-row{width:100%;text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);border-radius:0}
+.finder-row span{min-width:0;overflow-wrap:anywhere}
+.finder-row strong,.finder-row small{display:block}
+.finder-row strong{font-size:15px;line-height:1.3}
+.finder-row svg{color:var(--text-secondary)}
+.finder-examples{display:flex;gap:6px;flex-wrap:wrap}
+#finder .finder-examples button,#finder .finder-more{background:var(--bg-elevated);padding-inline:12px;font-weight:650}
+#finder .finder-more{width:100%;margin-top:8px}
+#finder button:focus-visible{outline-offset:-3px;background:var(--control-tint)}
+@media(hover:hover){#finder button:hover{background:var(--control-tint)}}
+@media(max-width:360px){#finder{padding-inline:12px}#finder-query::placeholder{font-size:13px}}

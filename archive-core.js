@@ -168,5 +168,60 @@
       return [{round,race:r,raceRows,sprint,qualifying,grid,pre,q1,q2}];
     });
   }
-  global.RaceArchive={careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,savedSeasons,saveSeason,removeSeason,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
+  // Search only the compact archive already shipped with the home screen.
+  // Additional spellings are index terms, never used as profile or race data.
+  const lookupTerms={
+    "ayrton-senna":"айртон сенна сенна аиртон","michael-schumacher":"михаэль михаель михаил шумахер міхаель",
+    "ralf-schumacher":"ральф шумахер","mick-schumacher":"мик мік шумахер","alain-prost":"ален прост",
+    "lewis-hamilton":"люис льюис льюїс хэмилтон хемилтон хемілтон гемілтон гамільтон гэмилтон",
+    "max-verstappen":"макс ферстаппен верстаппен ферстапен","jos-verstappen":"йос ферстаппен верстаппен",
+    "charles-leclerc":"шарль леклер леклерк","lando-norris":"ландо норрис норріс","oscar-piastri":"оскар пиастри піастрі",
+    "sebastian-vettel":"себастьян феттель веттель","fernando-alonso":"фернандо алонсо","george-russell":"джордж расселл рассел",
+    "kimi-raikkonen":"кими кімі райкконен ряйкконен райкконен","carlos-sainz":"карлос сайнс сайнз",
+    "sergio-perez":"серхио серхіо перес","niki-lauda":"ники нікі лауда","juan-manuel-fangio":"хуан мануэль мануель фанхио фанхіо",
+    ferrari:"феррари феррарі ферари ферарі скудерия скудерія",mclaren:"макларен макларэн",
+    "red-bull":"ред булл редбулл ред бул редбул",mercedes:"мерседес", "aston-martin":"астон мартин мартін",
+    williams:"уильямс вільямс",alpine:"альпин альпін",sauber:"заубер",haas:"хаас гаас",renault:"рено",
+    lotus:"лотус",benetton:"бенеттон",audi:"ауди ауді",cadillac:"кадиллак каділлак",
+    melbourne:"мельбурн австралия австралія альберт парк",portimao:"портимао портиман портіман алгарве португалия португалія",
+    istanbul:"стамбул турция туреччина",silverstone:"силверстоун сілверстоун британия британія",
+    monza:"монза",bahrain:"бахрайн",catalunya:"барселона испания іспанія"
+  };
+  let lookupIndex;
+  function lookupRow(kind,id,title,sub,terms,extra={}){
+    return {kind,id,title,sub,...extra,label:searchNormalize(title),key:searchNormalize([title,id,sub,terms,lookupTerms[id]].join(" "))};
+  }
+  function archiveIndex(){
+    const rows=[];
+    for(const kind of ["drivers","teams"])for(const [id,p] of Object.entries(data[kind])){
+      rows.push(lookupRow(kind,id,p.name,p.country,[p.full,p.abbr].join(" ")));
+    }
+    const venues=new Map();
+    for(const [id,c] of Object.entries(data.circuits)){
+      const row=lookupRow("circuits",id,c.name,[c.locality,c.country].filter(Boolean).join(" "),circuitTerms[id]);
+      rows.push(row);venues.set(id,row.key);
+    }
+    for(const year of Object.keys(entries).reverse())for(const [round,e] of Object.entries(entries[year])){
+      rows.push(lookupRow("races",year+"-"+round,e.name,year+" · R"+round+" · "+data.circuits[e.circuit].name,
+        [e.official,e.date,venues.get(e.circuit),"гран при прі гп gp"].join(" "),{year,round}));
+    }
+    return rows;
+  }
+  function lookup(query,upcoming=[]){
+    const q=searchNormalize(String(query).slice(0,96));
+    if(!q)return [];
+    const words=q.split(" ");
+    const live=upcoming.map(item=>lookupRow("races",item.id,item.title,item.sub,item.terms,{item}));
+    const hits=[];
+    for(const row of live.concat(lookupIndex??=archiveIndex())){
+      if(!words.every(w=>row.key.includes(w)))continue;
+      const title=row.label;
+      const score=title===q?0:title.startsWith(q)?1:(" "+row.key+" ").includes(" "+q+" ")?2:3;
+      hits.push({row,score:score+(row.kind==="races"?0.5:0)});
+    }
+    // Disambiguate shared surnames by recorded starts.
+    const starts=r=>r.kind==="drivers"?data.drivers[r.id].career?.[0]||0:0;
+    return hits.sort((a,b)=>a.score-b.score||starts(b.row)-starts(a.row)).map(hit=>hit.row);
+  }
+  global.RaceArchive={lookup,careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,savedSeasons,saveSeason,removeSeason,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
 })(window);

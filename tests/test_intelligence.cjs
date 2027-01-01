@@ -53,3 +53,8 @@ const track=C.teamCircuit("ferrari","monza");assert(track.events>65);assert(trac
 const layout=C.teamCircuit("red-bull","bahrain","bahrain-3");assert.equal(layout.events,1);assert.equal(layout.wins,0);assert.equal(C.teamCircuit("racing-point","bahrain","bahrain-3").wins,1);
 const bad=C.teamCircuit("nonexistent","monza");assert.equal(bad.events,0);
 console.log("PASS: "+rounds+" race comparisons; "+standingChecks+" official standing checks; "+Object.values(I).flat().length+" team-event rows; paired timing, career and circuit history");
+
+for(const [query,id] of [["monza","monza"],["Monza 2024","2024-16"],["Сільверстоун 1950","1950-1"],["ферстаппен","max-verstappen"],["Макларен","mclaren"],["Portimão","portimao"]]){
+  assert.equal(A.lookup(query)[0].id,id,query);
+}
+assert.equal(A.lookup("  ...  ").length,0);
