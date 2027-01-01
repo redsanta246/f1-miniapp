@@ -1,4 +1,4 @@
-/* Race Control 4.5 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 4.6 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -315,4 +315,27 @@ button:disabled{cursor:default;opacity:.58}
 @media(max-width:359px){
  .fia-spotlight li{padding:9px;font-size:13px}
  .fia-spotlight .hero-top{flex-wrap:wrap}
+}
+
+/* Paddock directory */
+#panel-paddock>.section-head{display:flex;flex-direction:row;justify-content:space-between;align-items:center}
+#panel-paddock #paddock-year{width:106px;min-height:44px}
+.catalog-tools{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.catalog-tools .watch-input{flex:1 1 140px;min-width:0;margin:0;font-size:16px}
+.catalog-tools .profile-scope{margin:0;min-height:44px;cursor:pointer}
+#paddock-list .catalog-count{font-size:13px;font-weight:650;color:var(--text-secondary);margin:0}
+#paddock-list .person-card{min-width:0;gap:10px;padding:12px;scroll-margin-block:100px}
+#paddock-list .row-title,#paddock-list .row-sub{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#paddock-list .row-title{font-size:16px;font-weight:750}
+#paddock-list .row-sub{font-size:12px;color:var(--text-secondary)}
+#paddock-list .person-monogram{background:var(--bg-elevated);border:1px solid var(--border);border-inline-start:3px solid var(--f1-red-bright);color:var(--text);font-size:14px}
+.catalog-rank{display:block;font-size:11px;line-height:1.5;color:var(--text-secondary);margin-bottom:2px}
+.catalog-empty{padding:22px;text-align:center;border:1px dashed var(--border);border-radius:14px}
+.catalog-empty button{min-height:44px}
+#panel-paddock :is(.person-card,#paddock-search):focus-visible{outline:3px solid var(--f1-red-bright);outline-offset:2px}
+@media(max-width:540px){
+ .catalog-tools{gap:4px}
+ .catalog-tools .watch-input{flex-basis:100%}
+ .catalog-tools{margin-bottom:0}
+ #paddock-list .person-card{padding:10px}
 }
