@@ -38,7 +38,7 @@ function mount(el,race,options){
  if(!C)return ()=>{};
  const year=Number(race.season),canReplay=year>=1996,archive=options.archive;
  let alive=true,controller=null,playTimer=null,model=null,classification=[],pits=[],pitSource="",summaryLoaded=false,summaryError=false,mode="summary",message="",loading=false,progress="",cursor=0,speed=800,ids=[],selected=["",""],exclude=false,metric="time",cachedAt=null,networkResults=false,seenInView=false;
- let io=null;
+ let io=null,pitSort="finish",pitDriver="all";
  const active=()=>alive&&el.isConnected&&options.allowed();
  const label=d=>d?.name||d?.driver||"—";
  const delta=v=>v==null?"—":v===0?"0":(v>0?"+":"−")+Math.abs(v);
@@ -59,27 +59,36 @@ function mount(el,race,options){
  function pitsHtml(){
    if(!summaryLoaded&&!model)return '<p class="watch-note">Загружаем данные пит-стопов…</p>';
    if(!pits.length)return '<p class="watch-note">Нет опубликованных данных пит-стопов для этого этапа.</p>';
-   const max=Math.max(1,...pits.map(p=>p.lap),...classification.map(d=>d.laps||0),...(model?.laps||[]));
-   const groups=new Map();for(const p of pits){if(!groups.has(p.driver))groups.set(p.driver,[]);groups.get(p.driver).push(p)}
-   const order=[...groups.keys()].sort((a,b)=>(metadata(a).finish||99)-(metadata(b).finish||99)||labelDriver(a).localeCompare(labelDriver(b)));
-   return '<div class="section-head"><span class="section-meta">'+pits.length+' · '+esc(pitSource)+'</span><span class="section-meta">'+max+' кр.</span></div><div class="replay-pit-list">'+order.map(driver=>{
-     const pp=groups.get(driver);return '<div class="replay-pit-row"><div class="replay-pit-name"><strong>'+esc(labelDriver(driver))+'</strong><span>'+pp.length+'</span></div><div class="replay-pit-track" aria-hidden="true">'+pp.map(p=>'<i style="left:'+((p.lap-1)/Math.max(1,max-1)*100).toFixed(2)+'%"></i>').join("")+'</div><div class="replay-pit-values">'+pp.map(p=>'<span>'+p.lap+' кр. · '+(p.ms===null?"—":(p.ms/1000).toFixed(3)+" s")+'</span>').join("")+'</div></div>'
-   }).join("")+'</div><p class="watch-note">Точки — круги остановок. Время приведено по источнику; состав шин и фактическое время смены колёс не определяются.</p>';
+   const stats=C.pitStrategy(pits,classification,model),max=stats.maxLap,fastest=stats.fastest;
+   const duration=x=>Number.isFinite(x)?(x/1000).toFixed(3)+" s":"—";
+   const options=[["finish","По финишу"],["stops","По числу остановок"],["best","По минимальной длительности"]];
+   const order=stats.rows.slice().sort((a,b)=>(pitSort==="stops"?b.stops.length-a.stops.length:pitSort==="best"?(a.best??Infinity)-(b.best??Infinity):(a.finish??Infinity)-(b.finish??Infinity))||labelDriver(a.driver).localeCompare(labelDriver(b.driver)));
+   if(pitDriver!=="all"&&!order.some(d=>d.driver===pitDriver))pitDriver="all";
+   const visible=order.filter(d=>pitDriver==="all"||d.driver===pitDriver);
+   return '<div class="section-head"><h4 class="section-title">Стратегия остановок</h4><span class="section-meta">'+esc(pitSource)+'</span></div>'+
+   '<div class="replay-pit-summary"><div><small>Записи остановок</small><strong>'+stats.count+'</strong></div><div><small>Пилоты с записями</small><strong>'+stats.drivers+'</strong></div><div><small>Кругов в данных</small><strong>'+max+'</strong></div><div><small>Минимальная длительность</small><strong>'+duration(fastest?.ms)+'</strong>'+(fastest?'<small>'+esc(labelDriver(fastest.driver))+'</small>':"")+'</div></div>'+
+   '<div class="replay-pit-toolbar"><label>Сортировка<select class="settings-select" data-replay-pit-sort>'+options.map(([k,n])=>'<option value="'+k+'"'+(pitSort===k?" selected":"")+'>'+n+'</option>').join("")+'</select></label><label>Пилот<select class="settings-select" data-replay-pit-driver><option value="all">Все пилоты</option>'+stats.rows.slice().sort((a,b)=>labelDriver(a.driver).localeCompare(labelDriver(b.driver))).map(d=>'<option value="'+esc(d.driver)+'"'+(pitDriver===d.driver?" selected":"")+'>'+esc(labelDriver(d.driver))+'</option>').join("")+'</select></label></div>'+
+   '<div class="replay-pit-axis"><span>0</span><span>'+Math.round(max/2)+' кр.</span><span>'+max+' кр.</span></div><div class="replay-pit-list">'+visible.map(d=>{
+     const pp=d.stops;
+     return '<div class="replay-pit-row"><div class="replay-pit-name"><strong>'+esc(labelDriver(d.driver))+'</strong><span>'+pp.length+' · стоп.</span></div><div class="replay-pit-track" aria-hidden="true">'+d.intervals.map(i=>'<span class="pit-interval" style="left:'+(i.start/max*100).toFixed(2)+'%;width:'+((i.end-i.start)/max*100).toFixed(2)+'%"></span>').join("")+pp.map(p=>'<i style="left:'+(p.lap/max*100).toFixed(2)+'%"></i>').join("")+'</div><div class="replay-pit-values">'+pp.map(p=>'<span>'+p.lap+' кр. · '+duration(p.ms)+'</span>').join("")+'</div>'+
+       '<div class="replay-pit-chips">'+d.intervals.map(i=>'<span><b>'+(i.end-i.start)+'</b> кр. · '+i.start+'–'+i.end+'</span>').join("")+'</div>'+
+       '<p class="replay-pit-total">Длительность записей: '+duration(d.total)+(d.timed!==pp.length?' · неполные данные':'')+'</p></div>'
+   }).join("")+'</div><p class="watch-note">Красные отметки — опубликованные остановки. Серые отрезки показывают интервалы между известными записями, а не подтверждённые отрезки на одном комплекте шин. Составы шин и время работы механиков не определяются. Пилоты без записей не считаются пилотами с нулём остановок.</p>';
  }
  function selectControls(){
    return '<div class="replay-drivers">'+[0,1].map(i=>'<label><span style="color:'+colors[i]+'">'+(i===0?"A":"B")+'</span><select class="settings-select" data-replay-driver="'+i+'" aria-label="'+(i===0?"Первый пилот":"Второй пилот")+'">'+ids.map(d=>'<option value="'+esc(d)+'"'+(selected[i]===d?" selected":"")+'>'+esc(labelDriver(d))+'</option>').join("")+'</select></label>').join("")+'</div>';
  }
  function posHtml(){
    if(!model?.laps.length)return unavailable();
-   const lap=model.laps[cursor],current=[...model.byLap.get(lap).values()].sort((a,b)=>a.position-b.position),max=model.laps[model.laps.length-1];
+   const lap=model.laps[cursor],current=C.lapChanges(model,lap,pits),max=model.laps[model.laps.length-1];
    const all=selected.map(id=>[...(model.byDriver.get(id)?.values()||[])].sort((a,b)=>a.lap-b.lap).map(t=>({lap:t.lap,value:t.position})));
    const yMax=Math.max(5,...Array.from(model.byDriver.values(),g=>Math.max(...Array.from(g.values(),t=>t.position))));
    return '<div class="replay-live"><div><span class="section-meta">Круг</span><strong data-replay-lap-label>'+lap+' / '+max+'</strong></div><div class="replay-live-lead"><span class="section-meta">Лидер по данным круга</span><strong>'+esc(current.find(t=>t.position===1)?labelDriver(current.find(t=>t.position===1).driver):"—")+'</strong></div></div>'+
    '<div class="replay-controls"><button type="button" class="watch-btn" data-replay-action="prev" '+(cursor===0?"disabled":"")+'>‹</button><button type="button" class="hero-action secondary" data-replay-action="play" '+(model.laps.length<=1?"disabled":"")+'>'+(playTimer?"Пауза":"Воспроизвести")+'</button><button type="button" class="watch-btn" data-replay-action="next" '+(cursor===model.laps.length-1?"disabled":"")+'>›</button><select class="settings-select" data-replay-speed aria-label="Скорость воспроизведения">'+[[1600,"0.5×"],[800,"1×"],[400,"2×"],[200,"4×"]].map(([ms,t])=>'<option value="'+ms+'"'+(ms===speed?" selected":"")+'>'+t+'</option>').join("")+'</select></div>'+
    '<input class="replay-range" type="range" min="0" max="'+(model.laps.length-1)+'" value="'+cursor+'" data-replay-range aria-label="Круг гонки">'+
-   '<div class="replay-order">'+current.map(t=>'<div class="replay-order-row"'+(selected.includes(t.driver)?' style="--driver-accent:'+colors[selected.indexOf(t.driver)]+'"':"")+'><b>P'+t.position+'</b><div><strong>'+esc(labelDriver(t.driver))+'</strong><small>'+details(metadata(t.driver))+'</small></div><span>'+C.format(t.ms)+'</span></div>').join("")+'</div>'+
-   '<h4 class="replay-subtitle">Изменение позиций</h4>'+selectControls()+chart(all,{maxLap:max,yMin:1,yMax,kind:"position",selected:lap,caption:"Изменение позиций выбранных пилотов"})+
-   '<p class="watch-note">Позиции при завершении соответствующего круга, не синхронные GPS-координаты. Отсутствующие записи не означают сход.</p>';
+   '<div class="replay-dashboard"><div class="replay-position-panel"><div class="section-head"><h4 class="replay-subtitle">Позиции на круге</h4><span class="section-meta">Δ · к пред. кругу</span></div><div class="replay-order">'+current.map(t=>'<div class="replay-order-row"'+(selected.includes(t.driver)?' style="--driver-accent:'+colors[selected.indexOf(t.driver)]+'"':"")+'><b>P'+t.position+'</b><div><strong>'+esc(labelDriver(t.driver))+'</strong><small>'+details(metadata(t.driver))+(t.pit?' · <span class="replay-pit-tag">PIT</span>':'')+'</small></div><span>'+C.format(t.ms)+'</span><span class="replay-lap-change '+(t.change>0?"replay-gain":t.change<0?"replay-loss":"")+'" aria-label="Изменение позиции к предыдущему кругу">'+esc(delta(t.change))+'</span></div>').join("")+'</div></div>'+
+   '<div class="replay-chart-panel"><h4 class="replay-subtitle">Изменение позиций</h4>'+selectControls()+chart(all,{maxLap:max,yMin:1,yMax,kind:"position",selected:lap,caption:"Изменение позиций выбранных пилотов"})+'</div></div>'+
+   '<p class="watch-note">Позиции при завершении соответствующего круга, не синхронные GPS-координаты. Δ — изменение к предыдущему кругу, не число обгонов. Отсутствующие записи не означают сход.</p>';
  }
  function paceHtml(){
    if(!model?.laps.length)return unavailable();
@@ -106,7 +115,7 @@ function mount(el,race,options){
  function refreshContent(){
    if(!active())return;const target=el.querySelector("[data-replay-content]");if(!target)return;
    const order=target.querySelector(".replay-order"),scroll=order?.scrollTop||0,focus=document.activeElement;
-   const attr=focus&&target.contains(focus)?["data-replay-action","data-replay-driver","data-replay-metric","data-replay-speed","data-replay-exclude","data-replay-range"].find(k=>focus.hasAttribute(k)):null;
+   const attr=focus&&target.contains(focus)?["data-replay-action","data-replay-driver","data-replay-metric","data-replay-speed","data-replay-exclude","data-replay-range","data-replay-pit-sort","data-replay-pit-driver"].find(k=>focus.hasAttribute(k)):null;
    const value=attr?focus.getAttribute(attr):null;
    target.innerHTML=mode==="replay"?posHtml():mode==="pace"?paceHtml():mode==="pits"?pitsHtml():summaryHtml();
    const next=target.querySelector(".replay-order");if(next)next.scrollTop=scroll;
@@ -183,6 +192,8 @@ function mount(el,race,options){
    if(t.matches("[data-replay-driver]")){const i=Number(t.dataset.replayDriver);if(ids.includes(t.value)){if(selected[1-i]===t.value)selected[1-i]=selected[i];selected[i]=t.value;refreshContent()}}
    if(t.matches("[data-replay-speed]")){speed=Number(t.value);if(playTimer)start()}
    if(t.matches("[data-replay-exclude]")){exclude=t.checked;refreshContent()}
+   if(t.matches("[data-replay-pit-sort]")){pitSort=t.value;refreshContent()}
+   if(t.matches("[data-replay-pit-driver]")){pitDriver=t.value;refreshContent()}
  }
  function input(e){
    const t=e.target;if(!t.matches("[data-replay-range]")||!model)return;
