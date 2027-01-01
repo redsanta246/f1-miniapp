@@ -1598,6 +1598,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 .replay-controls{display:grid;grid-template-columns:35px minmax(0,1fr) 35px 58px;gap:5px;margin:10px 0;align-items:stretch}.replay-controls button,.replay-controls select{min-width:0;width:100%;padding:8px 4px;font-size:12px;min-height:39px}.replay-range{width:100%;accent-color:#eb3048;margin:3px 0 12px;display:block}.replay-order{max-height:350px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:12px}.replay-order-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px;align-items:center;padding:9px;border-bottom:1px solid var(--border);border-left:3px solid var(--driver-accent,transparent);font-variant-numeric:tabular-nums}.replay-order-row:last-child{border-bottom:0}.replay-order-row>b{font-size:12px;color:var(--driver-accent,var(--text-muted))}.replay-order-row>span{font-size:11px;white-space:nowrap}.replay-subtitle{margin:17px 0 9px;font-size:14px}.replay-drivers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0}.replay-drivers label{display:flex;min-width:0;align-items:center;gap:5px;font-weight:800}.replay-drivers select{width:100%;min-width:0;font-size:12px;padding:8px 3px}.replay-chart{display:block;width:100%;height:auto;margin:8px 0 2px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:visible}.replay-chart text{font-size:9px;fill:var(--text-muted);font-variant-numeric:tabular-nums}.replay-grid{stroke:var(--border-strong);stroke-width:.65}.replay-cursor{stroke:var(--text-muted);stroke-width:1;stroke-dasharray:3 3}.replay-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.replay-metrics>div{border:1px solid var(--border);border-top:3px solid var(--driver-accent);border-radius:12px;padding:9px;display:grid;gap:4px;min-width:0}.replay-metrics span{font-size:12px;font-weight:700;overflow-wrap:anywhere}.replay-metrics small{color:var(--text-muted);font-size:10px}.replay-metrics strong{font-size:17px;font-variant-numeric:tabular-nums}.replay-metrics b{font-size:14px;font-variant-numeric:tabular-nums}.replay-metric-toggle{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}.replay-check{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.35;color:var(--text-muted)}.replay-check input{accent-color:#eb3048;width:18px;height:18px;flex:none}
 .replay-pit-list{display:grid;gap:11px}.replay-pit-row{border-bottom:1px solid var(--border);padding-bottom:10px}.replay-pit-name{display:flex;justify-content:space-between;gap:8px;font-size:12px}.replay-pit-name span{color:var(--text-muted)}.replay-pit-track{height:6px;border-radius:6px;background:var(--border-strong);margin:11px 5px 8px;position:relative}.replay-pit-track i{position:absolute;width:10px;height:10px;top:-2px;border-radius:50%;transform:translateX(-50%);background:var(--f1-red-bright);box-shadow:0 0 0 2px var(--bg-card)}.replay-pit-values{display:flex;flex-wrap:wrap;gap:5px}.replay-pit-values span{font-size:10px;color:var(--text-muted);padding:4px 6px;background:var(--bg);border-radius:5px;white-space:nowrap}
 @media(min-width:620px){.replay-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.replay-order{max-height:460px}}
+/* 3.8 — analytics studio, favorite library and offline manager */
+.intel-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 13px}.intel-tabs .filter-btn{white-space:normal;min-height:42px;line-height:1.2;padding:7px 5px}.intel-tabs .filter-btn:last-child{grid-column:1/-1}.intel-tabs .filter-btn[aria-pressed=true]{border-color:var(--f1-red-bright);background:rgba(230,46,66,.13);color:var(--text)}.intel-section{min-width:0;overflow:hidden}.intel-field{display:grid;gap:5px;min-width:0;margin:9px 0}.intel-field>span{font-size:11px;color:var(--text-muted);font-weight:650}.intel-field select,.intel-field input{min-width:0;width:100%;font-size:13px}.intel-two,.intel-race-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.intel-race-pick{border:1px solid var(--border);border-radius:12px;padding:8px;min-width:0}.intel-race-pick select{font-size:12px;padding-left:5px}.intel-side{font-size:16px;font-weight:850}.intel-a{color:#ef4056}.intel-b{color:#36c8e7}.intel-match-header{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 13px}.intel-match-header>div{min-width:0;background:var(--bg);border:1px solid var(--border);border-top:3px solid currentColor;border-radius:11px;padding:10px 8px;font-size:11px;line-height:1.35}.intel-match-header button{display:block;text-align:left;white-space:normal;font-size:13px;line-height:1.3;overflow-wrap:anywhere}.intel-compare-row{padding:11px 0;border-top:1px solid var(--border)}.intel-compare-row>span{font-size:11px;color:var(--text-muted);display:block;text-align:center;margin-bottom:5px}.intel-compare-row>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}.intel-compare-row strong{font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.intel-compare-row strong:first-child{border-right:1px solid var(--border)}.intel-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}.intel-stat{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 9px;min-width:0;display:grid;gap:6px}.intel-stat small{font-size:10px;color:var(--text-muted);line-height:1.35}.intel-stat strong{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.intel-line{display:grid;grid-template-columns:minmax(0,1fr) 59px 59px;gap:5px;align-items:center;border-top:1px solid var(--border);padding:9px 0;font-size:12px;text-align:center;font-variant-numeric:tabular-nums}.intel-line.intel-four{grid-template-columns:minmax(0,1fr) 58px 58px 52px;font-size:11px}.intel-line>:first-child{text-align:left;min-width:0;overflow-wrap:anywhere}.intel-line strong{font-size:12px}.intel-line .profile-link{font-size:12px;white-space:normal;overflow-wrap:anywhere}.intel-head{color:var(--text-muted);font-size:9px!important;border:0;padding:10px 0 6px}.intel-chart{background:var(--bg);border:1px solid var(--border);border-radius:12px;width:100%;height:auto;display:block;margin:10px 0}.intel-chart text{font-size:9px;fill:var(--text-muted);font-variant-numeric:tabular-nums}.intel-grid{stroke:var(--border-strong);stroke-width:.65}.intel-cursor{stroke:var(--text-muted);stroke-width:1;stroke-dasharray:4 3}.intel-legend{display:flex;flex-wrap:wrap;gap:9px 12px;font-size:10px;color:var(--text-muted);margin:8px 0}.intel-legend span{display:flex;align-items:center;gap:5px}.intel-legend i{width:8px;height:8px;border-radius:50%;flex:none}.intel-leader{background:linear-gradient(135deg,rgba(226,43,63,.13),transparent);border:1px solid var(--border-strong);border-radius:12px;padding:11px;margin:10px 0;display:grid;gap:5px}.intel-leader>span{font-size:11px;color:var(--text-muted)}.intel-leader>b{color:var(--f1-red-bright);font-size:15px}.intel-picks{border:1px solid var(--border);border-radius:12px;padding:8px 10px;margin:9px 0}.intel-picks summary{cursor:pointer;font-size:13px;font-weight:700}.intel-pick-list{display:grid;gap:7px;max-height:230px;overflow-y:auto;margin-top:12px}.intel-pick-list label{display:flex;align-items:center;gap:8px;font-size:12px;min-height:27px}.intel-pick-list input{width:18px;height:18px;accent-color:#e52d43;flex:none}.intel-duel{padding:10px 0;border-top:1px solid var(--border)}.intel-duel-title,.intel-duel-score{display:flex;justify-content:space-between;align-items:center;gap:8px}.intel-duel-title strong{font-size:13px}.intel-duel-title small,.intel-duel-score span{font-size:10px;color:var(--text-muted)}.intel-duel-score b{font-size:22px}.intel-duel-score{margin:8px 0 4px}.intel-duel-bar{height:7px;background:var(--border);border-radius:7px;overflow:hidden;display:flex}.intel-quick{width:100%;min-height:40px;margin:6px 0;font-size:13px}.intel-favorite-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--border)}.intel-favorite-card>div{display:grid;min-width:0;gap:4px}.intel-favorite-card button:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}.intel-favorite-card small{color:var(--text-muted);font-size:10px}.intel-feed-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.intel-feed-tabs button{flex:1 1 40%;min-width:0;white-space:normal}.offline-actions{display:grid;grid-template-columns:95px minmax(0,1fr);gap:7px;margin:10px 0;align-items:center}.offline-actions select,.offline-actions button{width:100%;min-width:0;font-size:12px}.offline-list{max-height:240px;overflow:auto}.offline-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--border)}
+@media(min-width:650px){.intel-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.intel-tabs .filter-btn:last-child{grid-column:auto}.intel-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1652,7 +1655,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <div class="about-list">
             <div class="about-item">
               <div class="about-label">Источник данных</div>
-              <div class="about-value"><b>Race Control 3.7</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
+              <div class="about-value"><b>Race Control 3.8</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
             </div>
             <div class="about-item">
               <div class="about-label">Часовой пояс</div>
@@ -1718,14 +1721,18 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
   <script src="archive-tracks.js"></script>
   <script src="archive-data.js"></script>
   <script src="paddock-data.js?v=3.5"></script>
-  <script src="archive-core.js?v=3.4"></script>
+  <script src="archive-core.js?v=3.8"></script>
   <script src="analytics-data.js?v=3.5"></script>
   <script src="analytics-core.js?v=3.5"></script>
-  <script src="locales.js?v=3.7"></script>
+  <script src="locales.js?v=3.8"></script>
   <script src="locale-core.js"></script>
   <script src="profile-sync.js?v=3.6"></script>
   <script src="replay-core.js?v=3.7"></script>
   <script src="replay-ui.js?v=3.7"></script>
+  <script src="intelligence-data.js?v=3.8"></script>
+  <script src="intelligence-core.js?v=3.8"></script>
+  <script src="intelligence-ui.js?v=3.8"></script>
+  <script src="offline.js?v=3.8"></script>
   <script>
     (function () {
       "use strict";
@@ -1952,12 +1959,13 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           '<div class="settings-item"><label for="haptic-select">Виброотклик Telegram</label><select id="haptic-select" class="settings-select"><option value="on">Включён</option><option value="off">Выключен</option></select></div>'+
           '<div class="settings-item"><label for="spoiler-select">Режим без спойлеров</label><select id="spoiler-select" class="settings-select"><option value="off">Показывать результаты</option><option value="on">Скрывать до нажатия</option></select><p class="watch-note">Подиум, классификация и зачёты не раскроют победителя случайно.</p></div>'+
           '<div class="settings-item"><div id="bot-health" class="bot-health" aria-live="polite"><div class="bot-health-head"><span class="bot-health-dot" aria-hidden="true"></span><span data-bot-health-label>Проверяем подключение…</span></div><p class="watch-note" data-bot-health-detail></p><button type="button" class="watch-btn" data-bot-health-refresh>Проверить подключение</button></div>'+reminderLink()+'<p class="watch-note">Откройте бота и отправьте /subscribe. Подписка действует только после подтверждения ботом.</p><p class="watch-note">/status — настройки напоминаний · /stop — отключить</p></div>'+
+          '<div class="settings-item account-panel"><div id="offline-slot"></div></div>'+
           '<div class="settings-item"><button class="watch-btn" data-clear-cache type="button">Очистить кэш спортивных данных</button><p class="watch-note">Ваши ссылки на трансляции и настройки сохранятся.</p></div>';
         el.querySelector("#language-select").value=["ru","uk","en"].includes(prefs.language)?prefs.language:"ru";
         el.querySelector("#theme-select").value=["auto","light","dark"].includes(prefs.theme)?prefs.theme:"auto";
         el.querySelector("#haptic-select").value=prefs.haptics?"on":"off";
         el.querySelector("#spoiler-select").value=prefs.spoilers?"on":"off";
-        paintBotHealth();paintAccount();
+        paintBotHealth();paintAccount();window.RCOffline?.render(document.getElementById("offline-slot"),A,archiveYears);
       }
       const inflight=new Map();
       const DATA_TTL=5*60*1000;
@@ -2550,7 +2558,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           const color=getTeamColor(cons.constructorId);
           return '<div class="standing-row'+(pos<=3?' pos-'+pos:'')+'"><div class="pos-pill">'+pos+'</div><div class="team-stripe" style="background:'+color+'"></div><div class="row-main"><div class="row-title">'+profileLink(isDriver?driver:cons,isDriver?"drivers":"teams",name,season)+'</div><div class="row-sub">'+escapeHtml([isDriver?cons.name:null,item.wins!=null?"Побед: "+item.wins:null,i>0?"−"+Math.round(gap*100)/100+" от лидера":null].filter(Boolean).join(" · "))+'</div><div class="points-progress"><i style="width:'+pct+'%;background:'+color+'"></i></div></div><div class="pts-badge">'+escapeHtml(item.points??"0")+'<span class="pts-unit">очк.</span></div></div>';
         }).join("");
-        panels.standings.innerHTML=dataNote([data.driverRecord,data.constructorRecord])+'<div class="section-head"><h2 class="section-title">Чемпионат</h2><select class="settings-select" id="standings-year" aria-label="Сезон" style="width:auto;height:42px">'+seasonOptions(state.standingsYear)+'</select></div><div class="filter-row standings-switch">'+[["drivers","Пилоты · "+drivers.length],["teams","Команды · "+teams.length]].map(([v,label])=>'<button class="filter-btn'+(v===state.standingsMode?' active':'')+'" data-standing-mode="'+v+'" type="button" aria-pressed="'+(v===state.standingsMode)+'">'+label+'</button>').join("")+'</div><div class="card"><div class="section-head"><h3 class="section-title">'+(isDriver?"Личный зачёт":"Кубок конструкторов")+'</h3><span class="section-meta">'+escapeHtml(season)+(list.round?' · после R'+escapeHtml(list.round):'')+'</span></div>'+
+        panels.standings.innerHTML=dataNote([data.driverRecord,data.constructorRecord])+'<div class="section-head"><h2 class="section-title">Чемпионат</h2><select class="settings-select" id="standings-year" aria-label="Сезон" style="width:auto;height:42px">'+seasonOptions(state.standingsYear)+'</select></div><div class="filter-row standings-switch">'+[["drivers","Пилоты · "+drivers.length],["teams","Команды · "+teams.length]].map(([v,label])=>'<button class="filter-btn'+(v===state.standingsMode?' active':'')+'" data-standing-mode="'+v+'" type="button" aria-pressed="'+(v===state.standingsMode)+'">'+label+'</button>').join("")+'</div>'+(A?.hasYear(state.standingsYear)?'<button class="watch-btn intel-quick" type="button" data-intel-open="champ" data-year="'+state.standingsYear+'" data-kind="'+state.standingsMode+'">График чемпионата</button>':"")+'<div class="card"><div class="section-head"><h3 class="section-title">'+(isDriver?"Личный зачёт":"Кубок конструкторов")+'</h3><span class="section-meta">'+escapeHtml(season)+(list.round?' · после R'+escapeHtml(list.round):'')+'</span></div>'+
           (items.length&&spoilersHidden('standings:'+state.standingsYear)?spoilerCard('standings:'+state.standingsYear,'Зачёт скрыт'):items.length?'<div class="standings-list">'+rows+'</div>':'<div class="future-notice">'+((isDriver?data.driverError:data.constructorError)?"Не удалось загрузить зачёт. Нажмите «Обновить».":"Зачёт ещё не сформирован или отсутствует в источнике.")+'</div>')+'</div>';
       }
 
@@ -4586,7 +4594,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             '</div>' +
           '</div>' +
 
-          favoriteButton(race) + (past?'<button type="button" class="hero-action secondary replay-quick" data-race-analysis-jump>'+(Number(race.season)>=1996?"Анализ гонки · Race Replay":"Анализ гонки")+' <span aria-hidden="true">↓</span></button>':"") + renderSessions(race) + renderWatch(race) +
+          favoriteButton(race) + (past&&A?.event(race)?'<button type="button" class="watch-btn intel-quick" data-intel-open="race" data-year="'+h(race.season)+'" data-round="'+h(race.round)+'">Сравнить с другой гонкой</button>':"") + (past?'<button type="button" class="hero-action secondary replay-quick" data-race-analysis-jump>'+(Number(race.season)>=1996?"Анализ гонки · Race Replay":"Анализ гонки")+' <span aria-hidden="true">↓</span></button>':"") + renderSessions(race) + renderWatch(race) +
           '<div id="detail-wiki-slot">' + renderWikiSectionHtml(race, wikiState) + '</div>' +
           '<div id="detail-results-slot">' + renderDetailResultsHtml(race, resultsState, wikiState.data) + '</div>' +
           (A?.event(race)?'<section id="archive-race-extra"></section>':sessionResultsCard(race)) +
@@ -4672,12 +4680,12 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           panels[key].classList.toggle("is-active", key === state.activeTab);
         });
         if (state.activeTab === "next" && state.cache.next) renderNextPanel(state.cache.next);
-        if (state.activeTab === "paddock" && paddock.mode === "circuits") renderPaddock();
+        if (state.activeTab === "paddock" && ["circuits","studio","feed"].includes(paddock.mode)) renderPaddock();
         window.scrollTo(0, state.calendarScrollY || 0);
       }
 
       async function openRaceDetail(race, force) {
-        destroyRaceReplay();
+        destroyIntel();destroyRaceReplay();
         if (!race) return;
         if(A)race=A.enrich(race);
 
@@ -4827,7 +4835,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
 
       function switchTab(tabName) {
-        destroyRaceReplay();
+        destroyIntel();destroyRaceReplay();
         haptic();
         if (state.detailRace && history.state && history.state.f1Detail) history.replaceState(null, "", location.href);
         if (tabName !== "next") {
@@ -5021,6 +5029,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       const follow=new Set((Array.isArray(readObject(profilePrefsKey))?readObject(profilePrefsKey):[]).filter(x=>typeof x==="string"));
       const archiveYears=Object.keys(A?.data.events||{}).map(Number).sort((a,b)=>b-a);
       const paddock={year:archiveYears[0]||appYear,mode:"drivers",q:"",profile:null,data:null,req:0,compare:[],all:false,limit:40};
+      let intelCleanup=null;
+      function destroyIntel(){if(intelCleanup){intelCleanup();intelCleanup=null}}
+      const openIntel=(mode,params={})=>{window.RCIntelUI?.setTarget(mode,params);paddock.mode="studio";paddock.profile=null;switchTab("paddock")};
       function saveFollow(kind,id){const key=kind+":"+id;if(follow.has(key))follow.delete(key);else follow.add(key);storeValue(profilePrefsKey,JSON.stringify([...follow]));scheduleProfileSync();}
       // Personal profile is opt-in. Keep the signed Telegram launch payload in memory only.
       const PS=window.RCProfileSync,syncKey=PREFIX+"sync_meta";
@@ -5152,17 +5163,17 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return '<select id="paddock-year" class="settings-select" aria-label="Сезон Паддока">'+archiveYears.map(y=>'<option value="'+y+'"'+(y===paddock.year?' selected':'')+'>'+y+'</option>').join("")+'</select>';
       }
       function paddockHead(){
-        const modeLabels={drivers:"Пилоты",teams:"Команды",cars:"Болиды",compare:"Сравнение",feed:"Мои",circuits:"Трассы"};
-        return '<div class="section-head"><h2 class="section-title">Паддок</h2>'+(paddock.mode==="circuits"?'':seasonSelect())+'</div><div class="filter-row paddock-tabs">'+Object.entries(modeLabels).map(([v,label])=>'<button type="button" class="filter-btn'+(paddock.mode===v?' active':'')+'" aria-pressed="'+(paddock.mode===v)+'" data-paddock-mode="'+v+'">'+label+'</button>').join("")+'</div>';
+        const modeLabels={drivers:"Пилоты",teams:"Команды",cars:"Болиды",compare:"Сравнение",studio:"Аналитика",feed:"Мои",circuits:"Трассы"};
+        return '<div class="section-head"><h2 class="section-title">Паддок</h2>'+(["circuits","studio"].includes(paddock.mode)?'':seasonSelect())+'</div><div class="filter-row paddock-tabs">'+Object.entries(modeLabels).map(([v,label])=>'<button type="button" class="filter-btn'+(paddock.mode===v?' active':'')+'" aria-pressed="'+(paddock.mode===v)+'" data-paddock-mode="'+v+'">'+label+'</button>').join("")+'</div>';
       }
       async function loadPaddock(force=false){
         if(!A||!archiveYears.length||(paddock.mode==="circuits"&&!A.circuitCatalog)){panels.paddock.innerHTML='<div class="state-card">Архив не загрузился.</div>';return}
-        if(paddock.mode==="circuits"){paddock.req++;renderPaddock();return}
+        if(["circuits","studio"].includes(paddock.mode)){paddock.req++;renderPaddock();return}
         if(paddock.data&&paddock.dataYear===paddock.year&&!force){renderPaddock();return}
         const req=++paddock.req,year=paddock.year;
         panels.paddock.innerHTML=paddockHead()+'<div class="state-card"><div class="spinner"></div><div class="state-title">Загрузка сезона…</div></div>';
         try{const d=await A.season(year);if(req!==paddock.req)return;paddock.data=d;paddock.dataYear=year;if(state.activeTab==="paddock"&&!state.detailRace)renderPaddock()}
-        catch(_){if(req===paddock.req)panels.paddock.innerHTML=paddockHead()+'<div class="state-card"><p>Архив сезона недоступен.</p><button class="watch-btn" data-paddock-retry>Повторить</button></div>'}
+        catch(_){if(req===paddock.req&&paddock.mode==="feed"){renderPaddock();return}if(req===paddock.req)panels.paddock.innerHTML=paddockHead()+'<div class="state-card"><p>Архив сезона недоступен.</p><button class="watch-btn" data-paddock-retry>Повторить</button></div>'}
       }
       function paddockList(kind){
         if(kind==="cars")return carList();
@@ -5233,7 +5244,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const p=A.profile(id,kind),stats=X?.seasonValues(paddock.data,kind,id)||paddock.data?.[kind]?.[id];if(!p)return "";
         const isDriver=kind==="drivers",saved=follow.has(kind+":"+id),cars=isDriver?[]:A.carCatalog({year:paddock.year,team:id});
         const related=isDriver?Object.entries(paddock.data.lineups||{}).filter(([,v])=>v.includes(id)).map(([k])=>profileLink(k,"teams",A.profile(k,"teams")?.name,paddock.year)): (paddock.data.lineups?.[id]||[]).map(k=>profileLink(k,"drivers",A.profile(k)?.name,paddock.year));
-        return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual" id="profile-image"><div class="profile-initials">'+h(isDriver?p.abbr||p.name.slice(0,3):p.name.slice(0,2).toUpperCase())+'</div></div><h2 class="hero-title">'+h(p.name)+'</h2><p class="row-sub">'+h([p.country,isDriver&&p.birth?p.birth:null,isDriver&&p.number?"#"+p.number:null].filter(Boolean).join(" · "))+'</p><button type="button" class="favorite-btn'+(saved?' saved':'')+'" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-pressed="'+saved+'">'+(saved?"★ В избранном":"☆ В избранное")+'</button>'+(stats?'<button type="button" class="watch-btn profile-compare" data-profile-compare="'+h(id)+'" data-kind="'+kind+'">Сравнить с другим участником</button>':"")+'</div>'+
+        return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual" id="profile-image"><div class="profile-initials">'+h(isDriver?p.abbr||p.name.slice(0,3):p.name.slice(0,2).toUpperCase())+'</div></div><h2 class="hero-title">'+h(p.name)+'</h2><p class="row-sub">'+h([p.country,isDriver&&p.birth?p.birth:null,isDriver&&p.number?"#"+p.number:null].filter(Boolean).join(" · "))+'</p><button type="button" class="favorite-btn'+(saved?' saved':'')+'" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-pressed="'+saved+'">'+(saved?"★ В избранном":"☆ В избранное")+'</button>'+(stats?'<button type="button" class="watch-btn profile-compare" data-profile-compare="'+h(id)+'" data-kind="'+kind+'">Сравнить с другим участником</button>':"")+'<button class="watch-btn intel-quick" type="button" data-intel-open="career" data-kind="'+kind+'" data-intel-id="'+h(id)+'">Графики карьеры</button>'+(!isDriver?'<button class="watch-btn intel-quick" type="button" data-intel-open="track" data-intel-id="'+h(id)+'">История на трассах</button>':"")+'</div>'+
           '<div class="card"><div class="section-head"><h3 class="section-title">Сезон '+paddock.year+'</h3></div>'+(stats?statGrid(seasonLabels.map((x,i)=>[x,stats[i]])):'<p class="watch-note">Нет выступлений в этом сезоне.</p>')+
           (related.length?'<h4 class="sub-heading">'+(isDriver?"Команды":"Пилоты")+'</h4><div class="related-links">'+related.join("")+'</div>':"")+'</div>'+
           (!isDriver&&cars.length?'<div class="card"><h3 class="section-title">Болиды сезона</h3><div class="car-list">'+cars.map(c=>'<div class="car-row">'+carLink(c,paddock.year)+'<span aria-hidden="true">›</span></div>').join("")+'</div></div>':"")+
@@ -5349,7 +5360,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const rows=X.compare(paddock.data,paddock.year,kind,ids,team),names=ids.map(id=>A.profile(id,kind).name);
         const header='<div class="card"><h3 class="section-title">'+(mates?"Сравнение напарников":kind==="teams"?"Сравнение конструкторов":"Сравнение пилотов")+'</h3>'+controls+'<div class="analytics-profile-pair">'+ids.map((id,i)=>profileLink(id,kind,names[i],paddock.year)).join("")+'</div></div>';
         const totals=mates?"":'<div class="card"><h3 class="section-title">Итоги сезона</h3><div class="compare-table">'+seasonLabels.map((l,i)=>'<div><span>'+h(l)+'</span><strong>'+h(X.seasonValues(paddock.data,kind,ids[0])?.[i]??"—")+'</strong><strong>'+h(X.seasonValues(paddock.data,kind,ids[1])?.[i]??"—")+'</strong></div>').join("")+'</div></div>';
-        return tabs+header+'<div class="card"><h3 class="section-title">Динамика по этапам</h3><p class="watch-note">'+(mates?"Позиции только за выбранного конструктора.":"Очки и места в зачёте — официальные значения после этапа; позиции сессий — из классификаций.")+'</p>'+analyticsChart(rows,ids,kind,analytics.chart)+(kind==="teams"?'<p class="watch-note">При нескольких исторических зачётных записях конструктора показана лучшая запись, без сложения очков.</p>':'')+'</div>'+duelCard(rows,kind,ids)+totals;
+        return tabs+header+(mates?'<button class="watch-btn intel-quick" type="button" data-intel-open="mates" data-year="'+paddock.year+'" data-intel-id="'+h(team)+'">Расширенная дуэль напарников</button>':"")+'<div class="card"><h3 class="section-title">Динамика по этапам</h3><p class="watch-note">'+(mates?"Позиции только за выбранного конструктора.":"Очки и места в зачёте — официальные значения после этапа; позиции сессий — из классификаций.")+'</p>'+analyticsChart(rows,ids,kind,analytics.chart)+(kind==="teams"?'<p class="watch-note">При нескольких исторических зачётных записях конструктора показана лучшая запись, без сложения очков.</p>':'')+'</div>'+duelCard(rows,kind,ids)+totals;
       }
       const circuitAnalytics={scope:"layout",kind:"drivers",metric:"wins"};
       function circuitAnalyticsPanel(c,active){
@@ -5366,17 +5377,30 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const c=A.circuitHistory(atlas.circuit),active=c?.layouts.find(x=>x.id===atlas.layout),slot=document.getElementById("atlas-analytics");
         if(c&&active&&slot)slot.innerHTML=circuitAnalyticsPanel(c,active);
       }
+      let feedFilter="all";
       function feedView(){
         const follows=[...follow].map(k=>k.split(":")).filter(([kind,id])=>A.profile(id,kind));
-        if(!follows.length)return '<div class="card"><h3 class="section-title">Мои пилоты и команды</h3><p class="watch-note">Откройте профиль и добавьте его в избранное.</p></div>';
-        const list=follows.map(([kind,id])=>'<div class="related-row">'+profileLink(id,kind,A.profile(id,kind).name,paddock.year)+'<button class="small-action" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-label="Убрать из избранного">★</button></div>').join("");
-        const result=[];
-        for(const n of Object.keys(paddock.data.rounds).map(Number).sort((a,b)=>b-a)){
-          const r=A.race(paddock.year,n);if(!r)continue;
-          const matches=(paddock.data.rounds[n].race||[]).map(row=>A.decode("race",row)).filter(a=>follow.has("drivers:"+a.driverId)||follow.has("teams:"+a.constructorId));
-          if(matches.length)result.push('<div class="feed-card"><button class="profile-link" data-archive-open-round="'+n+'" data-archive-open-year="'+paddock.year+'">R'+n+' · '+h(r.raceName)+'</button>'+matches.map(a=>'<div class="feed-row"><span>'+h(A.profile(a.driverId)?.name||a.driverId)+'</span><strong>'+h(a.positionText)+" · "+h(a.points??"—")+' очк.</strong></div>').join("")+'</div>');
+        const raceKeys=[...favorites].sort((a,b)=>{const [ay,ar]=a.split(":").map(Number),[by,br]=b.split(":").map(Number);return by-ay||br-ar});
+        const filters=[["all","Всё"],["races","Гран-при"],["people","Пилоты и команды"],["results","Лента результатов"]];
+        const head='<div class="card"><h3 class="section-title">Моё избранное</h3>'+statGrid([["Гран-при",raceKeys.length],["Пилоты и команды",follows.length]])+'<div class="intel-feed-tabs">'+filters.map(([id,label])=>'<button type="button" class="filter-btn'+(feedFilter===id?' active':'')+'" data-feed-filter="'+id+'" aria-pressed="'+(feedFilter===id)+'">'+label+'</button>').join("")+'</div></div>';
+        const raceList='<div class="card"><h3 class="section-title">Избранные Гран-при</h3>'+(raceKeys.length?raceKeys.map(key=>{const [year,round]=key.split(":"),r=A.race(year,round)||rememberRace.get(key);return '<div class="intel-favorite-card"><div><button class="profile-link" data-feed-open="'+h(key)+'">'+h(r?.raceName||"Гран-при · R"+round)+'</button><small>'+h(year+" · R"+round+(r?.date?" · "+r.date:""))+'</small></div><button type="button" class="small-action" data-feed-remove="'+h(key)+'" aria-label="Убрать Гран-при из избранного">★</button></div>'}).join(""):'<p class="watch-note">Добавляйте Гран-при в календаре или на странице гонки.</p>')+'</div>';
+        const people='<div class="card"><h3 class="section-title">Мои пилоты и команды</h3>'+(follows.length?follows.map(([kind,id])=>{const y=A.careerHistory(id,kind).at(-1)?.[0]||paddock.year;return '<div class="intel-favorite-card"><div>'+profileLink(id,kind,A.profile(id,kind).name,y)+'<small>'+h(kind==="teams"?"Конструктор":"Пилот")+' · '+h(y)+'</small></div><button class="small-action" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-label="Убрать из избранного">★</button></div>'}).join(""):'<p class="watch-note">Откройте профиль и добавьте его в избранное.</p>')+'</div>';
+        let results='';
+        if(feedFilter==="all"||feedFilter==="results"){
+          if(!follows.length)results='<div class="card"><h3 class="section-title">Лента результатов</h3><p class="watch-note">Добавьте любимого пилота или команду.</p></div>';
+          else if(spoilersHidden("paddock:"+paddock.year))results=spoilerCard("paddock:"+paddock.year,"Лента результатов скрыта");
+          else if(!paddock.data||paddock.dataYear!==paddock.year)results='<div class="card"><h3 class="section-title">Лента результатов</h3><p class="watch-note">Сезон временно недоступен. Избранное остаётся на устройстве.</p><button class="watch-btn" data-paddock-retry>Повторить</button></div>';
+          else {
+            const list=[];
+            for(const n of Object.keys(paddock.data.rounds).map(Number).sort((a,b)=>b-a)){
+              const r=A.race(paddock.year,n);if(!r)continue;
+              const matches=(paddock.data.rounds[n].race||[]).map(row=>A.decode("race",row)).filter(a=>follow.has("drivers:"+a.driverId)||follow.has("teams:"+a.constructorId));
+              if(matches.length)list.push('<div class="feed-card"><button class="profile-link" data-archive-open-round="'+n+'" data-archive-open-year="'+paddock.year+'">R'+n+' · '+h(r.raceName)+'</button>'+matches.map(a=>'<div class="feed-row"><span>'+h(A.profile(a.driverId)?.name||a.driverId)+'<small>'+h(A.profile(a.constructorId,"teams")?.name||"")+'</small></span><strong>'+h(a.positionText)+" · "+h(a.points??"—")+' очк.</strong></div>').join("")+'</div>');
+            }
+            results='<div class="card"><h3 class="section-title">Лента результатов · '+paddock.year+'</h3>'+(list.join("")||'<p class="watch-note">В этом сезоне выступлений нет.</p>')+'</div>';
+          }
         }
-        return '<div class="card"><h3 class="section-title">Мои пилоты и команды</h3>'+list+'</div><div class="card"><h3 class="section-title">Результаты сезона '+paddock.year+'</h3>'+(result.join("")||'<p class="watch-note">В этом сезоне выступлений нет.</p>')+'</div>';
+        return head+(["all","races"].includes(feedFilter)?raceList:"")+(["all","people"].includes(feedFilter)?people:"")+results;
       }
       const atlas={query:"",year:"all",sort:"events",multi:false,limit:18,circuit:null,layout:null,compare:null,event:null};
       const atlasPageSize=18;
@@ -5434,7 +5458,13 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
       function renderPaddock(){
         if(state.activeTab!=="paddock"||state.detailRace)return;
-        destroyCircuitMapAnimation();
+        destroyIntel();destroyCircuitMapAnimation();
+        if(paddock.mode==="studio"){
+          panels.paddock.innerHTML=paddockHead()+'<section id="intel-slot"></section>';
+          intelCleanup=window.RCIntelUI?.mount(document.getElementById("intel-slot"),{active:()=>state.activeTab==="paddock"&&!state.detailRace&&paddock.mode==="studio",hidden:spoilersHidden,spoiler:spoilerCard});
+          return;
+        }
+        if(paddock.mode==="feed"){panels.paddock.innerHTML=paddockHead()+feedView();return}
         if(paddock.mode==="circuits"){renderAtlas();return}
         const panel=panels.paddock;if(!paddock.data||paddock.dataYear!==paddock.year)return;
         if(spoilersHidden("paddock:"+paddock.year)){panel.innerHTML=paddockHead()+spoilerCard("paddock:"+paddock.year,"Статистика сезона скрыта");return}
@@ -5465,6 +5495,13 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       });
       document.addEventListener("input",e=>{if(e.target.id==="atlas-query"){atlas.query=e.target.value;atlas.limit=atlasPageSize;renderAtlasList();return}if(e.target.id==="paddock-search"){paddock.q=e.target.value;paddock.limit=40;const list=document.getElementById("paddock-list");if(list)list.innerHTML=paddockList(paddock.mode)}});
       document.addEventListener("click",e=>{
+        const intel=e.target.closest("[data-intel-open]");if(intel){openIntel(intel.dataset.intelOpen,{year:intel.dataset.year,round:intel.dataset.round,kind:intel.dataset.kind,id:intel.dataset.intelId});return}
+        const feed=e.target.closest("[data-feed-filter],[data-feed-remove],[data-feed-open]");if(feed){
+          if(feed.hasAttribute("data-feed-filter")){feedFilter=feed.dataset.feedFilter;renderPaddock()}
+          else if(feed.hasAttribute("data-feed-remove")){if(favorites.has(feed.dataset.feedRemove))toggleFavorite(feed.dataset.feedRemove);renderPaddock()}
+          else {const key=feed.dataset.feedOpen,[year,round]=key.split(":");const r=A.race(year,round)||rememberRace.get(key);if(r){remember([r]);openRaceDetail(r,false)}else{state.calendarYear=Number(year);state.calendarFilter="favorites";state.calendarQuery="";switchTab("calendar")}}
+          return;
+        }
         const b=e.target.closest("[data-profile],[data-paddock-mode],[data-paddock-more],[data-profile-compare],[data-analysis-mode],[data-record-more],[data-paddock-open],[data-paddock-back],[data-follow],[data-paddock-retry],[data-archive-retry],[data-archive-open-round],[data-atlas-circuit],[data-atlas-back],[data-atlas-more],[data-open-atlas]");
         if(!b)return;
         if(b.hasAttribute("data-profile")){goProfile(b.dataset.profile,b.dataset.profileKind,b.dataset.profileYear);return}
@@ -5495,7 +5532,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       renderPreferences();
       window.RCLocale?.set(prefs.language);
       applyTheme();
-      const launch=()=>{initTelegram();paintAccount();resumeAccount()};
+      const launch=()=>{initTelegram();paintAccount();resumeAccount();window.RCOffline?.start()};
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", launch, {once:true}); else launch();
       loadNextTab(false);
     })();
