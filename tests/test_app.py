@@ -722,7 +722,7 @@ def main():
             fallback.screenshot(path=f"/tmp/spot-{lang}.png")
         fallback.locator("[data-open-calendar]").focus()
         fallback.keyboard.press("Enter")
-        expect(fallback.locator("#calendar-year option").first).to_have_value("2027")
+        expect(fallback.locator("#calendar-year option").first).to_have_attribute("value","2027")
         expect(fallback.locator('#calendar-year option[value="2028"]')).to_have_count(0)
         dates=fallback.locator("#calendar-items time")
         expect(dates).to_have_count(24)
