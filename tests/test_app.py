@@ -55,6 +55,48 @@ def route_api(route):
     route.fulfill(json=data,headers={"Access-Control-Allow-Origin":"*"})
 def wiki(route):
     route.fulfill(json={"query":{"pages":[{"title":"Test","revisions":[{"slots":{"main":{"content":"| length_km = 5.412\n| turns = 19"}}}]}]}},headers={"Access-Control-Allow-Origin":"*"})
+def dashboard_contract(browser,base):
+    p=browser.new_page(viewport={"width":320,"height":740},service_workers="block")
+    p.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
+    p.set_default_timeout(6500)
+    errors=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.route(re.compile(r"^https://"),lambda r:r.abort())
+    p.route("https://api.jolpi.ca/**",lambda r:r.fulfill(json=races([]),headers={"Access-Control-Allow-Origin":"*"}))
+    p.add_init_script("""const send=window.fetch;
+      const gate=new Promise(done=>window.allowSchedule=done);
+      window.fetch=async(...args)=>{
+        if(String(args[0]).includes('/2027.json'))await gate;
+        if(String(args[0]).includes('/last/results'))await new Promise(()=>{});
+        return send(...args);
+      }""")
+    p.goto(base)
+    expect(p.locator('.fia-spotlight [data-pending=true]')).to_be_visible()
+    p.locator('#tab-about').click()
+    p.locator('#language-select').select_option('uk')
+    p.locator('#tab-next').click()
+    expect(p.locator('.fia-spotlight time').first).to_have_text('14 березня')
+    p.locator('[data-open-calendar]').click()
+    expect(p.locator('#calendar-items .fia-date')).to_have_count(24)
+    p.locator('#calendar-search').focus()
+    y=p.evaluate("window.scrollTo({top:510,behavior:'instant'});window.scrollY")
+    assert y>0
+    p.evaluate("allowSchedule()")
+    expect(p.locator('#panel-calendar [data-pending=false]')).to_be_visible()
+    expect(p.locator('#calendar-search')).to_be_focused()
+    assert abs(p.evaluate("window.scrollY")-y)<3
+    expect(p.locator('.result-slot [role=status]')).to_have_count(1)
+    p.reload()
+    p.locator('[data-open-calendar]').click()
+    p.locator('#calendar-year').select_option('2026')
+    expect(p.locator('#calendar-items article').first).to_be_visible()
+    p.evaluate("allowSchedule()")
+    expect(p.locator('.fia-spotlight [data-pending=false]')).to_have_count(1)
+    expect(p.locator('#calendar-year')).to_have_value('2026')
+    expect(p.locator('#calendar-items article').first).to_be_visible()
+    assert not errors,errors
+    p.context.close()
+
 def schedule_contract(browser,base):
     # Synthetic responses only. Never write fixtures to the application cache outside this context.
     page=browser.new_page(viewport={"width":320,"height":740},color_scheme="dark")
@@ -117,6 +159,7 @@ def schedule_contract(browser,base):
     expect(page.locator("#panel-next .schedule-source.stale")).to_be_visible()
     expect(page.locator("#panel-next [data-export-weekend]")).to_have_count(0)
     expect(page.locator("#panel-next .countdown-wrap")).to_have_count(0)
+    expect(page.locator("#panel-next .session-time")).to_have_count(0)
     page.screenshot(path="/tmp/f1-saved-schedule.png")
     feed=[item]
     page.evaluate("window.dispatchEvent(new Event('online'))")
@@ -316,6 +359,7 @@ def main():
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
         launch_contract(browser,base)
         event_contract(browser,base)
+        dashboard_contract(browser,base)
         schedule_contract(browser,base)
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2,color_scheme="dark")
         page=context.new_page();page.clock.set_fixed_time(NOW);errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
@@ -756,7 +800,8 @@ def main():
         page.reload();expect(page.locator("html")).to_have_attribute("data-theme","light")
         expect(page.get_by_role("heading",name="Miami test Grand Prix")).to_be_visible()
         page.get_by_role("button",name="Обновить данные").click()
-        expect(page.locator("#panel-next .data-note")).to_contain_text("сохранённые данные")
+        expect(page.locator("#panel-next > .data-note")).to_contain_text("сохранённые данные")
+        expect(page.locator("#panel-next .result-slot .data-note")).to_contain_text("сохранённые данные")
         assert not errors, errors
         print("PASS: mobile navigation, search, filters, seasons, full standings/results, 3D controls, watch links, settings, offline fallback")
         # Narrow viewport (no horizontal overflow).

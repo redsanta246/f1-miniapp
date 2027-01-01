@@ -1,4 +1,4 @@
-/* Race Control 4.9 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 5.0 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -339,7 +339,7 @@ button:disabled{cursor:default;opacity:.58}
  #paddock-list .person-card{padding:10px}
 }
 
-/* Race Control 4.9 · weekend and circuit detail */
+/* Race Control 5.0 · weekend and circuit detail */
 :root[data-theme="dark"] body{background-image:radial-gradient(ellipse at 85% 0%,rgba(185,47,57,.075),transparent 27rem)}
 :root[data-theme="dark"] :is(.weekend,.atlas-profile,.atlas-profile+.card){background:linear-gradient(135deg,rgba(140,160,195,.1),transparent 75%),var(--bg-card);border-color:rgba(174,188,211,.18)}
 .weekend .section-head{display:flex;flex-flow:row wrap;align-items:baseline;gap:5px 12px;margin:0 0 8px}
@@ -388,3 +388,9 @@ button:disabled{cursor:default;opacity:.58}
  .atlas-viewer .circuit-zoom-group{grid-column:span 2;display:flex}
  .atlas-viewer .circuit-zoom-btn{flex:1;min-width:0}
 }
+
+/* Schedule verification stays in flow when the network settles. */
+.bulletin-status{display:flex;gap:9px;align-items:center;color:var(--text-secondary);font-size:13px;font-weight:650;line-height:1.4}
+.bulletin-status::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.bulletin-status[data-pending=true]::before{background:var(--f1-red-bright);box-shadow:0 0 0 4px rgba(232,45,66,.12)}
+.section-title+.bulletin-status{margin-top:9px}
