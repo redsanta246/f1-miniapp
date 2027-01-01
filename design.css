@@ -1,4 +1,4 @@
-/* Race Control 5.0 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 5.1 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -339,7 +339,7 @@ button:disabled{cursor:default;opacity:.58}
  #paddock-list .person-card{padding:10px}
 }
 
-/* Race Control 5.0 · weekend and circuit detail */
+/* Race Control 5.1 · weekend and circuit detail */
 :root[data-theme="dark"] body{background-image:radial-gradient(ellipse at 85% 0%,rgba(185,47,57,.075),transparent 27rem)}
 :root[data-theme="dark"] :is(.weekend,.atlas-profile,.atlas-profile+.card){background:linear-gradient(135deg,rgba(140,160,195,.1),transparent 75%),var(--bg-card);border-color:rgba(174,188,211,.18)}
 .weekend .section-head{display:flex;flex-flow:row wrap;align-items:baseline;gap:5px 12px;margin:0 0 8px}
@@ -394,3 +394,25 @@ button:disabled{cursor:default;opacity:.58}
 .bulletin-status::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
 .bulletin-status[data-pending=true]::before{background:var(--f1-red-bright);box-shadow:0 0 0 4px rgba(232,45,66,.12)}
 .section-title+.bulletin-status{margin-top:9px}
+
+/* Season navigation */
+.calendar-tools{display:flex;flex-wrap:wrap;gap:8px}
+.calendar-tools button{min-height:44px;padding:0 4px;background:transparent;border:0;color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.calendar-tools button::after{content:" ↓";color:var(--f1-red-bright)}
+.calendar-tools [data-calendar-reset]::after{content:" ×"}
+.calendar-month{display:flex;align-items:center;gap:12px;grid-column:1/-1;margin:10px 0 8px;font-size:16px;line-height:1.25;letter-spacing:-.02em;text-transform:capitalize;color:var(--text)}
+.calendar-month::after{content:"";height:1px;flex:1;background:var(--border)}
+#panel-calendar .fia-date{background:var(--bg-elevated);padding:11px;min-height:48px;border-radius:13px;border:1px solid var(--border);margin-bottom:6px;grid-template-columns:4.8em minmax(0,1fr)}
+#panel-calendar .fia-date time{background:transparent;color:var(--text-secondary);padding:0 6px 0 0;border-radius:0;border-right:1px solid var(--border)}
+#panel-calendar .fia-date[data-nearest]{background:linear-gradient(105deg,var(--f1-red-glow),transparent),var(--bg-elevated);border-color:var(--f1-red)}
+#panel-calendar .fia-date[data-nearest] time{color:var(--text)}
+#panel-calendar [data-nearest]:focus,.calendar-tools button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+#panel-calendar .race-datetime{font-variant-numeric:tabular-nums;font-weight:650}
+@media(min-width:800px){
+ #panel-calendar .fia-date{margin:0;padding:16px}
+ #fia-extra-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .calendar-month{margin-bottom:0}
+}
+
+#panel-calendar .fia-source+.filter-bar{margin:2px 0 0}
+#panel-calendar .fia-date .row-sub{color:var(--text-secondary)}
