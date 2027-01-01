@@ -222,3 +222,9 @@ Run `node tests/test_archive.cjs` to verify coverage, all compressed seasons, di
 Driver, team and chassis headers share a season badge and responsive actions. The wins/starts bar uses the selected F1DB season and is omitted for invalid or missing counts and zero starts. Chassis pages show the constructor's season figures only. There are no new image providers or data requests.
 
 The circuit renderer adds directional contrast without modifying coordinates. On devices reporting at most two logical processors or at most 2 GB device memory, it caps canvas DPR at 1.25 and skips per-segment asphalt gradients. Shell cache 4.0 retains the separate archive cache. No Worker update is needed.
+
+## Race Control 4.1 — 2027 dates and Telegram navigation
+
+When Jolpica returns an empty schedule or cannot be reached without a cached schedule, the 2027 calendar lists the remaining venue-local dates from the [FIA event table](https://www.fia.com/media-center/media_accreditation) and links to the [calendar announcement](https://www.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced). Checked 1 January 2027. Recheck the 24 dates against FIA amendments before updating the bulletin. These dates never create race IDs, session times, results, reminders or exports. Portugal and Türkiye link to the existing historical atlas only.
+
+The Telegram Back button closes a fullscreen viewer before its parent detail, profile or atlas. Supported WebViews can share an on-device ICS file through Web Share. Other clients retain the browser download. No new permissions, backend deployments or external calendar services. Driver profiles now include podiums per start. Constructors can have multiple podiums per race, so this ratio is omitted there.

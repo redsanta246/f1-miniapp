@@ -204,6 +204,7 @@ def main():
         expect(page.locator("[data-follow]")).to_have_attribute("aria-pressed","true")
         expect(page.locator(".profile-badge")).to_contain_text("1985")
         expect(page.locator(".win-share strong")).to_have_text("5 / 16 · 31.3%")
+        expect(page.locator(".podium-share strong")).to_have_text("11 / 16 · 68.8%")
         for lang,label in (("en","Starts"),("uk","Стартів"),("ru","Стартов")):
             page.locator("#tab-about").click()
             page.locator("#language-select").select_option(lang)
@@ -482,6 +483,12 @@ def main():
         fallback.locator("#calendar-search").fill("Стамбул")
         expect(fallback.locator("#calendar-items")).to_contain_text("Istanbul Park")
         assert fallback.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        fallback.locator("#calendar-items [data-fia-history]").click()
+        expect(fallback.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","istanbul-1")
+        fallback.locator("#tab-calendar").click()
+        fallback.locator("#calendar-search").fill("Portugal")
+        fallback.locator("#calendar-items [data-fia-history]").click()
+        expect(fallback.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","portimao-1")
         fallback.close()
         # Signed Telegram launch fixture, with fake profile/reminder API (no real credentials).
         signed=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True)

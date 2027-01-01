@@ -1897,7 +1897,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         try{t.expand?.()}catch(_){}
         updateInsets();
         try{if(t.BackButton)t.BackButton.onClick(()=>{if(state.closeExpandedMap){state.closeExpandedMap();return}if(state.detailRace){closeRaceDetail();return}
-          if(state.activeTab==="paddock")panels.paddock.querySelector("[data-paddock-back]")?.click()
+          if(state.activeTab==="paddock")panels.paddock.querySelector("[data-paddock-back],[data-atlas-back]")?.click()
         });}catch(_){}
         for(const [name,handler] of [["themeChanged",applyTheme],["safeAreaChanged",updateInsets],["contentSafeAreaChanged",updateInsets],["viewportChanged",updateInsets]]){
           try{t.onEvent(name,handler)}catch(_){}
@@ -2492,18 +2492,22 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       // Venue-local dates from https://www.fia.com/media-center/media_accreditation
       // Keep the bulletin separate from race objects, results, reminders and timing.
       const fiaDates=[
-        ["03-14","Bahrain","BH"],["03-21","Saudi Arabia","SA"],["04-04","Australia","AU"],
-        ["04-11","Japan","JP"],["04-18","China","CN"],["05-02","Miami","US"],
-        ["05-23","Canada","CA"],["06-06","Monaco","MC"],["06-20","Portugal · Portimão","PT"],
-        ["07-04","Great Britain","GB"],["07-11","Austria","AT"],["07-25","Belgium","BE"],
-        ["08-01","Hungary","HU"],["09-05","Italy","IT"],["09-12","Spain","ES"],
-        ["09-26","Azerbaijan","AZ"],["10-03","Türkiye · Istanbul Park","TR"],["10-10","Singapore","SG"],
-        ["10-24","United States · Austin","US"],["10-31","Mexico City","MX"],["11-07","São Paulo","BR"],
-        ["11-20","Las Vegas","US"],["12-05","Qatar","QA"],["12-12","Abu Dhabi","AE"]
-      ].map(([day,name,region])=>({date:"2027-"+day,name,region}));
+        ["03-14","Bahrain","BH","Asia/Bahrain"],["03-21","Saudi Arabia","SA","Asia/Riyadh"],["04-04","Australia","AU","Australia/Melbourne"],
+        ["04-11","Japan","JP","Asia/Tokyo"],["04-18","China","CN","Asia/Shanghai"],["05-02","Miami","US","America/New_York"],
+        ["05-23","Canada","CA","America/Toronto"],["06-06","Monaco","MC","Europe/Monaco"],["06-20","Portugal · Portimão","PT","Europe/Lisbon"],
+        ["07-04","Great Britain","GB","Europe/London"],["07-11","Austria","AT","Europe/Vienna"],["07-25","Belgium","BE","Europe/Brussels"],
+        ["08-01","Hungary","HU","Europe/Budapest"],["09-05","Italy","IT","Europe/Rome"],["09-12","Spain","ES","Europe/Madrid"],
+        ["09-26","Azerbaijan","AZ","Asia/Baku"],["10-03","Türkiye · Istanbul Park","TR","Europe/Istanbul"],["10-10","Singapore","SG","Asia/Singapore"],
+        ["10-24","United States · Austin","US","America/Chicago"],["10-31","Mexico City","MX","America/Mexico_City"],["11-07","São Paulo","BR","America/Sao_Paulo"],
+        ["11-20","Las Vegas","US","America/Los_Angeles"],["12-05","Qatar","QA","Asia/Qatar"],["12-12","Abu Dhabi","AE","Asia/Dubai"]
+      ].map(([day,name,region,zone])=>({date:"2027-"+day,name,region,zone}));
       function fiaUpcoming(){
-        const today=new Intl.DateTimeFormat("sv-SE",{timeZone:KYIV_TZ}).format(new Date());
-        return fiaDates.filter(row=>row.date>=today);
+        // Do not drop a Saturday night race in Las Vegas at Kyiv midnight.
+        const now=new Date();
+        return fiaDates.filter(({date,zone})=>{
+          if(Math.abs(Date.parse(date)-now.getTime())>2*86400000)return Date.parse(date)>now.getTime();
+          return date>=new Intl.DateTimeFormat("sv-SE",{timeZone:zone}).format(now);
+        });
       }
       function fiaNote(){
         return '<p class="watch-note">Даты гонок по местному времени трасс. Расписание сессий пока недоступно.</p>'+
@@ -2516,10 +2520,12 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const clean=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
         return rows.map(({date,name,region})=>{
           const country=regions?.of(region)||"";
+          const circuit=region==="PT"?"portimao":region==="TR"?"istanbul":null;
           const aliases=region==="PT"?"портиман портіман портимао":region==="TR"?"стамбул турция туреччина turkey":"";
           if(!clean([name,country,aliases,date].join(" ")).includes(clean(query)))return "";
           return '<div class="fia-date"><time datetime="'+date+'">'+escapeHtml(format.format(new Date(date+"T12:00Z")))+'</time><div><b>'+escapeHtml(name)+'</b>'+
-            (country&&country!==name?'<div class="row-sub">'+escapeHtml(country)+'</div>':"")+'</div></div>';
+            (country&&country!==name?'<div class="row-sub">'+escapeHtml(country)+'</div>':"")+
+            (circuit?'<button type="button" class="watch-btn" data-fia-history="'+circuit+'">История автодрома ↗</button>':"")+'</div></div>';
         }).join("");
       }
       function renderNextPanel(data) {
@@ -3860,7 +3866,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           if(anchor?.parentNode)anchor.replaceWith(wrap);
           if(dialog.open)dialog.close();dialog.remove();
           expandBtn?.setAttribute("aria-pressed","false");if(expandLabel)expandLabel.textContent="На весь экран";
-          setTelegramBackButton(Boolean(state.detailRace));
+          setTelegramBackButton(Boolean(state.detailRace||(state.activeTab==="paddock"&&paddock.mode==="circuits"&&atlas.circuit)));
           if(!destroyed){resizeCanvas();renderFrame();expandBtn?.focus({preventScroll:true});syncPlayback()}
           return true;
         }
@@ -4736,7 +4742,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         state.detailRequestId++;
         state.loading.detail = false;
         setRefreshLoading();
-        setTelegramBackButton(state.activeTab==="paddock"&&Boolean(paddock.profile));
+        setTelegramBackButton(state.activeTab==="paddock"&&Boolean(paddock.profile||(paddock.mode==="circuits"&&atlas.circuit)));
 
         Object.keys(panels).forEach(function (key) {
           panels[key].classList.toggle("is-active", key === state.activeTab);
@@ -4969,7 +4975,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       }
       document.addEventListener("visibilitychange",refreshAfterPause);
       window.addEventListener("online",refreshAfterPause);
-      document.addEventListener("click",e=>{const button=e.target.closest("[data-open-calendar]");if(!button)return;
+      document.addEventListener("click",e=>{const history=e.target.closest("[data-fia-history]");
+        if(history&&chooseAtlas(history.dataset.fiaHistory)){
+          paddock.mode="circuits";paddock.profile=null;switchTab("paddock");return;
+        }
+        const button=e.target.closest("[data-open-calendar]");if(!button)return;
         if(button.dataset.openCalendar==="2027"){state.calendarYear=2027;state.calendarQuery="";state.calendarFilter="all"}
         switchTab("calendar")});
       document.addEventListener("click",e=>{if(e.target.closest("[data-bot-health-refresh]"))refreshBotHealth(true)});
@@ -5310,11 +5320,14 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return '<div class="profile-badge"><span>'+h(label)+'</span><b>'+paddock.year+'</b></div>';
       }
       // Team starts count races, so never treat podiums as a fraction of starts.
-      function winShare(stats){
-        const [,starts,wins]=stats;
+      function winShare(stats,driver=false){
+        return shareBar(stats[1],stats[2],"Побед","win-share")+
+          (driver?shareBar(stats[1],stats[3],"Подиумов","podium-share"):"");
+      }
+      function shareBar(starts,wins,label,kind){
         if(!Number.isInteger(starts)||starts<=0||!Number.isInteger(wins)||wins<0||wins>starts)return "";
         const pct=100*wins/starts;
-        return '<div class="win-share"><span>Побед</span> / <span>Стартов</span>'+
+        return '<div class="'+kind+'"><span>'+label+'</span> / <span>Стартов</span>'+
           '<strong>'+wins+' / '+starts+' · '+Number(pct.toFixed(1))+'%</strong>'+
           '<div aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
       }
@@ -5333,7 +5346,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const isDriver=kind==="drivers",saved=follow.has(kind+":"+id),cars=isDriver?[]:A.carCatalog({year:paddock.year,team:id});
         const related=isDriver?Object.entries(paddock.data.lineups||{}).filter(([,v])=>v.includes(id)).map(([k])=>profileLink(k,"teams",A.profile(k,"teams")?.name,paddock.year)): (paddock.data.lineups?.[id]||[]).map(k=>profileLink(k,"drivers",A.profile(k)?.name,paddock.year));
         return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual" id="profile-image"><div class="profile-initials">'+h(isDriver?p.abbr||p.name.slice(0,3):p.name.slice(0,2).toUpperCase())+'</div></div><div class="profile-copy">'+profileBadge(isDriver?"Пилот":"Команда")+'<h2 class="hero-title">'+h(p.name)+'</h2><p class="row-sub">'+h([p.country,isDriver&&p.birth?p.birth:null,isDriver&&p.number?"#"+p.number:null].filter(Boolean).join(" · "))+'</p></div><div class="profile-actions"><button type="button" class="favorite-btn'+(saved?' saved':'')+'" data-follow="'+h(id)+'" data-kind="'+kind+'" aria-pressed="'+saved+'">'+(saved?"★ В избранном":"☆ В избранное")+'</button>'+(stats?'<button type="button" class="watch-btn profile-compare" data-profile-compare="'+h(id)+'" data-kind="'+kind+'">Сравнить с другим участником</button>':"")+'<button class="watch-btn intel-quick" type="button" data-intel-open="career" data-kind="'+kind+'" data-intel-id="'+h(id)+'">Графики карьеры</button>'+(!isDriver?'<button class="watch-btn intel-quick" type="button" data-intel-open="track" data-intel-id="'+h(id)+'">История на трассах</button>':"")+'</div></div>'+
-          '<div class="card"><div class="section-head"><h3 class="section-title">Сезон '+paddock.year+'</h3></div>'+(stats?winShare(stats)+statGrid(seasonLabels.map((x,i)=>[x,stats[i]])):'<p class="watch-note">Нет выступлений в этом сезоне.</p>')+
+          '<div class="card"><div class="section-head"><h3 class="section-title">Сезон '+paddock.year+'</h3></div>'+(stats?winShare(stats,isDriver)+statGrid(seasonLabels.map((x,i)=>[x,stats[i]])):'<p class="watch-note">Нет выступлений в этом сезоне.</p>')+
           (related.length?'<h4 class="sub-heading">'+(isDriver?"Команды":"Пилоты")+'</h4><div class="related-links">'+related.join("")+'</div>':"")+'</div>'+
           (!isDriver&&cars.length?'<div class="card"><h3 class="section-title">Болиды сезона</h3><div class="car-list">'+cars.map(c=>'<div class="car-row">'+carLink(c,paddock.year)+'<span aria-hidden="true">›</span></div>').join("")+'</div></div>':"")+
           seasonTimeline(kind,id)+careerTimeline(kind,id)+(!prefs.spoilers?'<div class="card"><h3 class="section-title">Карьера</h3>'+statGrid(careerLabels.map((x,i)=>[x,p.career?.[i]]))+'<p class="watch-note">F1DB · итоговые показатели по 06.12.2026; не обязательно на конец выбранного сезона.</p></div>':"");
@@ -5535,6 +5548,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       }
       function renderAtlas(){
         const panel=panels.paddock,c=atlas.circuit&&A.circuitHistory(atlas.circuit);
+        setTelegramBackButton(Boolean(c));
         panel.innerHTML=paddockHead()+(c?atlasProfile(c):atlasBrowse());
         if(c){const wrap=panel.querySelector('.atlas-viewer .circuit-map-wrap');const track=A.track({circuitId:atlas.layout});if(wrap&&track)initTrack3DViewer(wrap,track)}
       }
@@ -5547,7 +5561,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       function renderPaddock(){
         if(state.activeTab!=="paddock"||state.detailRace)return;
         destroyIntel();destroyCircuitMapAnimation();
-        setTelegramBackButton(Boolean(paddock.profile));
+        setTelegramBackButton(Boolean(paddock.profile||(paddock.mode==="circuits"&&atlas.circuit)));
         if(paddock.mode==="studio"){
           panels.paddock.innerHTML=paddockHead()+'<section id="intel-slot"></section>';
           intelCleanup=window.RCIntelUI?.mount(document.getElementById("intel-slot"),{active:()=>state.activeTab==="paddock"&&!state.detailRace&&paddock.mode==="studio",hidden:spoilersHidden,spoiler:spoilerCard});
