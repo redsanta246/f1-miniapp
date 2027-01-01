@@ -2,7 +2,7 @@
  * Compare classifications, never infer a position for an unclassified result. */
 (function(global){
   "use strict";
-  const A=global.RaceArchive,index=global.RC_ANALYTICS||{};
+  const A=global.RaceArchive;
   const position=v=>/^\d+$/.test(String(v??""))&&Number(v)>0?Number(v):null;
   const number=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v):null;
   const minimum=values=>{const nums=values.filter(v=>v!=null);return nums.length?Math.min(...nums):null};
@@ -81,7 +81,7 @@
     const events=c.events.filter(e=>layout==null||e.layout===layout);
     const buckets=new Map(),recent=[],laps=[];let covered=0,lapEvents=0;
     for(const e of events){
-      const entry=index[e.year]?.[e.round];
+      const entry=global.RC_ANALYTICS?.[e.year]?.[e.round];
       if(!entry)continue;
       const [podiums,grid,fastest]=entry,win=podiums.filter(r=>r[0]===1);
       let selected=metric==="wins"?win:metric==="podiums"?podiums:metric==="grid"?grid:fastest;

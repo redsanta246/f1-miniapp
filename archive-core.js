@@ -3,20 +3,20 @@
  * A missing datum is left missing; no historical timing or elevation is synthesized. */
 (function(global){
   "use strict";
-  const data=global.F1_ARCHIVE||{}, geo=global.F1_HISTORICAL||{}, entries=data.events||{}, stored=new Map(), jobs=new Map();
+  const data=global.F1_ARCHIVE||{}, entries=data.events||{}, stored=new Map(), jobs=new Map();
   const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const canonical=id=>geo.aliases?.[id]||id;
+  const canonical=id=>global.F1_HISTORICAL?.aliases?.[id]||id;
   const event=race=>{
     const e=entries[race?.season]?.[race?.round];
     return e&&e.date===race.date&&canonical(race.Circuit?.circuitId)===e.circuit?e:null;
   };
   function track(circuit,race){
     const cid=circuit?.circuitId||"";
-    if(geo.layouts?.[cid])return {id:cid,data:geo.layouts[cid]};
+    if(global.F1_HISTORICAL?.layouts?.[cid])return {id:cid,data:global.F1_HISTORICAL?.layouts[cid]};
     if(!race)return null;
-    const e=event(race), ids=geo.seasons?.[canonical(cid)]?.[race.season]||[];
+    const e=event(race), ids=global.F1_HISTORICAL?.seasons?.[canonical(cid)]?.[race.season]||[];
     const id=e?.layout||(ids.length===1?ids[0]:null);
-    return id&&geo.layouts[id]?{id,data:geo.layouts[id]}:null;
+    return id&&global.F1_HISTORICAL?.layouts[id]?{id,data:global.F1_HISTORICAL?.layouts[id]}:null;
   }
   function circuit(id){
     const c=data.circuits?.[id];
@@ -32,10 +32,11 @@
   const searchNormalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const circuitTerms={bahrain:"бахрейн сахир бахрейнський",monaco:"монако монте карло",silverstone:"сильверстоун сільверстоун великобритания велика британія",monza:"монца монца италия італія",'spa-francorchamps':"спа франкоршам бельгия бельгія",jacarepagua:"жакарепагуа рио ріо бразилия бразилія",interlagos:"интерлагос інтерлагос сан паулу бразилия бразилія",nurburgring:"нюрбургринг нюрбургрінг германия німеччина",hockenheimring:"хоккенхаймринг хоккенгаймринг германия німеччина",suzuka:"сузука судзука япония японія",melbourne:"мельбурн австралия австралія",catalunya:"барселона каталунья испания іспанія",spielberg:"шпильберг ред булл австрия австрія",hungaroring:"хунгароринг хунгарорінг венгрия угорщина",baku:"баку азербайджан",imola:"имола імола сан марино",zandvoort:"зандворт нидерланды нідерланди",shanghai:"шанхай китай",'yas-marina':"яс марина абу даби абу дабі оаэ оае",jeddah:"джидда саудовская аравия саудівська аравія",'marina-bay':"марина бей сингапур сінгапур",montreal:"монреаль канада жиля вильнёва",miami:"майами маямі сша",'las-vegas':"лас вегас сша",austin:"остин остін сша",'mexico-city':"мексика мехико мексиканський",lusail:"лусаил лусаїл катар",madring:"мадрид испания іспанія",'buenos-aires':"буэнос айрес буенос айрес аргентина",sepang:"сепанг малайзия малайзія",kyalami:"кьялами кьяламі юар південна африка"};
   function buildAtlas(){
+    if(!global.F1_HISTORICAL?.layouts)return new Map();
     if(atlasIndex)return atlasIndex;
     atlasIndex=new Map();
     for(const [year,rounds] of Object.entries(entries))for(const [round,e] of Object.entries(rounds)){
-      if(!data.circuits?.[e.circuit]||!geo.layouts?.[e.layout])continue;
+      if(!data.circuits?.[e.circuit]||!global.F1_HISTORICAL?.layouts?.[e.layout])continue;
       if(!atlasIndex.has(e.circuit))atlasIndex.set(e.circuit,{...data.circuits[e.circuit],id:e.circuit,events:[],layouts:[]});
       const c=atlasIndex.get(e.circuit);
       c.events.push({year:Number(year),round:Number(round),date:e.date,name:e.name,layout:e.layout,length:e.length,turns:e.turns,direction:e.direction,type:e.type});
@@ -46,7 +47,7 @@
       for(const e of c.events){if(!grouped.has(e.layout))grouped.set(e.layout,[]);grouped.get(e.layout).push(e)}
       c.layouts=[...grouped].map(([id,events])=>({id,events,years:[...new Set(events.map(e=>e.year))].sort((a,b)=>a-b)}));
       c.years=[...new Set(c.events.map(e=>e.year))].sort((a,b)=>a-b);
-      c.search=searchNormalize([c.id,c.name,c.locality,c.country,circuitTerms[c.id],...new Set(c.events.map(e=>e.name)),...Object.keys(geo.aliases||{}).filter(k=>geo.aliases[k]===c.id)].join(" "));
+      c.search=searchNormalize([c.id,c.name,c.locality,c.country,circuitTerms[c.id],...new Set(c.events.map(e=>e.name)),...Object.keys(global.F1_HISTORICAL?.aliases||{}).filter(k=>global.F1_HISTORICAL?.aliases[k]===c.id)].join(" "));
     }
     return atlasIndex;
   }
@@ -145,16 +146,16 @@
     return {driverRecord:wrap("DriverStandings",drivers),constructorRecord:wrap("ConstructorStandings",teams)};
   }
   // Career and chassis index is derived from the same fixed F1DB snapshot.
-  const paddock=global.RC_PADDOCK||{};
-  const cars=(paddock.cars||[]).map(([team,name,years],i)=>({id:String(i),team,name,years}));
-  const careerHistory=(id,kind="drivers")=>paddock[kind]?.[id]||[];
-  const carProfile=id=>/^\d+$/.test(String(id))?cars[Number(id)]||null:null;
+  let carIndex;
+  const cars=()=>global.RC_PADDOCK?(carIndex??=global.RC_PADDOCK.cars.map(([team,name,years],i)=>({id:String(i),team,name,years}))):[];
+  const careerHistory=(id,kind="drivers")=>global.RC_PADDOCK?.[kind]?.[id]||[];
+  const carProfile=id=>/^\d+$/.test(String(id))?cars()[Number(id)]||null:null;
   const searchMatch=(query,values)=>searchNormalize(query).split(" ").filter(Boolean).every(w=>searchNormalize(values.join(" ")).includes(w));
   function carCatalog({year=null,team=null,query=""}={}){
-    return cars.filter(c=>(year==null||c.years.includes(Number(year)))&&(!team||c.team===team)&&searchMatch(query,[c.name,profile(c.team,"teams")?.name,c.team,...c.years])).sort((a,b)=>a.name.localeCompare(b.name));
+    return cars().filter(c=>(year==null||c.years.includes(Number(year)))&&(!team||c.team===team)&&searchMatch(query,[c.name,profile(c.team,"teams")?.name,c.team,...c.years])).sort((a,b)=>a.name.localeCompare(b.name));
   }
   function entityCatalog(kind,query=""){
-    return Object.keys(paddock[kind]||{}).filter(id=>{const p=profile(id,kind);return p&&searchMatch(query,[p.name,p.full,p.country,id])}).sort((a,b)=>profile(a,kind).name.localeCompare(profile(b,kind).name));
+    return Object.keys(global.RC_PADDOCK?.[kind]||{}).filter(id=>{const p=profile(id,kind);return p&&searchMatch(query,[p.name,p.full,p.country,id])}).sort((a,b)=>profile(a,kind).name.localeCompare(profile(b,kind).name));
   }
   function seasonRounds(s,year,id,kind){
     const field=kind==="drivers"?"driverId":"constructorId";

@@ -262,12 +262,59 @@ def event_contract(browser,base):
     p.close()
     print("PASS: isolated favourite migration, repeat venue, renumber, missing, cancellation, explicit reminder review and rollback copy")
 
+def launch_contract(browser,base):
+    # No worker here: measure document demand separately from install-time precaching.
+    ctx=browser.new_context(service_workers="block",viewport={"width":320,"height":740})
+    p=ctx.new_page()
+    p.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
+    p.set_default_timeout(7500)
+    errors=[];requests=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.route(re.compile(r"^https://"),lambda r:r.abort())
+    p.route("https://api.jolpi.ca/**",lambda r:r.fulfill(json=races([]),headers={"Access-Control-Allow-Origin":"*"}))
+    def dataset(route):
+        file=route.request.url.split("/")[-1].split("?")[0]
+        requests.append(file)
+        if file=="paddock-data.js" and requests.count(file)==1:
+            # The integrity check must prevent the wrong release from executing.
+            return route.fulfill(body="window.RC_PADDOCK={bad:true}",content_type="application/javascript")
+        route.continue_()
+    p.route(re.compile(r"/(archive-tracks|paddock-data|analytics-data|intelligence-data)\.js"),dataset)
+    p.goto(base)
+    expect(p.locator(".fia-spotlight")).to_be_visible()
+    p.locator("[data-open-calendar]").click()
+    expect(p.locator("#calendar-items .fia-date")).to_have_count(24)
+    assert requests==[],requests
+    p.locator("#tab-paddock").click()
+    expect(p.locator("[data-paddock-retry]")).to_be_visible()
+    assert p.evaluate("!window.RC_PADDOCK")
+    p.locator("[data-paddock-retry]").click()
+    expect(p.locator(".person-card").first).to_be_visible()
+    p.locator("#tab-about").click()
+    p.locator("#language-select").select_option("uk")
+    p.locator("#theme-select").select_option("light")
+    p.locator("#tab-paddock").click()
+    expect(p.locator(".person-card").first).to_be_visible()
+    assert requests==["paddock-data.js"]*2,requests
+    p.locator("#tab-calendar").click()
+    p.locator('[data-fia-history="portimao"]').click()
+    expect(p.locator(".atlas-profile")).to_be_visible()
+    assert sorted(requests[2:])==["analytics-data.js","archive-tracks.js"],requests
+    p.locator("[data-atlas-back]").click()
+    p.locator('[data-paddock-mode="studio"]').click()
+    expect(p.locator("#intel-slot")).to_be_visible()
+    assert requests[4:]==["intelligence-data.js"],requests
+    assert not errors,errors
+    ctx.close()
+    print("PASS: deferred archive, integrity rejection, retry, reuse, direct circuit and analytics")
+
 def main():
     os.chdir(ROOT)
     server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler);threading.Thread(target=server.serve_forever,daemon=True).start()
     base=f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
+        launch_contract(browser,base)
         event_contract(browser,base)
         schedule_contract(browser,base)
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2,color_scheme="dark")
@@ -899,6 +946,10 @@ def main():
         expect(offline_page.locator("#paddock-year")).to_be_visible()
         offline_page.locator("#paddock-year").select_option("1950")
         expect(offline_page.locator(".person-card").first).to_be_visible()
+        offline_page.locator('[data-paddock-mode="circuits"]').click()
+        expect(offline_page.locator(".atlas-circuit").first).to_be_visible()
+        offline_page.locator('[data-paddock-mode="studio"]').click()
+        expect(offline_page.locator("#intel-slot")).to_be_visible()
         offline.set_offline(False)
         offline_page.get_by_role("tab",name="Настройки").click()
         offline_page.locator("#offline-slot details summary").click()

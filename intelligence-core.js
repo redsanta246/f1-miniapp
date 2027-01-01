@@ -1,7 +1,7 @@
 /* Race Control 3.8: verified archive comparisons, no reconstructed standings. */
 (function(root){
 "use strict";
-const A=root.RaceArchive, X=root.RCAnalysis, teamIndex=root.RC_INTEL_TEAMS||{};
+const A=root.RaceArchive, X=root.RCAnalysis;
 const number=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v):null;
 const pos=v=>/^\d+$/.test(String(v??""))&&Number(v)>0?Number(v):null;
 const min=vs=>{const a=vs.filter(v=>v!=null);return a.length?Math.min(...a):null};
@@ -79,12 +79,12 @@ function career(id,kind){
 function teamCircuit(team,circuit,layout=null){
  const c=A.circuitHistory(circuit);if(!c)return null;
  const available=new Map(c.events.filter(e=>!layout||e.layout===layout).map(e=>[e.year+":"+e.round,e]));
- const rows=(teamIndex[team]||[]).flatMap(([year,round,finish,classified,listed,grid])=>{
+ const rows=(root.RC_INTEL_TEAMS?.[team]||[]).flatMap(([year,round,finish,classified,listed,grid])=>{
    const e=available.get(year+":"+round);return e?[{...e,finish,classified,listed,grid}]:[];
  }).sort((a,b)=>b.year-a.year||b.round-a.round);
  return {rows,eligible:available.size,events:rows.length,wins:rows.filter(r=>r.finish===1).length,podiums:rows.filter(r=>r.finish!=null&&r.finish<=3).length,best:min(rows.map(r=>r.finish)),grid:min(rows.map(r=>r.grid)),layouts:uniq(rows.map(r=>r.layout))};
 }
-function teamCircuits(team){const ids=new Set((teamIndex[team]||[]).map(([y,r])=>A.data.events[y]?.[r]?.circuit).filter(Boolean));return [...ids].map(id=>A.circuitHistory(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name))}
+function teamCircuits(team){const ids=new Set((root.RC_INTEL_TEAMS?.[team]||[]).map(([y,r])=>A.data.events[y]?.[r]?.circuit).filter(Boolean));return [...ids].map(id=>A.circuitHistory(id)).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name))}
 const api={number,pos,median,raceFacts,commonDrivers,standingsMap,championship,pairedQual,teamDuel,career,teamCircuit,teamCircuits};
 root.RCIntel=api;
 })(window);
