@@ -441,7 +441,7 @@ def launch_contract(browser,base):
 def chrome_installability(pw,base):
     # Full Chromium is installed by the existing CI workflow alongside headless shell.
     # Check the actual manifest and browser verdict independently of synthetic events.
-    with pw.chromium.launch(channel="chromium",args=["--no-sandbox"]) as chrome:
+    with pw.chromium.launch_persistent_context(user_data_dir="",channel="chromium",args=["--no-sandbox"]) as chrome:
         page=chrome.new_page()
         page.route("https://**",lambda route:route.abort())
         page.add_init_script("""window.prompts=0;addEventListener('beforeinstallprompt',()=>prompts++);
