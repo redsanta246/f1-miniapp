@@ -1559,8 +1559,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 .round-sprint{font-size:12px;padding:9px 12px;border-top:1px solid var(--border);color:var(--text-muted);line-height:1.5}
 .car-card .row-title,.car-row .profile-link{overflow-wrap:anywhere;white-space:normal}.car-card .row-main{min-width:0}
 .car-monogram{font-style:italic;font-weight:900;letter-spacing:-1px}
-.chassis-years{display:flex;flex-wrap:wrap;margin-top:12px}.chassis-years .profile-link{border:1px solid var(--border);border-radius:8px;padding:6px 10px}.car-visual{height:160px;background:linear-gradient(150deg,#191b21 0%,#14151a 60%,#451823 100%);border-bottom:3px solid #e72f40}
-.car-model-name{font-size:clamp(22px,7vw,38px);font-weight:900;letter-spacing:-1px;color:#f5f5f5;text-align:center;padding:15px;overflow-wrap:anywhere;max-width:100%}
+.chassis-years{display:flex;flex-wrap:wrap;margin-top:12px}.chassis-years .profile-link{border:1px solid var(--border);border-radius:8px;padding:6px 10px}.car-visual[hidden]{display:none}.car-photo-link{margin-top:12px}.car-visual{height:190px;background:linear-gradient(150deg,#191b21 0%,#14151a 60%,#451823 100%);border-bottom:3px solid #e72f40}
+
 .car-row .profile-link{text-align:left;flex:1}.car-row span{color:var(--text-muted)}
 @media(max-width:350px){.history-row{gap:6px;padding:9px 7px}.history-year{font-size:16px;min-width:37px}.round-result{padding:8px}.round-heading{padding:10px}}
 </style>
@@ -5032,7 +5032,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const lineup=(paddock.data.lineups?.[c.team]||[]).map(k=>profileLink(k,"drivers",A.profile(k)?.name,year));
         const other=A.carCatalog({year,team:c.team}).filter(v=>v.id!==id);
         const teamStats=paddock.data.teams?.[c.team];
-        return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual car-visual" id="profile-image"><div class="car-model-name">'+h(c.name)+'</div></div><h2 class="hero-title">'+h(c.name)+'</h2><p class="row-sub">'+h([team?.name,team?.country].filter(Boolean).join(" · "))+'</p><a class="watch-btn" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(c.name)+'&title=Special:MediaSearch&type=image">Фото на Wikimedia Commons ↗</a></div>'+
+        return '<button type="button" class="btn-back" data-paddock-back>‹ Назад</button><div class="card profile-hero"><div class="profile-visual car-visual" id="profile-image" hidden></div><h2 class="hero-title">'+h(c.name)+'</h2><p class="row-sub">'+h([team?.name,team?.country].filter(Boolean).join(" · "))+'</p><a class="watch-btn car-photo-link" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(c.name)+'&title=Special:MediaSearch&type=image">Фото на Wikimedia Commons ↗</a></div>'+
           '<div class="card"><h3 class="section-title">История шасси</h3>'+statGrid([["Первый сезон",years[0]],["Последний сезон",years.at(-1)],["Сезонов",years.length],["Конструктор",team?.name]])+'<div class="related-links chassis-years">'+years.map(y=>carLink(c,y,String(y))).join("")+'</div></div>'+
           '<div class="card"><h3 class="section-title">Конструктор · '+year+'</h3>'+profileLink(c.team,"teams",team?.name,year)+(teamStats?statGrid(seasonLabels.slice(0,5).map((label,i)=>[label,teamStats[i]])):"")+'<p class="watch-note">Показатели конструктора за сезон, не конкретного шасси.</p>'+(lineup.length?'<h4 class="sub-heading">Пилоты конструктора в сезоне</h4><div class="related-links">'+lineup.join("")+'</div>':'')+(other.length?'<h4 class="sub-heading">Другие шасси конструктора</h4><div class="related-links">'+other.map(v=>carLink(v,year)).join("")+'</div>':'')+'<p class="watch-note">Архив подтверждает участие шасси в сезоне, но не привязывает каждую гонку и пилота к конкретной машине. Технические характеристики не выдумываются.</p></div>';
       }
@@ -5074,7 +5074,10 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(!title)return;
         const photo=await mediaPhoto(title,kind==="drivers",kind!=="drivers");
         if(!photo||!slot.isConnected||paddock.profile?.id!==id||paddock.profile?.kind!==kind)return;
+        const fallback=slot.innerHTML;
         slot.innerHTML='<img class="profile-photo" loading="lazy" src="'+h(photo.url)+'" alt="'+h(photo.title)+'"><a class="photo-credit" href="'+h(photo.source)+'" target="_blank" rel="noopener noreferrer">'+h([photo.title,photo.author,photo.license].filter(Boolean).join(" · "))+' ↗</a>';
+        slot.hidden=false;
+        slot.querySelector("img")?.addEventListener("error",()=>{if(slot.isConnected){slot.innerHTML=fallback;if(kind==="cars")slot.hidden=true;}},{once:true});
       }
       function chartFor(ids){
         const d=paddock.data,rounds=Object.keys(d.rounds).map(Number).sort((a,b)=>a-b);

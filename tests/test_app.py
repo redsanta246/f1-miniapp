@@ -163,6 +163,7 @@ def main():
         page.locator(".car-card").click()
         expect(page.get_by_role("heading",name="McLaren MP4/2B")).to_be_visible()
         expect(page.get_by_role("heading",name="История шасси")).to_be_visible()
+        expect(page.locator("#profile-image")).to_be_hidden()  # No free photo in the fixture.
         expect(page.locator("#panel-paddock")).to_contain_text("Показатели конструктора за сезон, не конкретного шасси.")
         page.screenshot(path="/tmp/f1-car.png",full_page=True)
         page.locator("#panel-paddock [data-profile-kind='teams'][data-profile='mclaren']").click()
