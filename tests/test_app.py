@@ -299,6 +299,24 @@ def main():
         expect(page.locator("[data-track3d-pause]")).to_have_attribute("aria-pressed","true")
         page.locator("[data-track3d-orbit]").click()
         expect(page.locator("[data-track3d-orbit]")).to_have_attribute("aria-pressed","false")
+        # Resume with a fixed camera. Count cached road draws only on this canvas.
+        stage=page.locator("#panel-detail .circuit-3d-canvas")
+        stage.evaluate("""c=>{
+            const ctx=c.getContext('2d'),draw=ctx.drawImage.bind(ctx);
+            c.copies=0;
+            ctx.drawImage=(...args)=>{c.copies++;return draw(...args)};
+        }""")
+        page.locator("[data-track3d-pause]").click()
+        page.wait_for_function("document.querySelector('#panel-detail canvas.circuit-3d-canvas').copies>=2")
+        page.locator("[data-track3d-pause]").click()
+        stage.scroll_into_view_if_needed()
+        box=stage.bounding_box()
+        page.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
+        before_drag=stage.evaluate("c=>c.toDataURL()")
+        page.mouse.down()
+        page.mouse.move(box["x"]+box["width"]*.7,box["y"]+box["height"]*.4,steps=4)
+        page.mouse.up()
+        assert stage.evaluate("c=>c.toDataURL()")!=before_drag
         page.locator('[data-track3d-zoom="in"]').click()
         original_height=page.locator("#panel-detail .circuit-3d-stage").bounding_box()["height"]
         page.locator("#panel-detail [data-track3d-expand]").click()
