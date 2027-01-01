@@ -84,6 +84,35 @@
    for(const p of points){const v=value(p);if(!Number.isFinite(v)||prev!==null&&p.lap!==prev+1){if(seg.length)lines.push(seg);seg=[]}if(Number.isFinite(v)){seg.push({lap:p.lap,value:v});prev=p.lap}else prev=null}
    if(seg.length)lines.push(seg);return lines;
  }
- const api={LIMIT,milliseconds,format,racePage,collect,timings,pitRows,classification,median,pace,splitSeries};
+ // Changes between consecutive recorded laps only. Missing prior lap is unknown,
+ // and changes in classification are not a count of overtakes.
+ function lapChanges(data,lap,pits=[]){
+   const current=data?.byLap?.get(lap)||new Map(),previous=data?.byLap?.get(lap-1)||new Map();
+   const stopped=new Set(pits.filter(p=>p.lap===lap).map(p=>p.driver));
+   return [...current.values()].sort((a,b)=>a.position-b.position).map(t=>({...t,change:previous.has(t.driver)?previous.get(t.driver).position-t.position:null,pit:stopped.has(t.driver)}));
+ }
+ // Intervals between explicitly recorded stops, not tyre stints. Never synthesize a
+ // stop, a compound, or a zero-stop strategy for a driver absent from the pit data.
+ function pitStrategy(pits,results=[],data=null){
+   const groups=new Map(),classified=new Map(results.map(r=>[r.driver,r]));
+   for(const p of pits){if(!groups.has(p.driver))groups.set(p.driver,[]);groups.get(p.driver).push(p)}
+   const maxLap=Math.max(1,...pits.map(p=>p.lap),...results.map(d=>d.laps||0),...(data?.laps||[]));
+   const rows=[...groups].map(([driver,stops])=>{
+     const sorted=stops.slice().sort((a,b)=>a.lap-b.lap||a.stop-b.stop),classification=classified.get(driver);
+     const intervals=[];let previous=null;
+     for(const p of sorted){
+       if(previous&&p.stop===previous.stop+1&&p.lap>previous.lap)intervals.push({start:previous.lap,end:p.lap,kind:"between"});
+       else if(!previous&&p.stop===1)intervals.push({start:0,end:p.lap,kind:"first"});
+       previous=p;
+     }
+     const finalLap=classification?.laps;
+     if(previous&&Number.isInteger(finalLap)&&finalLap>previous.lap)intervals.push({start:previous.lap,end:finalLap,kind:"final"});
+     const times=sorted.map(p=>p.ms).filter(Number.isFinite);
+     return {driver,stops:sorted,intervals,finish:classification?.finish??null,best:times.length?Math.min(...times):null,timed:times.length,total:times.length===sorted.length?times.reduce((a,b)=>a+b,0):null};
+   });
+   const timed=pits.filter(p=>Number.isFinite(p.ms)),fastest=timed.slice().sort((a,b)=>a.ms-b.ms||a.lap-b.lap)[0]||null;
+   return {maxLap,rows,count:pits.length,drivers:rows.length,timed:timed.length,fastest};
+ }
+ const api={LIMIT,milliseconds,format,racePage,collect,timings,pitRows,classification,median,pace,splitSeries,lapChanges,pitStrategy};
  if(typeof module!=="undefined")module.exports=api;else root.RCReplay=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
