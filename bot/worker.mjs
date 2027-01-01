@@ -313,20 +313,27 @@ export class RaceControlBot{
    const eventKey=event?'event:'+event+':'+s.code:null;
    // A moved round must not redirect an event subscription to its replacement.
    // Match and deduplicate before LIMIT so an unrelated fan cannot starve the queue.
-   const rows=[...this.sql.exec(`SELECT s.*,CASE WHEN f.key IS NULL THEN ? ELSE ? END AS delivery_key
+   const rows=[...this.sql.exec(`SELECT s.*
     FROM subscriptions s LEFT JOIN notification_preferences p ON p.chat=s.chat
     LEFT JOIN metadata f ON f.key='event-filter:'||s.chat AND p.favorite_only=1 AND ? LIKE '2027:%'
       AND json_extract(f.value,'$.rounds')=p.races
-    LEFT JOIN deliveries d ON d.chat=s.chat AND d.session=CASE WHEN f.key IS NULL THEN ? ELSE ? END
+
     WHERE s.lead>=? AND (s.mode='all' OR ?='race')
       AND (p.chat IS NULL OR p.favorite_only=0
         OR (f.key IS NULL AND EXISTS (SELECT 1 FROM json_each(p.races) WHERE value=?))
         OR (f.key IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(f.value,'$.ids') WHERE value=?)))
-      AND (d.chat IS NULL OR (d.state='retry' AND d.retry<=?))
-    ORDER BY s.chat LIMIT ?`,s.key,eventKey,round,s.key,eventKey,lead,s.code,round,event||null,now,budget)];
+      AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.chat=s.chat AND d.session IN (?,?) AND (d.state!='retry' OR d.retry>?))
+    ORDER BY s.chat LIMIT ?`,round,lead,s.code,round,event||null,s.key,eventKey,now,budget)];
    for(const sub of rows){
+    // Reserve both aliases synchronously before yielding. A stale batch can overlap another tick.
+    if(this.one("SELECT 1 FROM deliveries WHERE chat=? AND session IN (?,?) AND (state!='retry' OR retry>?)",sub.chat,s.key,eventKey,now))continue;
+    const keys=eventKey?[s.key,eventKey]:[s.key];
+    const record=state=>this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES '+keys.map(()=>'(?,?,?,?,?)').join(','),
+      ...keys.flatMap(key=>[sub.chat,key,state,now+5*MIN,now+2*DAY]));
+    record('pending');
     const lang=langOf(sub.lang),t=TEXT[lang],result=await send(this.env,sub.chat,`🏁 ${s.time>now?t.reminder:t.late}\n${sessionText(s,lang)}`,lang);budget--;
-    if(result.code===403){this.remove(sub.chat)}else{this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES (?,?,?,?,?)',sub.chat,sub.delivery_key,result.ok||result.code===400?'sent':'retry',now+5*MIN,now+2*DAY)}
+    if(result.code===403)this.remove(sub.chat);
+    else record(result.ok||result.code===400?'sent':result.code?'retry':'unknown');
     if(result.code===429||budget<=0)return;
    }
   }

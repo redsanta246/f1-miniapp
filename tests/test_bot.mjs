@@ -98,3 +98,47 @@ bot.remove(91);
 assert.equal(bot.get('event-filter:91'),null);
 assert.equal(bot.sub(91),null);
 console.log('PASS: opted-in event filters, legacy rounds, missing, duplicates, cancellation, reassignment and cleanup');
+
+// Legacy filter -> opt-in -> changed round -> numeric rollback, same SQLite storage.
+agenda=[{...west,round:'9'}];
+saveFilter(92,preference);
+saveFilter(93,{...preference,eventRefs:refs});
+const beforeRestart=bot.reminderState(92);
+const restart=new RaceControlBot({storage:{sql}},env);
+restart.setup=async()=>true;
+restart.schedule=bot.schedule;
+assert.deepEqual(restart.reminderState(92),beforeRestart);
+await Promise.all([bot.tick(now),restart.tick(now)]);
+const deliveriesTo=id=>sent.filter(x=>x.chat_id===id).length;
+for(const id of [92,93])assert.equal(deliveriesTo(id),1);
+saveFilter(92,{...preference,eventRefs:refs});
+agenda=[west];
+await restart.tick(now);
+saveFilter(93,{...preference,races:['2027:11']});
+await bot.tick(now);
+for(const id of [92,93])assert.equal(deliveriesTo(id),1);
+saveFilter(94,{...preference,races:['2027:11']});
+const transport=globalThis.fetch;
+globalThis.fetch=async(url,opts)=>{
+ if(JSON.parse(opts.body).chat_id===94)throw Error('lost acknowledgement');
+ return transport(url,opts);
+};
+try{await bot.tick(now)}finally{globalThis.fetch=transport}
+assert.equal(bot.one('SELECT state FROM deliveries WHERE chat=94').state,'unknown');
+await restart.tick(now+6*60e3);
+assert.equal(deliveriesTo(94),0);
+console.log('PASS: overlapping ticks, restart, numeric rollback, lost acknowledgement');
+if(process.env.BASELINE_WORKER){
+ const {RaceControlBot:OldBot}=await import(process.env.BASELINE_WORKER);
+ const old=new OldBot({storage:{sql}},env);
+ old.setup=async()=>true;
+ old.schedule=bot.schedule;
+ await old.tick(now+7*60e3);
+ assert.equal(deliveriesTo(94),0);
+ saveFilter(95,{...preference,races:['2027:11']});
+ await old.tick(now);
+ await restart.tick(now);
+ assert.equal(deliveriesTo(95),1);
+ assert.deepEqual(old.reminderState(95),restart.reminderState(95));
+ console.log('PASS: baseline worker rollback and forward on shared fake storage');
+}
