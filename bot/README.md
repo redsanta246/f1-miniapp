@@ -51,3 +51,6 @@ Run `node tests/test_bot.mjs` (Node 22+ with node:sqlite) for offline integratio
 Owner recovery only: a separate temporary 32-byte random hexadecimal `SETUP_KEY` secret can enable an authenticated `POST /setup` with `Authorization: Bearer <SETUP_KEY>` to verify/initialize the webhook without delivering reminders. The endpoint is disabled by default; delete this secret immediately after recovery. Never use the bot token for this purpose. This route preserves an existing unrelated webhook.
 
 Worker updates using the Cloudflare REST API must preserve `secret_text` bindings and the existing Durable Object namespace. The production setup key was deleted after verification.
+
+### 3.6 profile API
+POST /api/profile: actions get, save, delete (save/delete require revision). POST /api/reminders: actions get, save, disable. Both require signed Telegram initData, JSON, and the mini app origin; never put initData or bot tokens in logs. Each profile has an isolated Durable Object name and revision tombstone on deletion. Existing subscription storage and cron remain in the original singleton. No migrations or additional bindings are needed. Results notifications are explicit opt-in, matched by normalized driver/team names against published race results, and deduplicated; no backfill from races before opt-in.

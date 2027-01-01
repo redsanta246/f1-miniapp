@@ -335,6 +335,59 @@ def main():
         # Narrow viewport (no horizontal overflow).
         page.set_viewport_size({"width":320,"height":720})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # Signed Telegram launch fixture, with fake profile/reminder API (no real credentials).
+        signed=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True)
+        account_page=signed.new_page();account_errors=[];account_page.on("pageerror",lambda e:account_errors.append(str(e)))
+        account_page.clock.set_fixed_time(NOW)
+        account_page.route("https://api.jolpi.ca/**",route_api)
+        account_page.route("https://en.wikipedia.org/**",wiki)
+        account_page.route("https://telegram.org/js/telegram-web-app.js",lambda r:r.fulfill(body="window.Telegram={WebApp:{initData:'signed-test-fixture',platform:'android',colorScheme:'dark',ready(){},expand(){},onEvent(){}}};",content_type="application/javascript"))
+        account_page.route(health_url,lambda r:r.fulfill(json={"service":"Race Control bot","version":"3.6","status":"ready","scheduler":"running"},headers={"Access-Control-Allow-Origin":"*"}))
+        cloud={"revision":0,"data":None}; notification={"value":None}; traffic=[]
+        def account_route(r):
+            headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type"}
+            if r.request.method=="OPTIONS":r.fulfill(status=204,headers=headers);return
+            body=r.request.post_data_json;assert body["initData"]=="signed-test-fixture";traffic.append(body["action"])
+            user={"id":"555","name":"Test Profile","canWrite":True}
+            if r.request.url.endswith("/profile"):
+                if body["action"]=="save":
+                    assert body["revision"]==cloud["revision"]
+                    cloud.update(revision=cloud["revision"]+1,data=body["data"])
+                elif body["action"]=="delete":cloud.update(revision=cloud["revision"]+1,data=None)
+                r.fulfill(json={"profile":cloud,"user":user},headers=headers)
+            else:
+                if body["action"]=="save":notification["value"]=body["data"]
+                elif body["action"]=="disable":notification["value"]=None
+                r.fulfill(json={"reminders":notification["value"],"user":user},headers=headers)
+        account_page.route("https://race-control-bot.alexonetapmachine.workers.dev/api/**",account_route)
+        account_page.goto(base)
+        account_page.get_by_role("tab",name="Настройки").click()
+        expect(account_page.locator("#account-slot")).to_contain_text("Локальный режим")
+        assert not traffic, traffic
+        account_page.locator('[data-account="connect"]').click()
+        expect(account_page.locator("#account-slot")).to_contain_text("Синхронизация включена")
+        expect(account_page.locator("#account-slot")).to_contain_text("Test Profile")
+        account_page.locator("#theme-select").select_option("light")
+        account_page.wait_for_function("JSON.parse(localStorage.getItem('racecontrol_v2_sync_meta')).base.prefs.theme === 'light'")
+        assert cloud["data"]["prefs"]["theme"]=="light"
+        account_page.locator('[data-account="rem-get"]').click()
+        expect(account_page.locator("#rc-rem-lead")).to_be_visible()
+        account_page.locator("#rc-rem-lead").select_option("60")
+        account_page.locator('[data-account="rem-save"]').click()
+        expect(account_page.locator("#account-slot")).to_contain_text("Подписка активна")
+        assert notification["value"]["lead"]==60
+        account_page.screenshot(path="/tmp/f1-profile.png",full_page=True)
+        assert account_page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        account_page.locator('[data-account="rem-disable"]').click()
+        expect(account_page.locator("#account-slot")).to_contain_text("Подписка выключена")
+        account_page.locator('[data-account="delete"]').click()
+        expect(account_page.locator('[data-account="delete"]')).to_have_text("Подтвердить удаление")
+        account_page.locator('[data-account="delete"]').click()
+        expect(account_page.locator("#account-slot")).to_contain_text("Облачная копия удалена.")
+        assert cloud["data"] is None and not account_errors, account_errors
+        assert account_page.evaluate("localStorage.getItem('racecontrol_v2_sync_meta') === null")
+        assert account_page.evaluate("JSON.parse(localStorage.getItem('racecontrol_v2_prefs')).theme === 'light'")
+        print("PASS: signed Telegram profile opt-in, automatic sync, reminder settings, deletion and mobile layout")
         browser.close()
     server.shutdown()
 if __name__=="__main__":main()

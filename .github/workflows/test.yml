@@ -30,6 +30,8 @@ jobs:
           python tools/build_paddock.py
           git diff --exit-code -- paddock-data.js
           node tests/test_bot.mjs
+          node tests/test_account.mjs
+          node tests/test_profile_sync.cjs
           python tools/build_archive.py
           git diff --exit-code -- archive-tracks.js
           python tools/import_geojson.py

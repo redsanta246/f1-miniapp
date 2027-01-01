@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),S=require('../profile-sync.js');
+const base=S.normalize({prefs:{theme:'auto',language:'ru'},favorites:['2026:1','2026:2'],follows:['drivers:a']});
+const local={...base,prefs:{...base.prefs,theme:'dark'},favorites:['2026:1','2026:3'],follows:[]};
+const remote={...base,prefs:{...base.prefs,language:'uk'},favorites:['2026:2','2026:4'],follows:['drivers:a','teams:b']};
+assert.deepEqual(S.merge3(base,local,remote),S.normalize({prefs:{theme:'dark',language:'uk'},favorites:['2026:3','2026:4'],follows:['teams:b']}));
+assert.deepEqual(S.union(local,remote).favorites,['2026:1','2026:2','2026:3','2026:4']);
+assert.equal(S.union(local,remote).prefs.language,'uk');
+assert.deepEqual(S.normalize({favorites:['2026:1','2026:1','bad'],follows:['drivers:a','evil:b']}).favorites,['2026:1']);
+assert.equal(S.same(base,JSON.parse(JSON.stringify(base))),true);
+console.log('PASS: three-way merge preserves remote and offline edits/removals; first connection union and normalization');
