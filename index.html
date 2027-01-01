@@ -1585,6 +1585,10 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 .circuit-fastest{margin:17px 0 8px;padding:13px 12px;border:1px solid var(--border);border-left:3px solid #b777ff;border-radius:11px;display:grid;gap:7px;background:var(--bg-card-soft)}
 .circuit-fastest .archive-label{margin:0}.circuit-fastest>strong{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.circuit-fastest small{color:var(--text-muted);font-size:11px}.circuit-fastest .profile-link{text-align:left;overflow-wrap:anywhere;white-space:normal}
 @media(max-width:350px){.duel-row{padding:9px}.analytics-rank{gap:7px}.analytics-rank-value{font-size:13px}.analytics-form select{font-size:12px}}
+/* 3.6 — account and reminder controls */
+.account-panel{border:1px solid var(--border-strong);border-radius:16px;padding:14px!important;background:var(--bg-card)}
+.account-status{display:flex;align-items:center;gap:12px;margin:12px 0}.account-avatar{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#ba1526,#6e1727);font-weight:800;font-size:20px}
+.account-status .watch-note{margin:4px 0}.account-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px;margin:10px 0}.account-actions .watch-btn{width:100%;min-height:42px;white-space:normal}.account-wide{grid-column:1/-1}.account-heading{margin-top:20px}.account-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin:12px 0}.account-form select{width:100%;min-width:0}.account-check{display:flex;gap:9px;align-items:center;margin:12px 0;line-height:1.4;font-size:13px}.account-check input{flex:none;width:19px;height:19px;accent-color:#e3293b}.account-danger,.account-error{color:var(--f1-red-bright)}.account-error{font-size:13px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -1639,7 +1643,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           <div class="about-list">
             <div class="about-item">
               <div class="about-label">Источник данных</div>
-              <div class="about-value"><b>Race Control 3.5</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
+              <div class="about-value"><b>Race Control 3.6</b> · архив 1950–2026: 1 172 Гран-при, 78 автодромов, 160 конфигураций. <a href="https://github.com/f1db/f1db/releases/tag/v2026.23.0">F1DB v2026.23.0 (CC BY 4.0)</a>; актуальные данные — Jolpica-F1, общие сведения — Wikipedia.</div>
             </div>
             <div class="about-item">
               <div class="about-label">Часовой пояс</div>
@@ -1708,8 +1712,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
   <script src="archive-core.js?v=3.4"></script>
   <script src="analytics-data.js?v=3.5"></script>
   <script src="analytics-core.js?v=3.5"></script>
-  <script src="locales.js?v=3.5"></script>
+  <script src="locales.js?v=3.6"></script>
   <script src="locale-core.js"></script>
+  <script src="profile-sync.js?v=3.6"></script>
   <script>
     (function () {
       "use strict";
@@ -1819,7 +1824,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(!/^\d{4}:\d+$/.test(key))return false;
         const added=!favorites.has(key);
         if(added)favorites.add(key);else favorites.delete(key);
-        storeValue(favoritesKey,JSON.stringify([...favorites]));
+        storeValue(favoritesKey,JSON.stringify([...favorites]));scheduleProfileSync();
         return added;
       }
       function spoilersHidden(key){return Boolean(prefs.spoilers)&&!state.revealed.has(key)}
@@ -1931,7 +1936,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       function renderPreferences(){
         const el=document.getElementById("preferences");
         if(!el)return;
-        el.innerHTML='<div class="settings-item"><label for="language-select">Язык</label><select id="language-select" class="settings-select"><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></div>'+
+        el.innerHTML='<div class="settings-item account-panel"><div id="account-slot"></div></div><div class="settings-item"><label for="language-select">Язык</label><select id="language-select" class="settings-select"><option value="ru">Русский</option><option value="uk">Українська</option><option value="en">English</option></select></div>'+
           '<div class="settings-item"><label for="theme-select">Оформление</label><select id="theme-select" class="settings-select"><option value="auto">Как в Telegram</option><option value="dark">Тёмное</option><option value="light">Светлое</option></select></div>'+
           '<div class="settings-item"><label for="haptic-select">Виброотклик Telegram</label><select id="haptic-select" class="settings-select"><option value="on">Включён</option><option value="off">Выключен</option></select></div>'+
           '<div class="settings-item"><label for="spoiler-select">Режим без спойлеров</label><select id="spoiler-select" class="settings-select"><option value="off">Показывать результаты</option><option value="on">Скрывать до нажатия</option></select><p class="watch-note">Подиум, классификация и зачёты не раскроют победителя случайно.</p></div>'+
@@ -1941,7 +1946,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         el.querySelector("#theme-select").value=["auto","light","dark"].includes(prefs.theme)?prefs.theme:"auto";
         el.querySelector("#haptic-select").value=prefs.haptics?"on":"off";
         el.querySelector("#spoiler-select").value=prefs.spoilers?"on":"off";
-        paintBotHealth();
+        paintBotHealth();paintAccount();
       }
       const inflight=new Map();
       const DATA_TTL=5*60*1000;
@@ -2081,10 +2086,10 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       });
       document.addEventListener("change",event=>{
         const el=event.target;
-        if(el.id==="language-select"){prefs.language=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));window.RCLocale?.set(prefs.language);haptic()}
-        if(el.id==="theme-select"){prefs.theme=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));applyTheme()}
-        if(el.id==="haptic-select"){prefs.haptics=el.value==="on";storeValue(PREFIX+"prefs",JSON.stringify(prefs));haptic()}
-        if(el.id==="spoiler-select"){prefs.spoilers=el.value==="on";state.revealed.clear();storeValue(PREFIX+"prefs",JSON.stringify(prefs));haptic()}
+        if(el.id==="language-select"){prefs.language=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));scheduleProfileSync();window.RCLocale?.set(prefs.language);haptic()}
+        if(el.id==="theme-select"){prefs.theme=el.value;storeValue(PREFIX+"prefs",JSON.stringify(prefs));scheduleProfileSync();applyTheme()}
+        if(el.id==="haptic-select"){prefs.haptics=el.value==="on";storeValue(PREFIX+"prefs",JSON.stringify(prefs));scheduleProfileSync();haptic()}
+        if(el.id==="spoiler-select"){prefs.spoilers=el.value==="on";state.revealed.clear();storeValue(PREFIX+"prefs",JSON.stringify(prefs));scheduleProfileSync();haptic()}
         if(el.id==="calendar-year"){state.calendarYear=Number(el.value);state.calendarQuery="";state.calendarFilter="all";loadCalendarTab(true)}
         if(el.id==="standings-year"){state.standingsYear=Number(el.value);loadStandingsTab(true)}
       });
@@ -4975,7 +4980,130 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       const follow=new Set((Array.isArray(readObject(profilePrefsKey))?readObject(profilePrefsKey):[]).filter(x=>typeof x==="string"));
       const archiveYears=Object.keys(A?.data.events||{}).map(Number).sort((a,b)=>b-a);
       const paddock={year:archiveYears[0]||appYear,mode:"drivers",q:"",profile:null,data:null,req:0,compare:[],all:false,limit:40};
-      function saveFollow(kind,id){const key=kind+":"+id;if(follow.has(key))follow.delete(key);else follow.add(key);storeValue(profilePrefsKey,JSON.stringify([...follow]));}
+      function saveFollow(kind,id){const key=kind+":"+id;if(follow.has(key))follow.delete(key);else follow.add(key);storeValue(profilePrefsKey,JSON.stringify([...follow]));scheduleProfileSync();}
+      // Personal profile is opt-in. Keep the signed Telegram launch payload in memory only.
+      const PS=window.RCProfileSync,syncKey=PREFIX+"sync_meta";
+      const account={meta:readObject(syncKey),user:null,remote:null,choice:false,busy:false,applying:false,error:"",timer:null,reminders:undefined,last:0,confirmDelete:false};
+      const snapshot=()=>PS.normalize({prefs,favorites:[...favorites],follows:[...follow]});
+      function rememberSync(meta){account.meta=meta;if(meta)storeValue(syncKey,JSON.stringify(meta));else removeValue(syncKey)}
+      function signedInit(){return telegram()?.initData||""}
+      function scheduleProfileSync(){
+        if(!account.meta||!signedInit()||account.applying)return;
+        clearTimeout(account.timer);account.timer=setTimeout(()=>{if(account.busy)scheduleProfileSync();else syncAccount()},1800);
+      }
+      async function accountApi(path,action,args={}){
+        const response=await fetch(BOT_HEALTH_URL.replace(/\/health$/,"")+"/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...args,initData:signedInit()}),credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(10000)});
+        const data=await response.json();
+        if(!response.ok){const err=Error(data.error||"unavailable");err.status=response.status;err.data=data;throw err}
+        if(!data.user||typeof data.user.id!=="string")throw Error("unavailable");
+        if(account.user&&account.user.id!==data.user.id){account.reminders=undefined;account.remote=null;account.choice=false}
+        account.user=data.user;return data;
+      }
+      function accountError(err){
+        if(err.message==="telegram_auth_invalid")return "Откройте мини-приложение заново в Telegram.";
+        if(err.message==="bot_permission_required")return "Откройте бота и отправьте /subscribe, затем повторите.";
+        if(err.message==="conflict")return "Облачная копия изменилась. Повторите синхронизацию.";
+        if(err.message==="bad_profile"||err.message==="bad_reminders")return "Слишком много элементов или неверные настройки.";
+        return "Сервер недоступен. Изменения остаются на устройстве.";
+      }
+      function applyCloud(data){
+        data=PS.normalize(data);account.applying=true;
+        try{
+          const oldSpoilers=prefs.spoilers,oldLang=prefs.language;
+          Object.assign(prefs,data.prefs);favorites.clear();data.favorites.forEach(x=>favorites.add(x));follow.clear();data.follows.forEach(x=>follow.add(x));
+          storeValue(PREFIX+"prefs",JSON.stringify(prefs));storeValue(favoritesKey,JSON.stringify([...favorites]));storeValue(profilePrefsKey,JSON.stringify([...follow]));
+          if(oldSpoilers!==prefs.spoilers)state.revealed.clear();applyTheme();
+          if(oldLang!==prefs.language)window.RCLocale?.set(prefs.language);
+          renderPreferences();
+          if(state.detailRace)openRaceDetail(state.detailRace,false);
+          else if(state.activeTab==="calendar")renderCalendarItems();
+          else if(state.activeTab==="paddock")renderPaddock();
+          else if(state.activeTab==="standings"&&oldSpoilers!==prefs.spoilers)loadStandingsTab(false);
+          else if(state.activeTab==="next"&&oldSpoilers!==prefs.spoilers)loadNextTab(false);
+          document.querySelectorAll("[data-favorite-key]").forEach(btn=>{const saved=favorites.has(btn.dataset.favoriteKey);btn.classList.toggle("saved",saved);btn.setAttribute("aria-pressed",String(saved));btn.innerHTML='<span aria-hidden="true">'+(saved?"★":"☆")+'</span> '+(saved?"В избранном":"В избранное")});
+        }finally{account.applying=false}
+      }
+      async function accountRun(fn){
+        if(account.busy||!signedInit())return;account.busy=true;account.error="";paintAccount();
+        try{await fn()}catch(err){account.error=accountError(err)}finally{account.busy=false;paintAccount()}
+      }
+      async function syncAccount(initial=false,choice=""){
+        await accountRun(async()=>{
+          let remote=(await accountApi("profile","get")).profile;account.remote=remote;account.last=Date.now();
+          if(!remote||!Number.isSafeInteger(remote.revision))throw Error("unavailable");
+          if(account.meta&&account.meta.userId!==account.user.id){rememberSync(null)}
+          if(account.meta&&!remote.data){rememberSync(null);account.choice=false;account.error="Облачная копия удалена. Локальные данные сохранены.";return}
+          if(!account.meta&&!initial&&!choice)return;
+          if(!account.meta&&remote.data&&!choice){account.choice=true;return}
+          account.choice=false;
+          for(let attempt=0;attempt<2;attempt++){
+            const before=snapshot(),base=account.meta?.base;
+            let desired=remote.data?(base?PS.merge3(base,before,remote.data):choice==="cloud"?PS.normalize(remote.data):PS.union(before,remote.data)):before;
+            let saved=remote;
+            if(!remote.data||!PS.same(desired,remote.data)){
+              try{saved=(await accountApi("profile","save",{revision:remote.revision,data:desired})).profile}
+              catch(err){
+                if(err.status===409&&account.meta&&err.data?.profile?.data===null){rememberSync(null);account.error="Облачная копия удалена. Локальные данные сохранены.";return}
+                if(err.status===409&&attempt===0&&account.meta&&err.data?.profile?.data){remote=err.data.profile;continue}
+                throw err;
+              }
+            }
+            const preserved=PS.merge3(before,snapshot(),saved.data);
+            rememberSync({userId:account.user.id,revision:saved.revision,base:saved.data});
+            account.remote=saved;if(!PS.same(snapshot(),preserved))applyCloud(preserved);
+            if(!PS.same(preserved,saved.data))scheduleProfileSync();
+            break;
+          }
+        });
+      }
+      function reminderPeople(){
+        return [...follow].map(key=>{const [kind,id]=key.split(":");const name=A?.profile(id,kind)?.name;return name?{key,name}:null}).filter(Boolean);
+      }
+      async function reminderAction(action){
+        const read=id=>document.getElementById(id);
+        const data=action==="save"?{lang:read("rc-rem-lang").value,lead:Number(read("rc-rem-lead").value),mode:read("rc-rem-mode").value,favoriteOnly:read("rc-rem-favorites").checked,races:[...favorites],results:read("rc-rem-results").checked,people:reminderPeople()}:null;
+        if(data&&((data.favoriteOnly&&!data.races.length)||(data.results&&(!data.people.length||data.people.length>200)))){account.error="Добавьте избранное для выбранного фильтра (до 200 пилотов и команд).";paintAccount();return}
+        if(data&&!data.results)data.people=[];
+        await accountRun(async()=>{account.reminders=(await accountApi("reminders",action,data?{data}:{})).reminders;});
+      }
+      function paintAccount(){
+        const el=document.getElementById("account-slot");if(!el)return;
+        const btn=(action,title,extra="")=>'<button type="button" class="watch-btn '+extra+'" data-account="'+action+'" '+(account.busy?"disabled":"")+'>'+title+'</button>';
+        let body='<h3 class="section-title">Личный профиль</h3>';
+        if(!signedInit()){el.innerHTML=body+'<p class="watch-note">Гостевой режим · данные на этом устройстве.</p><a class="btn-link" href="https://t.me/Formula_one_app_bot" target="_blank" rel="noopener noreferrer">Открыть в Telegram</a>';return}
+        body+='<div class="account-status"><span class="account-avatar" aria-hidden="true">'+h(account.user?.name?.slice(0,1)||"RC")+'</span><div><strong>'+h(account.user?.name||"Telegram")+'</strong><p class="watch-note">'+(account.meta?"Синхронизация включена":"Локальный режим")+'</p></div></div>';
+        body+='<p class="watch-note">Избранное гонок, пилотов и команд, язык, тема и спойлеры. Ссылки на трансляции остаются на устройстве.</p>';
+        body+='<div class="account-actions">';
+        if(account.choice)body+='<p class="watch-note account-wide">Найдена облачная копия. Выберите, какие данные сохранить.</p>'+btn("cloud","Использовать облачную копию")+btn("union","Объединить избранное");
+        else if(account.meta)body+=btn("sync","Синхронизировать")+btn("pause","Отключить синхронизацию")+btn("delete",account.confirmDelete?"Подтвердить удаление":"Удалить облачную копию","account-danger");
+        else body+=btn("connect","Включить синхронизацию");
+        body+='</div>';
+        if(account.confirmDelete)body+='<p class="watch-note">Удаление необратимо для облачной копии; локальные данные и подписка на уведомления сохранятся.</p>';
+        body+='<h3 class="section-title account-heading">Уведомления</h3><p class="watch-note">Настройте подписку бота отдельно от синхронизации.</p>';
+        if(account.reminders===undefined)body+=btn("rem-get","Настроить уведомления");
+        else{
+          const d=account.reminders||{lang:prefs.language,lead:30,mode:"all",favoriteOnly:false,results:false,races:[],people:[]};
+          const options=(v,rows)=>rows.map(([a,b])=>'<option value="'+a+'"'+(String(a)===String(v)?" selected":"")+'>'+b+'</option>').join("");
+          body+='<p class="watch-note">'+(account.reminders?"Подписка активна":"Подписка выключена")+'</p><div class="account-form"><label for="rc-rem-lang">Язык</label><select id="rc-rem-lang" class="settings-select">'+options(d.lang,[["ru","Русский"],["uk","Українська"],["en","English"]])+'</select><label for="rc-rem-lead">За сколько минут</label><select id="rc-rem-lead" class="settings-select">'+options(d.lead,[[15,"15 мин"],[30,"30 мин"],[60,"60 мин"]])+'</select><label for="rc-rem-mode">Сессии</label><select id="rc-rem-mode" class="settings-select">'+options(d.mode,[["all","Все сессии"],["race","Только гонки"]])+'</select></div>'+
+          '<label class="account-check"><input id="rc-rem-favorites" type="checkbox" '+(d.favoriteOnly?"checked":"")+'> Только избранные Гран-при ('+favorites.size+')</label><label class="account-check"><input id="rc-rem-results" type="checkbox" '+(d.results?"checked":"")+'> Результаты избранных пилотов и команд ('+reminderPeople().length+')</label><p class="watch-note">Результаты содержат спойлеры. Список избранного обновляется при сохранении настроек уведомлений.</p><div class="account-actions">'+btn("rem-save","Сохранить уведомления")+(account.reminders?btn("rem-disable","Выключить уведомления","account-danger"):"")+'</div>';
+        }
+        if(account.busy)body+='<p class="watch-note" role="status">Связываемся с сервером…</p>';
+        if(account.error)body+='<p class="account-error" role="status">'+h(account.error)+'</p>';
+        el.innerHTML=body;
+      }
+      document.addEventListener("click",e=>{
+        const btn=e.target.closest("[data-account]");if(!btn||btn.disabled)return;const action=btn.dataset.account;
+        if(action!=="delete")account.confirmDelete=false;
+        if(action==="connect"||action==="sync")syncAccount(action==="connect");
+        else if(action==="cloud"||action==="union")syncAccount(true,action);
+        else if(action==="pause"){rememberSync(null);clearTimeout(account.timer);account.error="";paintAccount()}
+        else if(action==="delete"){
+          if(!account.confirmDelete){account.confirmDelete=true;paintAccount();return}
+          accountRun(async()=>{const remote=(await accountApi("profile","get")).profile;if(account.meta?.userId!==account.user.id)throw Error("conflict");await accountApi("profile","delete",{revision:remote.revision});rememberSync(null);account.remote=null;account.confirmDelete=false;clearTimeout(account.timer);account.error="Облачная копия удалена. Локальные данные сохранены."});
+        }else if(action.startsWith("rem-"))reminderAction(action.slice(4));
+      });
+      function resumeAccount(){if(!document.hidden&&account.meta&&signedInit()&&Date.now()-account.last>60000)syncAccount()}
+      document.addEventListener("visibilitychange",resumeAccount);window.addEventListener("online",resumeAccount);
       function statGrid(pairs){return '<div class="specs-grid">'+pairs.map(([label,val])=>'<div class="spec-item"><div class="spec-label">'+h(label)+'</div><div class="spec-value">'+h(val??"—")+'</div></div>').join("")+'</div>'}
       const seasonLabels=["Место","Стартов","Побед","Подиумов","Очки (зачёт)","Поулов","Быстрых кругов","Побед в спринтах"];
       const careerLabels=["Стартов","Побед","Подиумов","Поулов","Быстрых кругов","Титулов","Очки F1DB (карьера)","Заявок"];
@@ -5326,7 +5454,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       renderPreferences();
       window.RCLocale?.set(prefs.language);
       applyTheme();
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTelegram, {once:true}); else initTelegram();
+      const launch=()=>{initTelegram();paintAccount();resumeAccount()};
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", launch, {once:true}); else launch();
       loadNextTab(false);
     })();
   </script>

@@ -2,7 +2,7 @@
 const APP="https://redsanta246.github.io/f1-miniapp/";
 const BOT="formula_one_app_bot";
 const APP_ORIGIN=new URL(APP).origin;
-const VERSION='3.2';
+const VERSION='3.6';
 const ENDPOINT="https://api.jolpi.ca/ergast/f1/";
 const MIN=60000, DAY=24*60*MIN, LATE=5*MIN;
 const KINDS={FirstPractice:["fp1","Practice 1"],SecondPractice:["fp2","Practice 2"],ThirdPractice:["fp3","Practice 3"],SprintQualifying:["sq","Sprint qualifying"],SprintShootout:["sq","Sprint qualifying"],Sprint:["sprint","Sprint"],Qualifying:["qual","Qualifying"],Race:["race","Race"]};
@@ -42,14 +42,169 @@ async function api(env,method,payload={}){
  try{const res=await fetch('https://api.telegram.org/bot'+env.BOT_TOKEN+'/'+method,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(10000)});const result=await res.json();return result.ok?{ok:true,result:result.result}:{ok:false,code:result.error_code||res.status};}catch{return {ok:false,code:0}}
 }
 function send(env,chat,text,lang){return api(env,'sendMessage',{chat_id:chat,text,link_preview_options:{is_disabled:true},reply_markup:{inline_keyboard:[[{text:TEXT[lang].open,web_app:{url:APP}}]]}})}
+// Telegram identity is verified on the server; never trust initDataUnsafe or client-supplied IDs.
+const MAX_BODY=96*1024,AUTH_MAX=24*60*60;
+const encoder=new TextEncoder();
+async function hmac(key,data){
+ const k=await crypto.subtle.importKey('raw',typeof key==='string'?encoder.encode(key):key,{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+ return crypto.subtle.sign('HMAC',k,encoder.encode(data));
+}
+export async function verifyInitData(raw,token,now=Date.now()){
+ if(typeof raw!=='string'||raw.length>8192||!raw||typeof token!=='string')return null;
+ try{
+  const params=new URLSearchParams(raw),seen=new Set();
+  for(const [k] of params){if(seen.has(k)||!/^\w+$/.test(k))return null;seen.add(k)}
+  const hash=params.get('hash'),auth=params.get('auth_date');
+  if(!/^[0-9a-f]{64}$/i.test(hash||'')||!/^\d{9,12}$/.test(auth||''))return null;
+  const age=Math.floor(now/1000)-Number(auth);if(age< -60||age>AUTH_MAX)return null;
+  params.delete('hash');
+  const data=[...params].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([k,v])=>k+'='+v).join('\n');
+  const secret=await hmac('WebAppData',token);
+  const key=await crypto.subtle.importKey('raw',secret,{name:'HMAC',hash:'SHA-256'},false,['verify']);
+  const bytes=Uint8Array.from(hash.match(/../g),x=>parseInt(x,16));
+  if(!await crypto.subtle.verify('HMAC',key,bytes,encoder.encode(data)))return null;
+  const u=JSON.parse(params.get('user')||'null');
+  if(!idOk(u?.id)||u.is_bot===true)return null;
+  const name=[u.first_name,u.last_name].filter(x=>typeof x==='string').join(' ').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,100);
+  return {id:u.id,name:name||'Telegram',canWrite:u.allows_write_to_pm===true,lang:langOf(u.language_code)};
+ }catch{return null}
+}
+const raceKey=k=>typeof k==='string'&&/^\d{4}:[1-9]\d?$/.test(k)&&Number(k.slice(0,4))>=1950&&Number(k.slice(0,4))<=2100&&Number(k.split(':')[1])<=40;
+const followKey=k=>typeof k==='string'&&/^(drivers|teams):[a-z0-9-]{1,90}$/.test(k);
+function listOf(value,validator,max){
+ if(!Array.isArray(value)||value.length>max||value.some(k=>!validator(k)))return null;
+ return [...new Set(value)].sort();
+}
+export function cleanProfile(p){
+ if(!p||typeof p!=='object'||Array.isArray(p)||!p.prefs)return null;
+ const {theme,language,haptics,spoilers}=p.prefs;
+ if(!['auto','light','dark'].includes(theme)||!['ru','uk','en'].includes(language)||typeof haptics!=='boolean'||typeof spoilers!=='boolean')return null;
+ const favorites=listOf(p.favorites,raceKey,1600),follows=listOf(p.follows,followKey,1300);if(!favorites||!follows)return null;
+ return {prefs:{theme,language,haptics,spoilers},favorites,follows};
+}
+const normalizeName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function cleanReminder(p){
+ if(!p||!['ru','uk','en'].includes(p.lang)||![15,30,60].includes(p.lead)||!['all','race'].includes(p.mode)||typeof p.favoriteOnly!=='boolean'||typeof p.results!=='boolean')return null;
+ const races=listOf(p.races,raceKey,1600);if(!races||p.favoriteOnly&&!races.length||!Array.isArray(p.people)||p.people.length>200)return null;
+ const people=[];
+ for(const x of p.people){
+  if(!x||!followKey(x.key)||typeof x.name!=='string'||x.name.length>120||!normalizeName(x.name)||/[\u0000-\u001f\u007f]/.test(x.name))return null;
+  if(!people.some(v=>v.key===x.key))people.push({key:x.key,name:x.name});
+ }
+ if(p.results&&!people.length)return null;
+ return {lang:p.lang,lead:p.lead,mode:p.mode,favoriteOnly:p.favoriteOnly,races:p.favoriteOnly?races:[],results:p.results,people:p.results?people:[]};
+}
+export function resultLines(results,people){
+ const driverNames=new Set(people.filter(x=>x.key.startsWith('drivers:')).map(x=>normalizeName(x.name)));
+ const teamNames=new Set(people.filter(x=>x.key.startsWith('teams:')).map(x=>normalizeName(x.name)));
+ const lines=[];
+ for(const r of results||[]){
+  const driver=[r.Driver?.givenName,r.Driver?.familyName].filter(v=>typeof v==='string').join(' ').slice(0,120),team=String(r.Constructor?.name||'').slice(0,120);
+  if(!driver||!driverNames.has(normalizeName(driver))&&!teamNames.has(normalizeName(team)))continue;
+  const pos=/^\d{1,2}$/.test(String(r.position))?'P'+r.position:'—',state=String(r.status||'').replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,50);
+  lines.push(pos+' · '+driver+(team?' · '+team:'')+(state&&state!=='Finished'&&!/^\+\d+ Laps?$/.test(state)?' · '+state:''));
+ }
+ return [...new Set(lines)].slice(0,20);
+}
+async function boundedJSON(request){
+ if(Number(request.headers.get('content-length'))>MAX_BODY||!request.body)return null;
+ const reader=request.body.getReader(),decoder=new TextDecoder();let size=0,raw='';
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_BODY){await reader.cancel();return null}raw+=decoder.decode(value,{stream:true})}raw+=decoder.decode();return JSON.parse(raw)}catch{return null}
+}
+function cors(response){const headers=new Headers(response.headers);headers.set('access-control-allow-origin',APP_ORIGIN);headers.set('vary','Origin');return new Response(response.body,{status:response.status,headers})}
+function apiError(error,status=400){return json({error},status)}
+async function accountRequest(request,env,path){
+ if(request.headers.get('origin')!==APP_ORIGIN)return apiError('origin_not_allowed',403);
+ if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'access-control-allow-origin':APP_ORIGIN,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'Content-Type','access-control-max-age':'600','vary':'Origin','cache-control':'no-store'}});
+ if(request.method!=='POST')return cors(apiError('method_not_allowed',405));
+ if(!tokenSet(env))return cors(apiError('unavailable',503));
+ if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||''))return cors(apiError('bad_request',400));
+ const body=await boundedJSON(request);if(!body||typeof body!=='object'||Array.isArray(body))return cors(apiError('bad_request',400));
+ const user=await verifyInitData(body.initData,env.BOT_TOKEN);if(!user)return cors(apiError('telegram_auth_invalid',401));
+ let target,internal;
+ if(path==='/api/profile'){
+  if(!['get','save','delete'].includes(body.action))return cors(apiError('bad_action'));
+  if(body.action!=='get'&&(!Number.isSafeInteger(body.revision)||body.revision<0))return cors(apiError('bad_revision'));
+  const data=body.action==='save'?cleanProfile(body.data):null;if(body.action==='save'&&!data)return cors(apiError('bad_profile'));
+  target=env.BOT_STATE.get(env.BOT_STATE.idFromName('race-control-profile-v1:'+user.id));
+  internal={action:body.action,revision:body.revision,data};
+ }else{
+  if(!['get','save','disable'].includes(body.action))return cors(apiError('bad_action'));
+  const data=body.action==='save'?cleanReminder(body.data):null;if(body.action==='save'&&!data)return cors(apiError('bad_reminders'));
+  target=stub(env);internal={action:body.action,chat:user.id,canWrite:user.canWrite,data};
+ }
+ try{
+  const response=await target.fetch('https://internal'+(path==='/api/profile'?'/profile':'/reminders'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(internal)});
+  const value=await response.json();return cors(json({...value,user:{id:String(user.id),name:user.name,canWrite:user.canWrite}},response.status));
+ }catch{return cors(apiError('unavailable',503))}
+}
+
 export class RaceControlBot{
- constructor(ctx,env){this.env=env;this.sql=ctx.storage.sql;this.queue=Promise.resolve();this.sql.exec('CREATE TABLE IF NOT EXISTS subscriptions (chat INTEGER PRIMARY KEY, lang TEXT NOT NULL, lead INTEGER NOT NULL, mode TEXT NOT NULL)');this.sql.exec('CREATE TABLE IF NOT EXISTS deliveries (chat INTEGER NOT NULL, session TEXT NOT NULL, state TEXT NOT NULL, retry INTEGER NOT NULL, expiry INTEGER NOT NULL, PRIMARY KEY(chat,session))');this.sql.exec('CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY, expiry INTEGER NOT NULL)');this.sql.exec('CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)')}
+ constructor(ctx,env){this.env=env;this.sql=ctx.storage.sql;this.queue=Promise.resolve();this.sql.exec('CREATE TABLE IF NOT EXISTS subscriptions (chat INTEGER PRIMARY KEY, lang TEXT NOT NULL, lead INTEGER NOT NULL, mode TEXT NOT NULL)');this.sql.exec('CREATE TABLE IF NOT EXISTS deliveries (chat INTEGER NOT NULL, session TEXT NOT NULL, state TEXT NOT NULL, retry INTEGER NOT NULL, expiry INTEGER NOT NULL, PRIMARY KEY(chat,session))');this.sql.exec('CREATE TABLE IF NOT EXISTS updates (id INTEGER PRIMARY KEY, expiry INTEGER NOT NULL)');this.sql.exec('CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)');this.sql.exec('CREATE TABLE IF NOT EXISTS notification_preferences (chat INTEGER PRIMARY KEY, favorite_only INTEGER NOT NULL, races TEXT NOT NULL, results INTEGER NOT NULL, people TEXT NOT NULL, since INTEGER NOT NULL)')}
  one(query,...args){return [...this.sql.exec(query,...args)][0]||null}
  get(key){const row=this.one('SELECT value FROM metadata WHERE key=?',key);try{return row?JSON.parse(row.value):null}catch{return null}}
  set(key,val){this.sql.exec('INSERT OR REPLACE INTO metadata(key,value) VALUES (?,?)',key,JSON.stringify(val))}
  sub(chat){return this.one('SELECT * FROM subscriptions WHERE chat=?',chat)}
- remove(chat){this.sql.exec('DELETE FROM subscriptions WHERE chat=?',chat);this.sql.exec('DELETE FROM deliveries WHERE chat=?',chat)}
+ remove(chat){this.sql.exec('DELETE FROM notification_preferences WHERE chat=?',chat);this.sql.exec('DELETE FROM subscriptions WHERE chat=?',chat);this.sql.exec('DELETE FROM deliveries WHERE chat=?',chat)}
  save(sub){this.sql.exec('INSERT OR REPLACE INTO subscriptions(chat,lang,lead,mode) VALUES (?,?,?,?)',sub.chat,sub.lang,sub.lead,sub.mode)}
+ profileAction(body){
+  const old=this.get('sync-profile')||{revision:0,data:null};
+  if(body.action==='get')return json({profile:old});
+  if(!Number.isSafeInteger(body.revision)||body.revision!==old.revision)return json({error:'conflict',profile:old},409);
+  if(!['save','delete'].includes(body.action))return apiError('bad_action');
+  const data=body.action==='save'?cleanProfile(body.data):null;if(body.action==='save'&&!data)return apiError('bad_profile');
+  // Keep only a revision tombstone after deletion so an offline device cannot resurrect deleted data.
+  const profile={revision:old.revision+1,data};this.set('sync-profile',profile);return json({profile});
+ }
+ reminderState(chat){
+  const sub=this.sub(chat);if(!sub)return null;
+  const p=this.one('SELECT * FROM notification_preferences WHERE chat=?',chat);
+  return {lang:sub.lang,lead:sub.lead,mode:sub.mode,favoriteOnly:Boolean(p?.favorite_only),races:p?JSON.parse(p.races):[],results:Boolean(p?.results),people:p?JSON.parse(p.people):[]};
+ }
+ reminderAction(body,now){
+  if(!idOk(body.chat))return apiError('bad_request');
+  const chat=body.chat;
+  if(body.action==='get')return json({reminders:this.reminderState(chat)});
+  if(body.action==='disable'){this.remove(chat);return json({reminders:null})}
+  if(body.action!=='save')return apiError('bad_action');
+  const d=cleanReminder(body.data);if(!d)return apiError('bad_reminders');
+  if(!this.sub(chat)&&!body.canWrite)return apiError('bot_permission_required',403);
+  const previous=this.one('SELECT * FROM notification_preferences WHERE chat=?',chat);
+  const people=JSON.stringify(d.people),since=previous?.results===1&&d.results&&previous.people===people?previous.since:now;
+  this.save({chat,lang:d.lang,lead:d.lead,mode:d.mode});
+  this.sql.exec('INSERT OR REPLACE INTO notification_preferences(chat,favorite_only,races,results,people,since) VALUES (?,?,?,?,?,?)',chat,d.favoriteOnly?1:0,JSON.stringify(d.races),d.results?1:0,people,since);
+  return json({reminders:this.reminderState(chat)});
+ }
+ async publishedResults(s,now){
+  const key='published:'+s.key,old=this.get(key);if(old&&now-old.time<(old.results?6*60:15)*MIN)return old.results;
+  const [year,round]=s.key.split(':');if(!raceKey(year+':'+round))return null;
+  let results=null;
+  try{const response=await fetch(ENDPOINT+year+'/'+round+'/results.json?limit=100',{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error();
+   const r=(await response.json()).MRData?.RaceTable?.Races?.find(x=>String(x.season)===year&&String(x.round)===round);
+   if(Array.isArray(r?.Results)&&r.Results.some(x=>String(x.position)==='1'))results=r.Results.slice(0,100);
+  }catch{}
+  this.set(key,{time:now,results});return results;
+ }
+ async resultTick(races,now,budget){
+  if(budget<=0||!this.one('SELECT chat FROM notification_preferences WHERE results=1 LIMIT 1'))return;
+  const labels={ru:'Опубликованные результаты (избранное)',uk:'Опубліковані результати (обране)',en:'Published results (favorites)'};
+  for(const s of sessions(races).filter(r=>r.code==='race'&&now-r.time>=135*MIN&&now-r.time<=2*DAY)){
+   const key=s.key.replace(/:race$/,':results');
+   const rows=[...this.sql.exec("SELECT s.chat,s.lang,p.people FROM subscriptions s JOIN notification_preferences p ON p.chat=s.chat LEFT JOIN deliveries d ON d.chat=s.chat AND d.session=? WHERE p.results=1 AND p.since<=? AND (d.chat IS NULL OR (d.state='retry' AND d.retry<=?)) ORDER BY s.chat LIMIT 100",key,s.time,now)];
+   if(!rows.length)continue;
+   const results=await this.publishedResults(s,now);if(!results)continue;
+   for(const row of rows){
+    const lines=resultLines(results,JSON.parse(row.people)),lang=langOf(row.lang);
+    if(!lines.length){this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES (?,?,?,?,?)',row.chat,key,'skipped',0,now+3*DAY);continue}
+    const result=await send(this.env,row.chat,'🏁 '+labels[lang]+'\n'+s.race+'\n'+lines.join('\n'),lang);budget--;
+    if(result.code===403)this.remove(row.chat);
+    else this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES (?,?,?,?,?)',row.chat,key,result.ok||result.code===400?'sent':'retry',now+5*MIN,now+3*DAY);
+    if(result.code===429||budget<=0)return;
+   }
+  }
+  // Drop expired race-result caches, and never retain personal data in results payloads.
+  for(const row of this.sql.exec("SELECT key,value FROM metadata WHERE key LIKE 'published:%'")){try{if(now-JSON.parse(row.value).time>3*DAY)this.sql.exec('DELETE FROM metadata WHERE key=?',row.key)}catch{}}
+ }
  async setup(now,force=false){
   const env=this.env,url=webhookUrl(env.WORKER_ORIGIN);
   if(!tokenSet(env)||!url){this.set('setup',{status:'configuration_required',checked:now});return false}
@@ -109,7 +264,7 @@ export class RaceControlBot{
    status=saved?.signature===signature&&saved.url===webhookUrl(this.env.WORKER_ORIGIN)?saved.status:'waiting_for_cron';
    if(status==='ready'&&now-saved.checked>75*MIN)status='verification_stale';
   }
-  return {service:'Race Control bot',version:VERSION,status,scheduler:!Number.isFinite(last)?'waiting':now-last>15*MIN?'stale':'running'};
+  return {service:'Race Control bot',version:VERSION,profileSync:true,status,scheduler:!Number.isFinite(last)?'waiting':now-last>15*MIN?'stale':'running'};
  }
  async tick(now){
   this.set('last_tick',now);
@@ -120,13 +275,14 @@ export class RaceControlBot{
   let budget=20;
   for(const s of dueSessions(data.races,now,60)){
    const lead=Math.max(0,Math.ceil((s.time-now)/MIN));
-   const rows=[...this.sql.exec("SELECT s.* FROM subscriptions s LEFT JOIN deliveries d ON d.chat=s.chat AND d.session=? WHERE s.lead>=? AND (s.mode='all' OR ?='race') AND (d.chat IS NULL OR (d.state='retry' AND d.retry<=?)) ORDER BY s.chat LIMIT ?",s.key,lead,s.code,now,budget)];
+   const rows=[...this.sql.exec("SELECT s.* FROM subscriptions s LEFT JOIN deliveries d ON d.chat=s.chat AND d.session=? LEFT JOIN notification_preferences p ON p.chat=s.chat WHERE s.lead>=? AND (s.mode='all' OR ?='race') AND (p.chat IS NULL OR p.favorite_only=0 OR EXISTS (SELECT 1 FROM json_each(p.races) WHERE value=?)) AND (d.chat IS NULL OR (d.state='retry' AND d.retry<=?)) ORDER BY s.chat LIMIT ?",s.key,lead,s.code,s.key.split(':').slice(0,2).join(':'),now,budget)];
    for(const sub of rows){
     const lang=langOf(sub.lang),t=TEXT[lang],result=await send(this.env,sub.chat,`🏁 ${s.time>now?t.reminder:t.late}\n${sessionText(s,lang)}`,lang);budget--;
     if(result.code===403){this.remove(sub.chat)}else{this.sql.exec('INSERT OR REPLACE INTO deliveries(chat,session,state,retry,expiry) VALUES (?,?,?,?,?)',sub.chat,s.key,result.ok||result.code===400?'sent':'retry',now+5*MIN,now+2*DAY)}
     if(result.code===429||budget<=0)return;
    }
   }
+  await this.resultTick(data.races,now,budget);
  }
  async fetch(request){
   // Serialize asynchronous operations in this object so overlapping cron/webhook calls cannot double-send.
@@ -137,6 +293,8 @@ export class RaceControlBot{
    if(path==='/tick'){await this.tick(now);return reply('OK')}
    if(path==='/setup'){await this.setup(now,true);return json(await this.health(now))}
    if(path==='/update'){return await this.handleUpdate(await request.json(),now)}
+   if(path==='/profile')return this.profileAction(await request.json());
+   if(path==='/reminders')return this.reminderAction(await request.json(),now);
    return reply('Not found',404);
   });this.queue=operation.catch(()=>{});try{return await operation}catch{return reply('Temporary failure',503)}
  }
@@ -145,6 +303,7 @@ function stub(env){return env.BOT_STATE.get(env.BOT_STATE.idFromName('race-contr
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
+  if(path==='/api/profile'||path==='/api/reminders')return accountRequest(request,env,path);
   if(request.method==='GET'&&(path==='/'||path==='/health')){
    const upstream=await stub(env).fetch('https://internal/health');
    const headers=new Headers(upstream.headers);headers.set('access-control-allow-origin',APP_ORIGIN);

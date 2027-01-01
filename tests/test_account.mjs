@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import worker,{RaceControlBot,verifyInitData,cleanProfile,resultLines} from '../bot/worker.mjs';
+const env={BOT_TOKEN:'12345:fake_test_token_not_a_real_key',WORKER_ORIGIN:'https://race-control-bot.test.workers.dev'};
+const objects=new Map();
+env.BOT_STATE={idFromName:x=>x,get:key=>{
+ if(!objects.has(key)){const db=new DatabaseSync(':memory:');const sql={exec(q,...args){const s=db.prepare(q);return /^SELECT/i.test(q)?s.all(...args):(s.run(...args),[])}};objects.set(key,new RaceControlBot({storage:{sql}},env))}
+ return {fetch:(u,i)=>objects.get(key).fetch(new Request(u,i))};
+}};
+const sign=(id,write=true,offset=0)=>{
+ const p=new URLSearchParams({auth_date:String(Math.floor(Date.now()/1000)+offset),query_id:'test',user:JSON.stringify({id,first_name:'Test '+id,allows_write_to_pm:write}),signature:'fake-third-party-signature'});
+ const secret=createHmac('sha256','WebAppData').update(env.BOT_TOKEN).digest();
+ p.set('hash',createHmac('sha256',secret).update([...p].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+'='+v).join('\n')).digest('hex'));return p.toString();
+};
+const post=async(path,action,initData,extra={},origin='https://redsanta246.github.io')=>{const r=await worker.fetch(new Request(env.WORKER_ORIGIN+'/api/'+path,{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify({action,initData,...extra})}),env);return {status:r.status,...await r.json()}};
+const a=sign(101),b=sign(202),c=sign(303,false);
+assert.equal((await verifyInitData(a,env.BOT_TOKEN)).id,101);
+assert.equal(await verifyInitData(a.replace('Test','Fake'),env.BOT_TOKEN),null);
+assert.equal(await verifyInitData(sign(101,true,-86401),env.BOT_TOKEN),null);
+assert.equal(await verifyInitData(sign(101,true,120),env.BOT_TOKEN),null);
+assert.equal(await verifyInitData(a+'&auth_date=1',env.BOT_TOKEN),null);
+assert.equal((await post('profile','get','fake')).status,401);
+assert.equal((await post('profile','get',a,{},'https://evil.example')).status,403);
+assert.equal(objects.size,0);
+const data={prefs:{theme:'dark',language:'ru',haptics:true,spoilers:false},favorites:['2026:1'],follows:['drivers:lewis-hamilton']};
+assert.equal(cleanProfile({...data,follows:['evil:bad']}),null);
+assert.deepEqual((await post('profile','get',a)).profile,{revision:0,data:null});
+assert.equal((await post('profile','save',a,{revision:0,data:{...data,privateUrl:'https://example.com'}})).profile.revision,1);
+assert.deepEqual((await post('profile','get',a)).profile.data,data);
+assert.deepEqual((await post('profile','get',b,{userId:101})).profile,{revision:0,data:null});
+assert.equal((await post('profile','save',a,{revision:0,data})).status,409);
+assert.deepEqual((await post('profile','delete',a,{revision:1})).profile,{revision:2,data:null});
+assert.equal((await post('profile','save',a,{revision:1,data})).status,409);
+const reminder={lang:'ru',lead:30,mode:'race',favoriteOnly:true,races:['2026:1'],results:true,people:[{key:'drivers:lewis-hamilton',name:'Lewis Hamilton'}]};
+assert.equal((await post('reminders','save',c,{data:reminder})).status,403);
+assert.equal((await post('reminders','save',a,{data:{...reminder,races:[]}})).status,400);
+assert.deepEqual((await post('reminders','save',a,{data:reminder})).reminders,reminder);
+assert.equal((await post('reminders','get',b)).reminders,null);
+assert.deepEqual(resultLines([{position:'2',Driver:{givenName:'Lewis',familyName:'Hamilton'},Constructor:{name:'Ferrari'},status:'Finished'},{position:'1',Driver:{givenName:'Other',familyName:'Driver'},Constructor:{name:'Other'}}],reminder.people),['P2 · Lewis Hamilton · Ferrari']);
+assert.equal((await post('reminders','disable',a)).reminders,null);
+assert.equal((await post('reminders','get',a)).reminders,null);
+console.log('PASS: signed Telegram auth, age/tampering, origin, isolated profiles, revision conflicts, delete, notification permission and result filtering');
