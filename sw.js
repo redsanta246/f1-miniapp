@@ -1,11 +1,11 @@
-/* Race Control 5.5 offline application shell. No external API or authenticated requests cached. */
+/* Race Control 5.6 offline application shell. No external API or authenticated requests cached. */
 "use strict";
-const CACHE="racecontrol-shell-5.5",base=new URL(self.registration.scope);
+const CACHE="racecontrol-shell-5.6",base=new URL(self.registration.scope);
 const manifest=[
- "index.html","design.css?v=5.5","tracks.js?v=9781a616daff","archive-tracks.js?v=9c7687fd309f","archive-data.js?v=f77486e72e97","paddock-data.js?v=5eb8b48972e3",
- "archive-core.js?v=5.5","analytics-data.js?v=d6edeb92bda5","analytics-core.js?v=5.5","locales.js?v=5.5",
- "locale-core.js?v=3e4e3d89de3d","profile-sync.js?v=3.6","replay-core.js?v=5.5","replay-ui.js?v=5.5",
- "intelligence-data.js?v=6c1dd8f209f7","intelligence-core.js?v=5.5","intelligence-ui.js?v=5.5","offline.js?v=5.5"
+ "index.html","design.css?v=5.6","tracks.js?v=9781a616daff","archive-tracks.js?v=9c7687fd309f","archive-data.js?v=f77486e72e97","paddock-data.js?v=5eb8b48972e3",
+ "archive-core.js?v=5.6","analytics-data.js?v=d6edeb92bda5","analytics-core.js?v=5.6","locales.js?v=5.6",
+ "locale-core.js?v=3e4e3d89de3d","profile-sync.js?v=3.6","replay-core.js?v=5.6","replay-ui.js?v=5.6",
+ "intelligence-data.js?v=6c1dd8f209f7","intelligence-core.js?v=5.6","intelligence-ui.js?v=5.6","offline.js?v=5.6"
 ];
 // Reject partial or mismatched deferred datasets before activating the new shell.
 const integrity=new Map([
