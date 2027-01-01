@@ -142,3 +142,5 @@ if(process.env.BASELINE_WORKER){
  assert.deepEqual(old.reminderState(95),restart.reminderState(95));
  console.log('PASS: baseline worker rollback and forward on shared fake storage');
 }
+
+await import('./rehearse_reminders.mjs');

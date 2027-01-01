@@ -65,3 +65,26 @@ This review branch advertises eventFilters=1 for explicit reminder saves. Existi
 2. Only after separate approval, preserve a private recoverable snapshot and exact prior build. Pause scheduler and preference writes, drain in-flight calls, check subscription counts and reconcile active deliveries before switching. Do not infer event IDs from old round numbers. If renumbering overlaps a live marker, keep scheduling paused until affected sessions and retries have passed or been explicitly reconciled.
 3. Rehearse on disposable data first. Compare subscription and preference rows before resuming. Each eligible session reserves round and event aliases together before sending. Pending and unknown acknowledgements suppress retries within the two-day retention period. This can miss a message. Explicit API errors may retry. This is not exactly-once delivery. Round reuse can suppress a different event. Old round-only markers cannot protect a moved event on their own.
 4. On rollback pause again, drain, reconcile opted-in filters against the actual schedule and active markers before reverting. The old worker ignores event IDs. Never resume ambiguous mappings automatically. Archive and invalidate companion metadata before old writes so a later upgrade cannot revive stale IDs. Preserve subscriptions and current delivery markers, never restore an older delivery log over newer sends. Compare counts and filters again. Require fresh opt-in after rollback. No automated production migration or cleanup is authorized.
+
+### 5.7 Smart Notifications — offline rehearsal only
+
+Keep #16 in draft. This adds no endpoint, binding, client feature or production migration. The only database opened by the rehearsal is SQLite in memory. Node 24, from the repository root, with the 5.6 release available locally:
+
+```sh
+scratch=$(mktemp -d)
+git show be10c0509d8e5476cf29f54d1ba523ffc3e34984:bot/worker.mjs > "$scratch/baseline.mjs" &&
+BASELINE_WORKER="$scratch/baseline.mjs" node tests/test_bot.mjs &&
+node tests/test_account.mjs
+```
+
+Without BASELINE_WORKER the cross-version checks are skipped. Expect HOLD for intentionally ambiguous fixtures, then PASS for numeric rollback, interruption, repeat runs, opt-out and Kyiv time. No external transport is needed. Do not supply real records to this fixture.
+
+**Decision gates for a separately approved migration**
+
+1. Pause scheduling and preference changes, drain pending calls, keep opt-outs authoritative and capture a protected consistent snapshot. Verify the exact prior build. Compare subscription keys, language, lead, mode, preferences, opt-in timestamps, pending calls and delivery history. Counts alone cannot prove equivalence.
+2. Default to no migration. The fixture assumes explicit independent confirmation of both the old binding and the provenance of its sent marker. A current schedule, a matching circuit or a round alone is insufficient. Check for orphan or malformed rows, conflicting evidence, partial schedules, cancellations, multiple visits, reused rounds and expired markers. Hold affected batches without writes or sends. Only aggregate reason counts may leave the review. Resolve by explicit confirmation or waiting for the ambiguity to clear.
+3. The synthetic case covers one confirmed race-only favourite per subscriber, a move from 9 to 11, no digests and a fully known delivery history. Preserve the numeric fallback for the confirmed new round. Bridge confirmed sent markers across the original round, event identity and new round with the original expiry. Never extend retention, copy a stale retry, or overwrite a newer state. For a reused round, an old marker can suppress a different race. Do not resume during that collision. Pending, unknown and retry states require reconciliation. Rehearsal uses a single local transaction and verifies interruption and a second pass. This is not a transaction guarantee on a deployed Durable Object.
+4. Keep eligibility in UTC. Reject missing starts. Verify the Kyiv spring gap, repeated autumn hour, date rollover and lead boundary. A repeated civil time is not a delivery key. Recheck current consent after draining. Removing a subscription twice must remain safe. Never restore a deleted subscription from a snapshot.
+5. For rollback, pause and drain again. Reconfirm round assignments and marker provenance. Keep current numeric filters and delivery tombstones, invalidate companion filters, then test the exact prior build against the staged copy. Reconcile current consent before resuming. A later upgrade requires explicit confirmation again. After a failed transaction with no external effects the original rows must match exactly. After successful sends rollback must preserve the newer delivery history.
+
+**Still blocked for deployment.** Result digests use a separate round-based path. Transport uncertainty, retention beyond two days, a reused round during an active marker, resubscription after deletion of delivery history, old clients replacing event filters, and multi-event reconciliation require separate decisions. The rehearsal cannot certify live storage, exactly-once delivery or unseen historical mappings. No production access or activation is part of this review.
