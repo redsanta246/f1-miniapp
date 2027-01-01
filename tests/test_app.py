@@ -105,6 +105,15 @@ def finder_contract(browser,base):
     field.fill("Сільверстоун 1950")
     field.press("Enter")
     expect(l("#panel-detail .hero-title")).to_contain_text("British")
+    for mode in ("terrain","plan","terrain"):
+        if not l("[data-relief-switch]").count():
+            l("#finder-open").click()
+            field.fill("Circuit of the Americas")
+            field.press("Enter")
+        else:
+            l("[data-relief-switch]").press("Enter")
+        expect(l(".atlas-viewer [data-mode="+mode+"] canvas")).to_be_visible()
+        expect(l("[data-height-marker]")).to_have_count(int(mode=="terrain"))
     assert not errors,errors
     p.close()
 
@@ -462,6 +471,9 @@ def main():
         expect(page.locator(".circuit-3d-canvas")).to_be_visible()
         expect(page.locator(".circuit-3d-canvas")).to_have_attribute("width",re.compile(r"^[1-9]\d+$"))
         stage=page.locator("#panel-detail .circuit-3d-canvas")
+        expect(page.locator('#panel-detail [data-mode="plan"]')).to_be_visible()
+        page.locator("[data-track3d-orbit]").click()
+        page.wait_for_timeout(420)
         moving=stage.evaluate("c=>[c.width,c.clientWidth]")
         page.locator("[data-track3d-pause]").click()
         # Constrained orbit trades backing pixels for speed, then recovers

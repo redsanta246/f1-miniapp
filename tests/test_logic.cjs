@@ -56,10 +56,16 @@ const payload={MRData:{RaceTable:{Races:[past,future]}}};
  assert.match(special,/Гонка\\, круг\\;/);assert(!special.includes("\r\nX:bad"));
  assert(special.split("\r\n").every(line=>Buffer.byteLength(line)<=75));
  for(const [id,t] of Object.entries(tracks)){assert.equal(t.closed,true,id);assert(t.points.every(p=>p.every(x=>Number.isFinite(x)&&x>=0&&x<=1)),id);assert(a.buildTrack3DGeometry(t),id)}
+ const dem=a.buildTrack3DGeometry(tracks.americas);
+ assert.equal(dem.count,520);
+ assert.equal(dem.cz.indexOf(Math.max(...dem.cz)),74);
+ assert(Math.abs(Math.max(...dem.cz)*1825-30.8)<.01);
+ assert(Math.abs((dem.cz[74]-dem.cz[0])*1825-27.2)<.01);
+ for(let i=0;i<dem.count;i++)assert(Math.abs(dem.cz[i]-dem.cz[(i+1)%dem.count])*1825<2.2);
  // Fit all archived and live geometries at ordinary zoom across camera angles and mobile sizes.
  const historic={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../archive-tracks.js"),"utf8"),historic);
  const all=[...Object.entries(tracks),...Object.entries(historic.window.F1_HISTORICAL.layouts)];assert.equal(all.length,186);
- for(const [id,t] of all){const geom=a.buildTrack3DGeometry(t);assert(geom,id);for(const [w,h] of [[240,268],[320,500],[600,260]])for(const pitch of [0,.6,1.25])for(let i=0;i<8;i++){const yaw=i*Math.PI/4,f=a.fitTrackCamera(geom,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch),w,h);assert(f.scale>0&&Number.isFinite(f.scale),id);assert(f.cx+f.minX*f.scale>=9&&f.cx+f.maxX*f.scale<=w-9,id);assert(f.cy+f.minY*f.scale>=9&&f.cy+f.maxY*f.scale<=h-9,id)}}
+ for(const [id,t] of all){const geom=a.buildTrack3DGeometry(t);assert(geom,id);if(id!=="americas")assert(geom.cz.every(z=>z===0),id);for(const [w,h] of [[240,268],[320,500],[600,260]])for(const pitch of [0,.6,1.25])for(let i=0;i<8;i++){const yaw=i*Math.PI/4,f=a.fitTrackCamera(geom,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch),w,h);assert(f.scale>0&&Number.isFinite(f.scale),id);assert(f.cx+f.minX*f.scale>=9&&f.cx+f.maxX*f.scale<=w-9,id);assert(f.cy+f.minY*f.scale>=9&&f.cy+f.maxY*f.scale<=h-9,id)}}
  // One revolution at the default pitch must fit, with no visible zoom pumping.
  for(const [id,t] of all){
    const model=a.buildTrack3DGeometry(t),pitch=55*Math.PI/180;

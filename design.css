@@ -634,3 +634,13 @@ body.finder-active{overflow:hidden}
 #detail-wiki-slot{scroll-margin-top:calc(var(--safe-top) + 94px)}
 .gp-heading .hero-top{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}
 .gp-heading .hero-top .badge{font-size:10px;padding:4px 7px}
+
+/* Terrain profile shares the moving lap marker's distance axis. */
+.relief-strip{background:#0c1621;color:#ecf6ff;padding:10px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;line-height:1.4;gap:6px}
+.relief-strip a{color:#93e4ff}
+.relief-strip svg{display:block;height:46px;width:100%;flex-basis:100%}
+[data-relief-switch]{margin:4px auto 12px;min-height:44px;display:block}
+.track-dialog [data-relief-switch]{display:none}
+@media(max-height:510px){.track-dialog .relief-strip,.track-dialog .circuit-map-caption{display:none}}
+.circuit-map-wrap[data-mode] .circuit-map-caption{color:#b6c6d6;background:#10121b;padding:9px 12px;margin:0}
+.circuit-map-wrap[data-mode] .circuit-controls .circuit-toggle-btn[aria-pressed=true]{background:#bd1232;color:#fff;border-color:#dc3855}
