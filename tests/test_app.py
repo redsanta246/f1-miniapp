@@ -55,6 +55,59 @@ def route_api(route):
     route.fulfill(json=data,headers={"Access-Control-Allow-Origin":"*"})
 def wiki(route):
     route.fulfill(json={"query":{"pages":[{"title":"Test","revisions":[{"slots":{"main":{"content":"| length_km = 5.412\n| turns = 19"}}}]}]}},headers={"Access-Control-Allow-Origin":"*"})
+def finder_contract(browser,base):
+    p=browser.new_page(service_workers="block",viewport={"width":320,"height":740},color_scheme="dark")
+    p.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
+    p.set_default_timeout(7500)
+    errors=[];requests=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.route(re.compile(r"^https://"),lambda r:r.abort())
+    p.route("https://api.jolpi.ca/**",lambda r:r.fulfill(json=races([]),headers={"Access-Control-Allow-Origin":"*"}))
+    def dataset(route):
+        file=route.request.url.split("/")[-1].split("?")[0]
+        requests.append(file)
+        if file=="paddock-data.js" and requests.count(file)==1:
+            # The integrity check must prevent the wrong release from executing.
+            return route.fulfill(body="window.RC_PADDOCK={bad:true}",content_type="application/javascript")
+        route.continue_()
+    p.route(re.compile(r"/(archive-tracks|paddock-data|analytics-data|intelligence-data)\.js"),dataset)
+    p.goto(base)
+    expect(p.locator(".fia-spotlight")).to_be_visible()
+    l=p.locator
+    p.keyboard.press("Control+k")
+    field=l("#finder-query")
+    expect(field).to_be_focused()
+    field.fill("?!")
+    expect(l("#finder-results [role=status]")).to_be_visible()
+    field.fill("<img onerror=oops>")
+    expect(l("#finder-results img, #finder-results [data-hit]")).to_have_count(0)
+    field.fill("McLaren")
+    expect(l("#finder-results section")).to_have_count(2)
+    field.press("ArrowDown")
+    expect(l(".finder-row").first).to_be_focused()
+    p.keyboard.press("Escape")
+    expect(l("#finder-open")).to_be_focused()
+    l("#finder-open").click()
+    field.fill("Monza")
+    l("[data-more-kind=races]").click()
+    assert l(".finder-row").count()>10
+    assert not requests
+    field.fill("Portimao 2027")
+    field.press("Enter")
+    expect(l("#calendar-items .fia-date")).to_have_count(1)
+    l("#finder-open").click()
+    field.fill("Айртон Сенна")
+    field.press("Enter")
+    expect(l("#finder-results [role=alert]")).to_be_visible()
+    l("#finder-results [data-hit]").click()
+    expect(l(".profile-hero")).to_contain_text("Senna")
+    l("#finder-open").click()
+    field.fill("Сільверстоун 1950")
+    field.press("Enter")
+    expect(l("#panel-detail .hero-title")).to_contain_text("British")
+    assert not errors,errors
+    p.close()
+
 def dashboard_contract(browser,base):
     p=browser.new_page(viewport={"width":320,"height":740},service_workers="block")
     p.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
@@ -377,6 +430,7 @@ def main():
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
         launch_contract(browser,base)
         event_contract(browser,base)
+        finder_contract(browser,base)
         dashboard_contract(browser,base)
         schedule_contract(browser,base)
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2,color_scheme="dark")
@@ -961,6 +1015,10 @@ def main():
         account_page.wait_for_function("window.sharedCalendar?.includes('BEGIN:VCALENDAR')")
         assert "signed-test-fixture" not in account_page.evaluate("window.sharedCalendar")
         account_page.get_by_role("button",name="Открыть Гран-при").click()
+        account_page.locator("#finder-open").click()
+        account_page.evaluate("handlers.back()")
+        expect(account_page.locator("#finder")).not_to_be_visible()
+        expect(account_page.locator("#panel-detail")).to_be_visible()
         account_page.locator("#panel-detail [data-track3d-expand]").click()
         assert account_page.evaluate("window.backShown")
         account_page.evaluate("handlers.back()")
