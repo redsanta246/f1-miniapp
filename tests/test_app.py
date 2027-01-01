@@ -114,6 +114,10 @@ def schedule_contract(browser,base):
     expect(page.locator("#panel-next [data-export-weekend]")).to_have_count(0)
     expect(page.locator("#panel-next .countdown-wrap")).to_have_count(0)
     page.screenshot(path="/tmp/f1-saved-schedule.png")
+    feed=[item]
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(page.locator("#panel-next [data-export-weekend]")).to_have_count(1)
+    expect(page.locator("#panel-next .schedule-source.stale")).to_have_count(0)
     feed=[item,dict(item,Circuit={"circuitId":"istanbul"})]
     refresh()
     expect(page.locator("#panel-next .fia-date")).to_have_count(1)

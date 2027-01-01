@@ -2146,7 +2146,12 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           return true
         }
         const exp=event.target.closest("[data-export-weekend]");
-        if(exp){const race=rememberRace.get(exp.dataset.exportWeekend);if(race)downloadWeekend(race);return true}
+        if(exp){
+          // Export the event on screen, never a replacement assigned its old round.
+          const race=state.detailRace||state.cache.next?.nextRace;
+          if(race&&keyFor(race)===exp.dataset.exportWeekend)downloadWeekend(race);
+          return true;
+        }
         const reveal=event.target.closest("[data-reveal]");
         if(reveal){
           state.revealed.add(reveal.dataset.reveal);haptic();
@@ -2178,7 +2183,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         if(event.target.closest("[data-clear-cache]")){
           for(const k of Array.from(memory.keys()))if(k.startsWith(PREFIX+"api_"))removeValue(k);
           try{Object.keys(localStorage).filter(k=>k.startsWith(PREFIX+"api_")).forEach(removeValue)}catch(_){}
-          seasonSnapshot=null;state.cache.next=null;state.cache.calendar=null;state.cache.standings=null;state.cache.roundResults={};window.RCReplayUI?.clear();
+          seasonSnapshot=null;
+          for(const key of rememberRace.keys())if(key.startsWith("2027:"))rememberRace.delete(key);
+          state.cache.next=null;state.cache.calendar=null;state.cache.standings=null;state.cache.roundResults={};window.RCReplayUI?.clear();
           showToast("Кэш очищен");return true
         }
         return false
@@ -2575,7 +2582,8 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return seasonRequest;
       }
       function outdated(r){
-        return r.scheduleStale||r.scheduleTime!=null&&(Date.now()-r.scheduleTime>=DATA_TTL||
+        return r.scheduleStale||r.scheduleTime!=null&&(window.navigator?.onLine===false||
+          Date.now()-r.scheduleTime>=DATA_TTL||
           !raceList(seasonSnapshot?.payload).some(x=>x.venue===r.venue&&x.round===r.round&&!x.scheduleStale&&timingKey(x)===timingKey(r)));
       }
       function sourceStrip(record){
@@ -5089,13 +5097,20 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return rememberRace.get(String(season||state.calendarYear)+":"+String(roundStr))||null;
       }
       window.addEventListener("popstate",()=>{if(state.detailRace)closeRaceDetail(true)});
-      function refreshAfterPause(){
-        if(document.hidden||state.detailRace)return;
+      function refreshAfterPause(event){
+        if(document.hidden)return;
+        const reconnected=event?.type==="online"&&appYear===2027;
+        if(state.detailRace){
+          if(state.detailRace.venue&&(reconnected||outdated(state.detailRace))&&
+            !document.activeElement?.matches("input,textarea,select")&&!state.closeExpandedMap)refreshActiveTab();
+          return;
+        }
         if(state.activeTab==="about"){refreshBotHealth();return}
         if(state.activeTab==="paddock")return;
         if(document.activeElement?.matches("input,textarea,select"))return;
         const entry=state.cache[state.activeTab];
-        if(entry&&Date.now()-entry.loaded>=DATA_TTL)refreshActiveTab();
+        if(entry&&(Date.now()-entry.loaded>=DATA_TTL||
+          reconnected&&(state.activeTab==="next"||state.activeTab==="calendar"&&entry.year===2027)))refreshActiveTab();
       }
       document.addEventListener("visibilitychange",refreshAfterPause);
       window.addEventListener("online",refreshAfterPause);
