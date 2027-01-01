@@ -4,6 +4,7 @@ for(const f of ["archive-data.js","archive-tracks.js","paddock-data.js","archive
 const A=ctx.window.RaceArchive,C=ctx.window.RCIntel,I=ctx.window.RC_INTEL_TEAMS,X=ctx.window.RCAnalysis;
 const same=(a,b)=>assert.equal(JSON.stringify(a),JSON.stringify(b));
 const load=y=>JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(root,"archive",y+".json.gz"))));
+const R=require("../replay-core.js");let stopCount=0,withStops=0;
 const expected={};let rounds=0,standingChecks=0;
 for(const [year,events] of Object.entries(A.data.events)){
  const s=load(year);
@@ -11,6 +12,13 @@ for(const [year,events] of Object.entries(A.data.events)){
    const r=s.rounds[round],facts=C.raceFacts(s,year,round),raw=(r.race||[]).map(row=>A.decode("race",row));
    assert.equal(facts.race.date,events[round].date);assert.equal(facts.listed,new Set(raw.filter(x=>x.driverId).map(x=>x.driverId)).size||null);
    same(facts.winners,[...new Set(raw.filter(x=>x.positionText==="1").map(x=>x.driverId).filter(Boolean))]);
+   const records=(r.pit||[]).map(row=>A.decode("pit",row));
+   const observed=R.pitStrategy(R.pitRows(records.map(p=>({...p,duration:p.time}))));
+   assert.equal(observed.count,records.length,year+"/"+round);
+   if(records.length)withStops++;
+   stopCount+=records.length;
+   same(observed.laps.map(x=>[x.lap,x.drivers.slice().sort()]),
+     [...new Set(records.map(p=>p.lap))].sort((a,b)=>a-b).map(lap=>[lap,records.filter(p=>p.lap===lap).map(p=>p.driverId).sort()]));
    const groups=new Map();
    for(const row of raw){if(!row.driverId||!A.profile(row.constructorId,"teams"))continue;if(!groups.has(row.constructorId))groups.set(row.constructorId,[]);groups.get(row.constructorId).push(row)}
    for(const [team,list] of groups){
@@ -29,7 +37,7 @@ for(const [year,events] of Object.entries(A.data.events)){
    }
  }
 }
-assert.equal(rounds,1172);assert.equal(Object.keys(I).length,186);for(const id of Object.keys(I))same(I[id],expected[id]);
+assert.equal(stopCount,22867);assert.equal(withStops,620);assert.equal(rounds,1172);assert.equal(Object.keys(I).length,186);for(const id of Object.keys(I))same(I[id],expected[id]);
 const s24=load(2024),b=C.raceFacts(s24,2024,1),s25=load(2025),b25=C.raceFacts(s25,2025,4);
 same(b.winners,["max-verstappen"]);assert.equal(b.maxLaps,57);assert.equal(b.stops,43);assert.equal(b.fastest.ms,92608);assert(C.commonDrivers(b,b25).length>10);
 const c88=C.championship(load(1988),1988,"drivers",["ayrton-senna","alain-prost"]);same(c88.rows.at(-1).values.map(v=>v.points),[90,87]);assert.equal(c88.rows.at(-1).values[1].gap,3);

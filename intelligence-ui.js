@@ -4,7 +4,7 @@
 const A=root.RaceArchive,X=root.RCAnalysis,C=root.RCIntel;if(!A||!X||!C)return;
 const E=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const years=Object.keys(A.data.events).map(Number).sort((a,b)=>b-a);
-const latest=years[0],colors=["#ef4056","#36c8e7","#efaa42","#9c7afa","#50c990"];
+const latest=years[0],colors=[1,2,3,4,5].map(n=>"var(--plot-"+n+")");
 const name=(id,kind="drivers")=>A.profile(id,kind)?.name||id||"—";
 const num=v=>v==null?"—":String(Math.round(v*1000)/1000);
 const rank=v=>v==null?"—":"P"+v;
@@ -28,13 +28,43 @@ function chart(series,xValues,{metric="points",cursor=null,caption=""}={}){
  const W=340,H=194,x0=44,x1=327,y0=12,y1=157,reverse=metric==="rank",start=Math.min(...xValues),end=Math.max(...xValues);
  let min=reverse?1:Math.min(0,...valid),max=reverse?Math.max(2,...valid):Math.max(1,...valid);
  if(metric==="winRate"){min=0;max=100}
+ else if(!reverse&&min===0){
+   // Round the scale, never the recorded observations.
+   const unit=10**Math.floor(Math.log10(max/4));
+   max=4*unit*[1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(step=>4*unit*step>=max);
+ }
  const x=v=>x0+(v-start)/Math.max(1,end-start)*(x1-x0),y=v=>reverse?y0+(v-min)/Math.max(1,max-min)*(y1-y0):y1-(v-min)/Math.max(1,max-min)*(y1-y0);
  const ticks=[...new Set(Array.from({length:5},(_,i)=>reverse?Math.round(min+(max-min)*i/4):Math.round((min+(max-min)*i/4)*10)/10))];
  let body=ticks.map(v=>'<line x1="'+x0+'" y1="'+y(v)+'" x2="'+x1+'" y2="'+y(v)+'" class="intel-grid"/><text x="'+(x0-5)+'" y="'+(y(v)+3)+'" text-anchor="end">'+E(num(v))+'</text>').join("");
  const labels=[...new Set([start,Math.round(start+(end-start)/2),end])];body+=labels.map(v=>'<text x="'+x(v)+'" y="179" text-anchor="middle">'+v+'</text>').join("");
  if(cursor!=null)body+='<line x1="'+x(cursor)+'" x2="'+x(cursor)+'" y1="'+y0+'" y2="'+y1+'" class="intel-cursor"/>';
- series.forEach((s,i)=>{let prev=false,prevX=null;const path=s.values.map((v,j)=>{const xx=xValues[j];if(!Number.isFinite(v)){prev=false;prevX=null;return ""}const out=(prev&&xx===prevX+1?"L":"M")+x(xx).toFixed(1)+" "+y(v).toFixed(1);prev=true;prevX=xx;return out}).join(" ");const color=colors[i%colors.length];body+='<path d="'+path+'" stroke="'+color+'" fill="none" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>'+s.values.map((v,j)=>Number.isFinite(v)?'<circle cx="'+x(xValues[j])+'" cy="'+y(v)+'" r="'+(xValues[j]===cursor?3.5:2)+'" fill="'+color+'"/>':"").join("")});
- return '<div class="intel-legend">'+series.map((s,i)=>'<span><i style="background:'+colors[i%colors.length]+'"></i>'+E(s.label)+'</span>').join("")+'</div><svg class="intel-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+E(caption)+'">'+body+'</svg>';
+ // Distinct line patterns and marker shapes keep series identifiable in monochrome.
+ const patterns=["none","7 4","2 4","9 3 2 3","11 5"];
+ function marker(i,cx,cy,r){
+   const shape=['<circle r="'+r+'"/>','<rect x="-1" y="-1" width="2" height="2"/>',
+     '<path d="M0 -1.3 1.3 0 0 1.3 -1.3 0Z"/>','<path d="M0 -1.3 1.2 1H-1.2Z"/>',
+     '<path d="M-1.2 0H1.2M0 -1.2V1.2" stroke="'+colors[i]+'" stroke-width=".85"/>'][i];
+   return '<g transform="translate('+cx+' '+cy+') scale('+(i?r:1)+')" fill="'+colors[i]+'">'+shape+'</g>';
+ }
+ series.forEach((s,i)=>{
+   let last=null;
+   const path=s.values.map((v,j)=>{
+     if(!Number.isFinite(v)){last=null;return ""}
+     const xx=xValues[j],cmd=last!==null&&xx===last+1?"L":"M";last=xx;
+     return cmd+x(xx).toFixed(1)+" "+y(v).toFixed(1);
+   }).join(" ");
+   body+='<path d="'+path+'" stroke="'+colors[i]+'" stroke-dasharray="'+patterns[i]+'" fill="none" stroke-width="2" stroke-linejoin="round"/>';
+   s.values.forEach((v,j)=>{
+     if(Number.isFinite(v))body+=marker(i,x(xValues[j]).toFixed(1),y(v).toFixed(1),xValues[j]===cursor?3.8:2);
+   });
+ });
+ const axis=start>=1950?"Сезон":"Этап";
+ const selected=xValues.indexOf(cursor);
+ const legend=series.map((s,i)=>'<span><svg aria-hidden="true" width="26" height="14" viewBox="0 0 26 14"><path d="M1 7H25" stroke="'+colors[i]+'" stroke-width="2" stroke-dasharray="'+patterns[i]+'"/>'+marker(i,13,7,3)+'</svg>'+E(s.label)+(selected<0?'':'<b>'+num(s.values[selected])+'</b>')+'</span>').join("");
+ const rows=xValues.map((v,j)=>'<tr'+(cursor===v?' aria-current="true"':'')+'><th scope="row">'+v+'</th>'+series.map(s=>'<td>'+num(s.values[j])+'</td>').join("")+'</tr>').join("");
+ return '<div class="plot-context"><span>F1DB</span><strong><span>'+axis+'</span> '+E(cursor)+'</strong></div><div class="intel-legend">'+legend+'</div><svg class="intel-chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+E(caption)+'">'+body+'</svg>'+
+   '<details class="plot-data"><summary>Значения на графике</summary><div tabindex="0"><table><caption>F1DB · <span>'+E(caption)+'</span></caption><thead><tr><th scope="col">'+axis+'</th>'+
+   series.map(s=>'<th scope="col">'+E(s.label)+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div></details>';
 }
 function setTarget(mode,params={}){
  if(mode==="race"){state.mode="race";if(A.race(params.year,params.round)){state.yearA=Number(params.year);state.roundA=String(params.round);if(state.yearB===state.yearA&&state.roundB===state.roundA){const other=roundOptions(state.yearA).find(x=>x[0]!==state.roundA);if(other)state.roundB=other[0];else {state.yearB=years.find(y=>y!==state.yearA)||latest;state.roundB=roundOptions(state.yearB)[0]?.[0]}}}}
@@ -72,8 +102,17 @@ function mount(el,ctx){
    }catch{if(active()&&token===seq)output("intel-result",retry())}
  }
  async function champView(token){
+   const focused=document.activeElement;
+   const attr=el.contains(focused)&&["data-intel-control","data-intel-pick","data-intel-mode"].find(a=>focused.hasAttribute(a));
+   const restore=()=>{
+     if(attr&&document.activeElement===document.body&&active()&&token===seq){
+       const field=[...el.querySelectorAll("["+attr+"]")].find(n=>n.getAttribute(attr)===focused.getAttribute(attr));
+       field?.focus({preventScroll:true});
+     }
+   };
    const year=state.champYear,kind=state.champKind;const lock=hidden("intel:champ:"+year+":"+kind,"Динамика чемпионата скрыта");
    set(sub("Борьба за чемпионство",'<div class="intel-two">'+select("champYear","Сезон",yearOptions(),year)+select("champKind","Зачёт",[["drivers","Пилоты"],["teams","Конструкторы"]],kind)+'</div>')+(lock||'<div id="intel-result">'+waiting()+'</div>'));
+   restore();
    if(lock)return;
    try{const s=await A.season(year);if(!active()||token!==seq)return;const base=C.championship(s,year,kind);
      if(!base.order.length){output("intel-result",sub("Зачёт",note(kind==="teams"&&year<1958?"До 1958 года зачёта конструкторов не было.":"Нет официальных зачётных записей.")));return}
@@ -86,6 +125,7 @@ function mount(el,ctx){
        (current?.leader?'<div class="intel-leader"><span>Лидер после этапа</span><strong>'+E(name(current.leader.id,kind))+'</strong><b>'+num(current.leader.points)+' очк.</b></div>':note("Нет официального зачёта после этого этапа."))+
        '<div class="intel-simple-table"><div class="intel-line intel-four intel-head"><span>Участник</span><span>Место</span><span>Очки</span><span>Δ</span></div>'+state.champIds.map((id,i)=>{const v=current?.values[i];return '<div class="intel-line intel-four"><strong style="border-left:3px solid '+colors[i]+';padding-left:6px">'+E(name(id,kind))+'</strong><span>'+rank(v?.rank)+'</span><span>'+num(v?.points)+'</span><span>'+signed(v?.gap)+'</span></div>'}).join("")+'</div>'+
        (current?raceLink(year,current.round,"Открыть выбранный этап ↗"):"")+note("Только официальные значения F1DB после этапа, с действовавшими тогда правилами зачёта. Пропуски остаются пропусками. Для дублирующихся записей конструктора берётся лучшая позиция без сложения очков."),String(year)));
+     restore();
    }catch{if(active()&&token===seq)output("intel-result",retry())}
  }
  const duelLabels={finish:"Гонка",qualifying:"Квалификация",grid:"Стартовая решётка",sprint:"Спринт"};
