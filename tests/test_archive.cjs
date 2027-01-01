@@ -21,6 +21,10 @@ for(const [year,events] of Object.entries(d.events)){
  }
 }
 assert.equal(races,1172);
+const catalog=A.circuitCatalog();assert.equal(catalog.length,78);assert.equal(catalog.reduce((n,c)=>n+c.events.length,0),1172);assert.equal(catalog.reduce((n,c)=>n+c.layouts.length,0),160);
+const indexed=new Set();for(const c of catalog){assert(c.years.length);for(const layout of c.layouts){assert(g.layouts[layout.id]);assert(layout.events.length);for(const item of layout.events){const key=item.year+":"+item.round;assert(!indexed.has(key),key);indexed.add(key);const race=A.race(item.year,item.round);const e=A.event(race);assert.equal(e.circuit,c.id);assert.equal(e.layout,layout.id);assert.equal(e.length,item.length);assert.equal(e.turns,item.turns);assert.equal(A.layoutEvent(c.id,layout.id,item.year,item.round).date,e.date)}}}assert.equal(indexed.size,1172);
+assert.equal(A.circuitHistory("villeneuve").id,"montreal");assert.equal(A.circuitCatalog({query:"Бахрейн",year:2020})[0].id,"bahrain");assert(A.circuitCatalog({query:"Francorchamps"}).some(c=>c.id==="spa-francorchamps"));assert(A.circuitCatalog({query:"ZZZ no circuit"}).length===0);assert(A.circuitCatalog({multi:true}).every(c=>c.layouts.length>1));assert(A.circuitCatalog({year:1950}).every(c=>c.years.includes(1950)));assert.equal(A.circuitHistory("bahrain").layouts.length,3);assert.equal(A.layoutEvent("bahrain","bahrain-1",2020,15).length,5.412);assert.equal(A.layoutEvent("bahrain","bahrain-3",2020,16).length,3.543);assert.equal(A.layoutEvent("bahrain","bahrain-3",2020,15),null);
+
 const jac=A.race(1985,1);assert.equal(A.event(jac).layout,"jacarepagua-1");assert.equal(A.event(jac).length,5.031);
 assert.equal(A.event(A.race(2020,15)).layout,"bahrain-1");assert.equal(A.event(A.race(2020,16)).layout,"bahrain-3");
 assert.notEqual(A.event(A.race(1950,1)).layout,A.event(A.race(2026,9)).layout);
