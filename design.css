@@ -1,4 +1,4 @@
-/* Race Control 5.1 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 5.2 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -339,7 +339,7 @@ button:disabled{cursor:default;opacity:.58}
  #paddock-list .person-card{padding:10px}
 }
 
-/* Race Control 5.1 · weekend and circuit detail */
+/* Race Control 5.2 · weekend and circuit detail */
 :root[data-theme="dark"] body{background-image:radial-gradient(ellipse at 85% 0%,rgba(185,47,57,.075),transparent 27rem)}
 :root[data-theme="dark"] :is(.weekend,.atlas-profile,.atlas-profile+.card){background:linear-gradient(135deg,rgba(140,160,195,.1),transparent 75%),var(--bg-card);border-color:rgba(174,188,211,.18)}
 .weekend .section-head{display:flex;flex-flow:row wrap;align-items:baseline;gap:5px 12px;margin:0 0 8px}
@@ -416,3 +416,22 @@ button:disabled{cursor:default;opacity:.58}
 
 #panel-calendar .fia-source+.filter-bar{margin:2px 0 0}
 #panel-calendar .fia-date .row-sub{color:var(--text-secondary)}
+
+/* Grand Prix briefing */
+.gp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.gp-heading>div:first-child{min-width:0;overflow-wrap:anywhere}
+.gp-heading .hero-title{margin:0;font-size:clamp(22px,5.8vw,42px);line-height:1.08}
+.gp-heading .track-preview{flex:none;width:clamp(84px,29%,230px);height:auto;aspect-ratio:1.2;border:0;background:radial-gradient(var(--border) 1px,transparent 1px) center/11px 11px}
+.gp-heading .track-preview svg{width:100%;height:100%}
+.gp-card .meta-list{padding-top:12px;border-top:1px solid var(--border);gap:7px}
+.detail-actions .replay-quick,#panel-detail [data-export-weekend]{background:#c7192a;color:white;border:0;min-height:48px}
+#panel-detail .session-day{display:flex;align-items:center;gap:9px;margin:12px 0 2px;font-size:13px;line-height:1.45;color:var(--text-secondary);font-weight:650}
+#panel-detail .session-day:first-child{margin-top:4px}
+#panel-detail .session-day::after{content:"";height:1px;flex:1;background:var(--border)}
+#panel-detail .session-row{border:0;padding:7px 0 7px 14px;position:relative}
+#panel-detail .session-row::before{content:"";position:absolute;left:1px;width:5px;height:5px;border-radius:50%;background:var(--text-secondary)}
+#panel-detail .session-row:is(.session-next,:has(.session-race))::before{background:var(--f1-red-bright)}
+#panel-detail .session-next{padding-inline:16px 6px}
+#panel-detail .session-next::before{left:5px}
+#panel-detail .next-session-label{display:block;font-size:12px}
+#panel-detail .circuit-map-toolbar{background:var(--bg-elevated);border-bottom-color:var(--border)}
