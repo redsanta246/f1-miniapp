@@ -120,5 +120,28 @@
     const wrap=(key,rows)=>record({MRData:{StandingsTable:{StandingsLists:[{season:String(year),round:String(Object.keys(s.rounds).length),[key]:rows}]}}});
     return {driverRecord:wrap("DriverStandings",drivers),constructorRecord:wrap("ConstructorStandings",teams)};
   }
-  global.RaceArchive={data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
+  // Career and chassis index is derived from the same fixed F1DB snapshot.
+  const paddock=global.RC_PADDOCK||{};
+  const cars=(paddock.cars||[]).map(([team,name,years],i)=>({id:String(i),team,name,years}));
+  const careerHistory=(id,kind="drivers")=>paddock[kind]?.[id]||[];
+  const carProfile=id=>/^\d+$/.test(String(id))?cars[Number(id)]||null:null;
+  const searchMatch=(query,values)=>searchNormalize(query).split(" ").filter(Boolean).every(w=>searchNormalize(values.join(" ")).includes(w));
+  function carCatalog({year=null,team=null,query=""}={}){
+    return cars.filter(c=>(year==null||c.years.includes(Number(year)))&&(!team||c.team===team)&&searchMatch(query,[c.name,profile(c.team,"teams")?.name,c.team,...c.years])).sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  function entityCatalog(kind,query=""){
+    return Object.keys(paddock[kind]||{}).filter(id=>{const p=profile(id,kind);return p&&searchMatch(query,[p.name,p.full,p.country,id])}).sort((a,b)=>profile(a,kind).name.localeCompare(profile(b,kind).name));
+  }
+  function seasonRounds(s,year,id,kind){
+    const field=kind==="drivers"?"driverId":"constructorId";
+    return Object.keys(s?.rounds||{}).map(Number).sort((a,b)=>a-b).flatMap(round=>{
+      const r=race(year,round);if(!r)return [];
+      const data=s.rounds[round],pick=k=>(data[k]||[]).map(row=>decode(k,row)).filter(a=>a[field]===id);
+      const raceRows=pick("race"),sprint=pick("sprint"),qualifying=pick("qualifying"),grid=pick("grid");
+      const pre=pick("pre"),q1=pick("q1"),q2=pick("q2");
+      if(!raceRows.length&&!sprint.length&&!qualifying.length&&!grid.length&&!pre.length&&!q1.length&&!q2.length)return [];
+      return [{round,race:r,raceRows,sprint,qualifying,grid,pre,q1,q2}];
+    });
+  }
+  global.RaceArchive={careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
 })(window);
