@@ -1,4 +1,4 @@
-/* Race Control 4.3 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 4.4 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -281,3 +281,20 @@ button:disabled{cursor:default;opacity:.58}
 .event-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:160px;overflow:auto}
 .event-list .watch-btn,[data-event-settings],[data-event-update]{height:auto;min-height:44px;white-space:normal}
 @media(min-width:740px){.event-list{grid-template-columns:repeat(2,minmax(0,1fr))}.event-card:only-child{grid-column:1/-1}}
+
+.rem-review{display:grid;gap:12px;border-inline-start:4px solid var(--border)}
+.rem-review.needs-review{border-inline-start-color:#ec9218}
+.rem-state{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:15px}
+.rem-state span{font-variant-numeric:tabular-nums;font-weight:750;white-space:nowrap}
+.rem-scope{color:var(--text-secondary);margin-top:-8px}
+.rem-hint,.rem-confirm{padding:12px;border-radius:10px;background:var(--bg-card)}
+.needs-review .rem-hint{background:rgba(236,146,24,.13);font-weight:600}
+.rem-confirm{flex-basis:100%;border:1px solid var(--border)}
+.rem-confirm p{margin:0 0 10px;font-weight:650}
+#account-slot [hidden]{display:none}
+#account-slot .watch-btn{min-height:44px;white-space:normal;max-width:100%}
+.rem-review{scroll-margin-block:90px}
+@media(min-width:760px){
+  .rem-review{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rem-review :is(.rem-state,.rem-scope,.rem-hint){grid-column:1/-1}
+}

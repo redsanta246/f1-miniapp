@@ -199,9 +199,21 @@ def event_contract(browser,base):
     p.locator("[data-event-settings]").click()
     p.locator('[data-account="rem-get"]').click()
     expect(p.locator(".event-summary")).to_contain_text("R11")
+    expect(p.locator(".rem-review.needs-review")).to_contain_text("R9")
+    for lang,width,title in [("en",1440,"Device favourites"),("uk",430,"Обране на пристрої"),("ru",320,"Избранное на устройстве")]:
+        p.set_viewport_size({"width":width,"height":760})
+        p.locator("#language-select").select_option(lang)
+        p.locator("#theme-select").select_option("light" if lang=="en" else "dark")
+        expect(p.locator(".rem-review")).to_contain_text(title)
+        p.locator(".rem-review").evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        p.locator(".rem-review").screenshot(path=f"/tmp/rem-{lang}.png")
+    p.locator('[data-account="rem-get"]').click()
+    p.wait_for_function("!document.querySelector('[data-account=rem-save]').disabled")
     assert not writes
     p.locator('[data-account="rem-save"]').click()
     p.wait_for_function("!document.querySelector('[data-account=rem-save]').disabled")
+    expect(p.locator(".rem-review.needs-review")).to_have_count(0)
     assert len(writes)==1 and writes[0]["races"]==["2027:11"] and "eventRefs" not in writes[0]
     feed=[other]
     reload_schedule();show_feed()
@@ -769,6 +781,11 @@ def main():
         assert notification["value"]["lead"]==60
         account_page.screenshot(path="/tmp/f1-profile.png",full_page=True)
         assert account_page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        account_page.locator('[data-account="rem-review"]').click()
+        expect(account_page.locator('[data-account="rem-cancel"]')).to_be_focused()
+        account_page.locator('[data-account="rem-cancel"]').click()
+        assert notification["value"]["lead"]==60
+        account_page.locator('[data-account="rem-review"]').click()
         account_page.locator('[data-account="rem-disable"]').click()
         expect(account_page.locator("#account-slot")).to_contain_text("Подписка выключена")
         account_page.locator('[data-account="delete"]').click()
