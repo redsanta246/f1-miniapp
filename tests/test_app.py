@@ -114,6 +114,13 @@ def finder_contract(browser,base):
             l("[data-relief-switch]").press("Enter")
         expect(l(".atlas-viewer [data-mode="+mode+"] canvas")).to_be_visible()
         expect(l("[data-height-marker]")).to_have_count(int(mode=="terrain"))
+    l("#finder-open").click()
+    field.fill("Zandvoort")
+    field.press("Enter")
+    expect(l(".atlas-viewer [data-mode=terrain]")).to_contain_text("AHN4")
+    l("#atlas-layout").select_option("zandvoort-4")
+    expect(l(".atlas-viewer [data-mode=plan]")).to_be_visible()
+    expect(l("[data-relief-switch]")).to_have_count(0)
     assert not errors,errors
     p.close()
 
