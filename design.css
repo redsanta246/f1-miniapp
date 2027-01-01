@@ -1,4 +1,4 @@
-/* Race Control 4.2 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 4.3 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -265,3 +265,19 @@ button:disabled{cursor:default;opacity:.58}
 .schedule-source strong{white-space:nowrap;font-size:12px}
 .fia-extra{margin-top:var(--rc-gap)}
 @media(max-width:360px){.schedule-source{gap:6px;padding:10px 8px;font-size:12px}.schedule-source strong{padding:4px}}
+
+/* Event identity and notification review */
+.event-list{display:grid;gap:12px;margin:14px 0}
+.event-card,.event-summary{background:var(--bg-elevated);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.event-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.event-card.attention{border-left:3px solid var(--f1-red-bright)}
+.event-head{display:flex;justify-content:space-between;align-items:center;width:100%;color:var(--text-secondary);font-size:12px;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.event-head .small-action{width:44px;height:44px;color:var(--f1-red-bright)}
+.event-card .profile-link{font-size:18px;min-height:44px;white-space:normal;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.event-card small{font-size:12px;line-height:1.5;color:var(--text-secondary)}
+.event-status,.event-chips span{border-radius:8px;background:var(--bg-card);border:1px solid var(--border);padding:6px 9px;font-size:12px;font-weight:700}
+.attention .event-status{color:var(--f1-red-bright);background:var(--f1-red-glow)}
+.event-summary{font-size:13px;line-height:1.5;margin:10px 0}
+.event-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:160px;overflow:auto}
+.event-list .watch-btn,[data-event-settings],[data-event-update]{height:auto;min-height:44px;white-space:normal}
+@media(min-width:740px){.event-list{grid-template-columns:repeat(2,minmax(0,1fr))}.event-card:only-child{grid-column:1/-1}}

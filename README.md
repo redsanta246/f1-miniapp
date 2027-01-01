@@ -236,3 +236,11 @@ For the 2027 season the home, calendar and refreshed detail views use one annual
 Partial schedules list additional FIA dates separately. Venue aliases identify returning circuits independent of round numbering. Conflicting duplicate rounds or circuits are excluded. The static bulletin is not a source for alerts, corrected results or 2027 geometry. The calendar UID for new 2027 exports follows the circuit and session across round changes. Check previous imports manually, especially older round-based files. Telegram favourites remain round-based and can require reselection after a round change.
 
 The schedule tests exercise synthetic responses locally, compare valid UTC session starts to the worker's pure functions and never dispatch Telegram notifications.
+
+## Race Control 4.3 — favourites and reminder review
+
+A local companion map (racecontrol_v2_event_bindings_v1) identifies a 2027 race by season, canonical venue and normalized event name. A second event at the same venue must have a distinct name. Indistinguishable duplicates are excluded. A missing event or changed name is held for review. Only explicit cancellation markers are treated as cancellations. Legacy keys stay in place. A pre-upgrade cached schedule can supply the original identity, otherwise confirmation is required. Cloud profiles continue to carry round keys only.
+
+The optional update button validates all destinations before rekeying. It stores the previous local keys and companion map in racecontrol_v2_event_rollback_v1. To roll back immediately, pause profile sync and restore the snapshot's keys and bindings to racecontrol_v2_favorites and racecontrol_v2_event_bindings_v1 respectively, then reload. Check for later edits before restoring. Older releases ignore both companion records.
+
+The live worker still filters by round. Review and explicitly save reminder changes after a move. Unresolved or stale selections block saving a favourites-only filter. No subscription is written during migration. Event references are sent only if the reminder endpoint advertises eventFilters=1. No Worker deployment is part of this release.
