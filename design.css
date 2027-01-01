@@ -1,4 +1,4 @@
-/* Race Control 4.4 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 4.5 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -297,4 +297,22 @@ button:disabled{cursor:default;opacity:.58}
 @media(min-width:760px){
   .rem-review{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rem-review :is(.rem-state,.rem-scope,.rem-hint){grid-column:1/-1}
+}
+
+/* Date-only FIA calendar. Keep the reference layout separate from session data. */
+.fia-spotlight .fia-date{grid-template-columns:minmax(0,1fr) 42%;gap:8px;padding:18px 0}
+.fia-spotlight .fia-date>div:only-child{grid-column:1/-1}
+.fia-spotlight h2{margin:0;font-size:clamp(23px,6vw,38px);line-height:1.08;letter-spacing:-.04em}
+.fia-spotlight .fia-date time{display:inline-block;margin-top:12px;padding:7px 10px;color:var(--text);border-inline-start:3px solid var(--f1-red-bright);border-radius:4px}
+.fia-map{text-align:center;font-size:11px;line-height:1.4;color:var(--text-secondary)}
+.fia-map .track-preview{height:auto;aspect-ratio:1.18;border:0;background:radial-gradient(var(--border) 1px,transparent 1px) center/12px 12px}
+.fia-map svg{width:100%;height:100%}
+.fia-spotlight h3{font-size:14px;margin:16px 0 9px}
+.fia-spotlight ol{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px;padding:0}
+.fia-spotlight li{display:grid;align-content:start;gap:5px;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg-elevated);overflow-wrap:anywhere;font-size:14px}
+.fia-spotlight li time{font-size:12px;font-weight:650;color:var(--text-secondary)}
+.fia-spotlight .hero-action{margin-top:4px}
+@media(max-width:359px){
+ .fia-spotlight li{padding:9px;font-size:13px}
+ .fia-spotlight .hero-top{flex-wrap:wrap}
 }
