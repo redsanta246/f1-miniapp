@@ -873,6 +873,9 @@ def main():
         fallback.locator("#calendar-search").fill("")
         fallback.locator("#calendar-items article").first.click()
         expect(fallback.locator("#headerSub")).to_contain_text("2026")
+        expect(fallback.locator(".gp-heading .track-preview svg")).to_have_count(1)
+        expect(fallback.locator(".weekend .session-day")).to_have_count(3)
+        expect(fallback.locator(".weekend time[datetime]")).to_have_count(5)
         expect(fallback.locator(".weekend .session-time").first).to_have_text("03:30")
         assert fallback.locator(".weekend .session-time").evaluate_all("""els=>els.every(el=>{
           const range=document.createRange();range.selectNodeContents(el);
