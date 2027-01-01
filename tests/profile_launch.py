@@ -27,6 +27,10 @@ with sync_playwright() as pw:
   c.send('Network.enable');c.send('Network.emulateNetworkConditions',dict(offline=False,latency=100,downloadThroughput=200000,uploadThroughput=100000))
   p.add_init_script("""Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2});new MutationObserver((_,o)=>{if(document.querySelector('.fia-spotlight')){window.firstHome=performance.now();o.disconnect()}}).observe(document,{subtree:true,childList:true})""")
   p.route('https://**',lambda r:r.fulfill(json={'MRData':{'RaceTable':{'Races':[]}}},headers={'Access-Control-Allow-Origin':'*'}) if 'api.jolpi.ca' in r.request.url else r.abort())
+  if os.getenv("SLOW_JOLPICA"):p.add_init_script("""const send=window.fetch;window.fetch=async(...args)=>{
+    if(navigator.onLine&&String(args[0]).includes("api.jolpi.ca"))await new Promise(r=>setTimeout(r,1800));
+    return send(...args);
+  }""")
   p.goto(f'http://127.0.0.1:{s.server_port}/',wait_until='domcontentloaded')
   p.wait_for_function('window.firstHome>0')
   def metrics(label):
