@@ -100,6 +100,10 @@ def schedule_contract(browser,base):
     item.update(round="10",date="2027-06-20",time="13:30:00Z",Circuit={"circuitId":"portimao","circuitName":"Test circuit"})
     refresh()
     expect(page.locator("#panel-detail .session-time").last).to_contain_text("16:30")
+    assert page.locator("#panel-detail .session-time").last.evaluate("""el=>{
+      const range=document.createRange();range.selectNodeContents(el);
+      return range.getClientRects().length===1 && el.scrollWidth<=el.clientWidth+1
+    }""")
     expect(page.locator("#panel-detail .schedule-alert")).to_contain_text("Расписание изменилось")
     with page.expect_download() as dl:export.click()
     text=Path(dl.value.path()).read_text()
@@ -576,6 +580,11 @@ def main():
         page.locator('[data-atlas-circuit="bahrain"]').click()
         expect(page.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","bahrain-3")
         expect(page.locator("#panel-paddock .circuit-3d-canvas")).to_be_visible()
+        expect(page.locator(".atlas-path summary")).to_be_visible()
+        expect(page.locator(".paddock-tabs")).to_be_hidden()
+        page.locator("[data-atlas-back]").click()
+        expect(page.locator('[data-atlas-circuit="bahrain"]')).to_be_focused()
+        page.keyboard.press("Enter")
         page.locator("#panel-paddock [data-track3d-expand]").click()
         expect(page.locator(".track-dialog[open] .circuit-3d-canvas")).to_be_visible()
         page.locator(".track-dialog [data-track3d-expand]").click()
@@ -638,6 +647,8 @@ def main():
         page.get_by_role("button",name="Показать результаты").click()
         expect(page.locator("#panel-standings .standing-row")).to_have_count(11)
         page.get_by_role("tab",name="Паддок").click()
+        if page.locator(".atlas-path summary").is_visible():
+            page.locator(".atlas-path summary").click()
         page.get_by_role("button",name="Пилоты",exact=True).click()
         page.locator("#paddock-year").select_option("1985")
         page.locator("#panel-paddock [data-reveal]").click()
@@ -660,6 +671,7 @@ def main():
         page.locator('[data-atlas-circuit="bahrain"]').click()
         expect(page.locator('[data-reveal="analytics:circuit:bahrain"]')).to_be_visible()
         expect(page.locator("#circuit-record-list")).to_have_count(0)
+        page.locator(".atlas-path summary").click()
         page.get_by_role("button",name="Аналитика",exact=True).click()
         page.locator('[data-intel-mode="champ"]').click()
         expect(page.locator('[data-reveal^="intel:champ:"]')).to_be_visible()
@@ -710,6 +722,8 @@ def main():
             fallback.screenshot(path=f"/tmp/spot-{lang}.png")
         fallback.locator("[data-open-calendar]").focus()
         fallback.keyboard.press("Enter")
+        expect(fallback.locator("#calendar-year option").first).to_have_value("2027")
+        expect(fallback.locator('#calendar-year option[value="2028"]')).to_have_count(0)
         dates=fallback.locator("#calendar-items time")
         expect(dates).to_have_count(24)
         values=dates.evaluate_all("els=>els.map(el=>el.dateTime)")
@@ -732,6 +746,22 @@ def main():
         fallback.locator("#calendar-search").fill("Portugal")
         fallback.locator("#calendar-items [data-fia-history]").click()
         expect(fallback.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","portimao-1")
+        expect(fallback.locator("#atlas-layout")).to_be_hidden()
+        fallback.locator("#tab-about").click()
+        fallback.locator("#language-select").select_option("uk")
+        fallback.locator("#tab-calendar").click()
+        fallback.locator("#calendar-year").select_option("2026")
+        fallback.locator("#calendar-search").fill("")
+        fallback.locator("#calendar-items article").first.click()
+        expect(fallback.locator("#headerSub")).to_contain_text("2026")
+        expect(fallback.locator(".weekend .session-time").first).to_have_text("03:30")
+        assert fallback.locator(".weekend .session-time").evaluate_all("""els=>els.every(el=>{
+          const range=document.createRange();range.selectNodeContents(el);
+          return range.getClientRects().length===1 && el.scrollWidth<=el.clientWidth+1
+        })""")
+        assert fallback.locator("#tab-about span").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        fallback.locator(".weekend").scroll_into_view_if_needed()
+        fallback.screenshot(path="/tmp/f1-weekend-uk.png")
         fallback.close()
         # Signed Telegram launch fixture, with fake profile/reminder API (no real credentials).
         signed=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True)
