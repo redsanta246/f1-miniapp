@@ -79,31 +79,55 @@
     return Object.fromEntries(schema.map((k,i)=>[k,row[i]]));
   }
   function record(payload){return {payload,archive:true,asOf:data.asOf,time:Date.parse(data.asOf+"T23:59:59Z"),cached:true,stale:false}}
+  const archiveCacheName="racecontrol-archive-"+data.version;
+  function checkYear(year){year=String(year);if(!/^\d{4}$/.test(year)||!entries[year])throw new Error("Season is not in the archive");return year}
+  const seasonUrl=year=>"archive/"+year+".json.gz";
+  async function decodeSeasonResponse(res,year){
+    const buffer=await res.arrayBuffer(),bytes=new Uint8Array(buffer);let raw;
+    if(bytes[0]===31&&bytes[1]===139){
+      if(typeof DecompressionStream!=="function")throw new Error("Archive requires a modern browser");
+      raw=await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    }else raw=new TextDecoder().decode(buffer);
+    const payload=JSON.parse(raw);
+    if(!payload.rounds||!payload.drivers||!payload.teams||Object.keys(entries[year]).some(r=>!payload.rounds[r]))throw new Error("Invalid archive");
+    return payload;
+  }
+  function retain(year,payload){stored.set(year,payload);if(stored.size>4)stored.delete(stored.keys().next().value);return payload}
   async function season(year){
-    year=String(year);
-    if(!/^\d{4}$/.test(year)||!entries[year])throw new Error("Season is not in the archive");
+    year=checkYear(year);
     if(stored.has(year))return stored.get(year);
     if(jobs.has(year))return jobs.get(year);
     const req=(async()=>{
-      const url="archive/"+year+".json.gz";
-      let cache=null,res=null;
-      try{if("caches" in global){cache=await global.caches.open("racecontrol-archive-"+data.version);res=await cache.match(url)}}catch(_){}
-      if(!res){res=await fetch(url);if(!res.ok)throw new Error("Archive unavailable: "+res.status);if(cache)try{await cache.put(url,res.clone())}catch(_){}}
-      const buffer=await res.arrayBuffer(), bytes=new Uint8Array(buffer);
-      let raw;
-      if(bytes[0]===31&&bytes[1]===139){
-        if(typeof DecompressionStream!=="function")throw new Error("Archive requires a modern browser");
-        const stream=new Blob([buffer]).stream().pipeThrough(new DecompressionStream("gzip"));
-        raw=await new Response(stream).text();
-      }else raw=new TextDecoder().decode(buffer);
-      const payload=JSON.parse(raw);
-      if(!payload.rounds||!payload.drivers)throw new Error("Invalid archive");
-      stored.set(year,payload);
-      if(stored.size>4)stored.delete(stored.keys().next().value);
-      return payload;
+      const url=seasonUrl(year);let cache=null,res=null;
+      try{if("caches" in global){cache=await global.caches.open(archiveCacheName);res=await cache.match(url)}}catch(_){}
+      if(res){try{return retain(year,await decodeSeasonResponse(res,year))}catch(_){try{await cache.delete(url)}catch(__){}}}
+      res=await fetch(url);if(!res.ok)throw new Error("Archive unavailable: "+res.status);
+      const copy=cache?res.clone():null,payload=await decodeSeasonResponse(res,year);
+      if(copy)try{await cache.put(url,copy)}catch(_){}
+      return retain(year,payload);
     })();
     jobs.set(year,req);
     try{return await req}finally{jobs.delete(year)}
+  }
+  async function savedSeasons(){
+    if(!("caches" in global))return [];
+    const cache=await global.caches.open(archiveCacheName),keys=await cache.keys();
+    return [...new Set(keys.map(k=>/\/archive\/(\d{4})\.json\.gz$/.exec(new URL(k.url).pathname)?.[1]).filter(y=>entries[y]))].map(Number).sort((a,b)=>b-a);
+  }
+  async function saveSeason(year){
+    year=checkYear(year);if(!("caches" in global))throw new Error("Cache unavailable");
+    const cache=await global.caches.open(archiveCacheName),url=seasonUrl(year),old=await cache.match(url);
+    if(old){try{retain(year,await decodeSeasonResponse(old,year));return true}catch(_){await cache.delete(url)}}
+    await season(year);
+    if(await cache.match(url))return true;
+    // The in-memory LRU can contain a season even if durable storage failed earlier.
+    const response=await fetch(url);if(!response.ok)throw new Error("Archive unavailable");
+    const clone=response.clone();retain(year,await decodeSeasonResponse(response,year));await cache.put(url,clone);return true;
+  }
+  async function removeSeason(year){
+    year=checkYear(year);if(jobs.has(year))await jobs.get(year).catch(()=>{});
+    stored.delete(year);if(!("caches" in global))return false;
+    return (await global.caches.open(archiveCacheName)).delete(seasonUrl(year));
   }
   function results(r,seasonData,kind="race"){
     const round=seasonData.rounds?.[r.round]||{}, fast=new Map((round.fastest||[]).map(row=>{const a=decode("fastest",row);return [a.driverId,a]}));
@@ -143,5 +167,5 @@
       return [{round,race:r,raceRows,sprint,qualifying,grid,pre,q1,q2}];
     });
   }
-  global.RaceArchive={careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
+  global.RaceArchive={careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,savedSeasons,saveSeason,removeSeason,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
 })(window);
