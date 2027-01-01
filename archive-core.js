@@ -191,37 +191,59 @@
   function lookupRow(kind,id,title,sub,terms,extra={}){
     return {kind,id,title,sub,...extra,label:searchNormalize(title),key:searchNormalize([title,id,sub,terms,lookupTerms[id]].join(" "))};
   }
-  function archiveIndex(){
+  function* archiveIndex(){
     const rows=[];
     for(const kind of ["drivers","teams"])for(const [id,p] of Object.entries(data[kind])){
-      rows.push(lookupRow(kind,id,p.name,p.country,[p.full,p.abbr].join(" ")));
+      if(rows.length%48===0)yield;
+      rows.push(lookupRow(kind,id,p.name,p.country,p.abbr,{code:p.abbr?.toLowerCase()}));
     }
     const venues=new Map();
     for(const [id,c] of Object.entries(data.circuits)){
+      if(rows.length%48===0)yield;
       const row=lookupRow("circuits",id,c.name,[c.locality,c.country].filter(Boolean).join(" "),circuitTerms[id]);
       rows.push(row);venues.set(id,row.key);
     }
     for(const year of Object.keys(entries).reverse())for(const [round,e] of Object.entries(entries[year])){
-      rows.push(lookupRow("races",year+"-"+round,e.name,year+" · R"+round+" · "+data.circuits[e.circuit].name,
-        [e.official,e.date,venues.get(e.circuit),"гран при прі гп gp"].join(" "),{year,round}));
+      if(rows.length%24===0)yield;
+      const row=lookupRow("races",year+"-"+round,e.name,year+" · R"+round+" · "+data.circuits[e.circuit].name,
+        [e.official,e.date].join(" "),{year,round});
+      row.key+=" "+venues.get(e.circuit)+" гран при прі гп gp";
+      rows.push(row);
     }
     return rows;
+  }
+  // Prepare small batches in idle time. An early query completes the same
+  // iterator synchronously so Enter can never select a partial result.
+  let builder;
+  function advanceLookup(){
+    const step=(builder??=archiveIndex()).next();
+    if(step.done){lookupIndex=step.value;builder=null}
+  }
+  function warmLookup(){
+    if(!global.requestIdleCallback||lookupIndex)return;
+    global.requestIdleCallback(deadline=>{
+      const start=performance.now();
+      while(!lookupIndex&&deadline.timeRemaining()>3&&performance.now()-start<6)advanceLookup();
+      if(!lookupIndex)warmLookup();
+    });
   }
   function lookup(query,upcoming=[]){
     const q=searchNormalize(String(query).slice(0,96));
     if(!q)return [];
     const words=q.split(" ");
-    const live=upcoming.map(item=>lookupRow("races",item.id,item.title,item.sub,item.terms,{item}));
+    const live=upcoming.map(item=>lookupRow("races",item.id,item.title,item.sub,[item.terms,circuitTerms[item.id]].join(" "),{item}));
     const hits=[];
-    for(const row of live.concat(lookupIndex??=archiveIndex())){
+    while(!lookupIndex)advanceLookup();
+    for(const row of live.concat(lookupIndex)){
       if(!words.every(w=>row.key.includes(w)))continue;
       const title=row.label;
-      const score=title===q?0:title.startsWith(q)?1:(" "+row.key+" ").includes(" "+q+" ")?2:3;
+      const score=title===q?0:row.code===q?0.5:title.startsWith(q)?1:
+        words.every(w=>(" "+row.key+" ").includes(" "+w+" "))?2:3;
       hits.push({row,score:score+(row.kind==="races"?0.5:0)});
     }
     // Disambiguate shared surnames by recorded starts.
     const starts=r=>r.kind==="drivers"?data.drivers[r.id].career?.[0]||0:0;
     return hits.sort((a,b)=>a.score-b.score||starts(b.row)-starts(a.row)).map(hit=>hit.row);
   }
-  global.RaceArchive={lookup,careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,savedSeasons,saveSeason,removeSeason,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
+  global.RaceArchive={lookup,warmLookup,careerHistory,carProfile,carCatalog,entityCatalog,seasonRounds,data,event,track,canonical,circuitHistory,circuitCatalog,layoutEvent,schedule,enrich,profile,identify,decode,season,savedSeasons,saveSeason,removeSeason,results,standings,record,driver,team,race,hasYear:y=>Boolean(entries[y])};
 })(window);
