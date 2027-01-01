@@ -216,3 +216,9 @@ Run `node tests/test_archive.cjs` to verify coverage, all compressed seasons, di
 - Replay shows changes from the previous **recorded consecutive lap** and published pit-stop markers; missing previous laps display unknown. Pit-stop strategy includes filtering, sorting, recorded-duration statistics and intervals between known stops. Gaps in stop numbering are not filled. No inferred tyre compounds, tyre wear, wheel-change times or actual overtake counts.
 - Static shell cache updates to 3.9 and includes the new stylesheet; saved season data are kept in the existing separate archive cache. External links, fresh timing, profiles and synchronization still require network access. Desktop (1440), tablet (800), narrow phone (320), theme, keyboard, replay strategy and offline stylesheet regression checks are in `tests/test_app.py`.
 - The release uses the existing GitHub Pages and Cloudflare deployment and needs no new paid service.
+
+## Race Control 4.0 — Paddock profiles
+
+Driver, team and chassis headers share a season badge and responsive actions. The wins/starts bar uses the selected F1DB season and is omitted for invalid or missing counts and zero starts. Chassis pages show the constructor's season figures only. There are no new image providers or data requests.
+
+The circuit renderer adds directional contrast without modifying coordinates. On devices reporting at most two logical processors or at most 2 GB device memory, it caps canvas DPR at 1.25 and skips per-segment asphalt gradients. Shell cache 4.0 retains the separate archive cache. No Worker update is needed.

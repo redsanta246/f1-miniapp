@@ -170,6 +170,9 @@ function mount(el,race,options){
  function start(){
    if(!model||!active()||model.laps.length<2)return;
    if(cursor>=model.laps.length-1)cursor=0;
+   // A tab change can scroll the panel back before the observer delivers its batch.
+   const rect=el.getBoundingClientRect();
+   seenInView=rect.bottom>0&&rect.top<innerHeight&&rect.left<innerWidth&&rect.right>0;
    stop();playTimer=setInterval(()=>{if(!active()||document.hidden||!seenInView){stop();refreshContent();return}
      if(cursor<model.laps.length-1)cursor++;
      if(cursor>=model.laps.length-1)stop();
@@ -203,8 +206,8 @@ function mount(el,race,options){
  function scrub(e){if(e.target.matches("[data-replay-range]"))refreshContent()}
  function hidden(){if(document.hidden&&playTimer){stop();refreshContent()}}
  el.addEventListener("click",click);el.addEventListener("change",change);el.addEventListener("input",input);el.addEventListener("change",scrub);document.addEventListener("visibilitychange",hidden);
- // Observe the compact playback control, not the full long standings panel.
- if(typeof IntersectionObserver==="function"){io=new IntersectionObserver(es=>{seenInView=es[0]?.isIntersecting===true;if(!seenInView&&playTimer){stop();refreshContent()}},{threshold:0});io.observe(el)}else seenInView=true;
+ // A single frame may contain both exit and re-entry. Use the newest panel state.
+ if(typeof IntersectionObserver==="function"){io=new IntersectionObserver(es=>{seenInView=es[es.length-1]?.isIntersecting===true;if(!seenInView&&playTimer){stop();refreshContent()}},{threshold:0});io.observe(el)}else seenInView=true;
  render();initial();
  return ()=>{alive=false;stop();controller?.abort();io?.disconnect();el.removeEventListener("click",click);el.removeEventListener("change",change);el.removeEventListener("input",input);el.removeEventListener("change",scrub);document.removeEventListener("visibilitychange",hidden)};
 }
