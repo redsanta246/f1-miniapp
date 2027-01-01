@@ -478,6 +478,13 @@ def main():
         expect(dates).to_have_count(24)
         values=dates.evaluate_all("els=>els.map(el=>el.dateTime)")
         assert values==sorted(set(values)) and values[8]=="2027-06-20" and values[16]=="2027-10-03"
+        expect(fallback.locator("#panel-calendar .fia-source")).to_contain_text("Календарь FIA")
+        for lang,label in (("en","FIA calendar"),("uk","Календар FIA"),("ru","Календарь FIA")):
+            fallback.locator("#tab-about").click()
+            fallback.locator("#language-select").select_option(lang)
+            fallback.locator("#tab-calendar").click()
+            expect(fallback.locator("#panel-calendar .fia-source")).to_contain_text(label)
+            expect(dates).to_have_count(24)
         fallback.locator("#calendar-search").fill("portimao")
         expect(fallback.locator("#calendar-items .fia-date")).to_have_count(1)
         fallback.locator("#calendar-search").fill("Стамбул")

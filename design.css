@@ -248,3 +248,4 @@ button:disabled{cursor:default;opacity:.58}
 
 .podium-share i{background:var(--text-secondary)}
 .fia-date .watch-btn{white-space:normal;height:auto;min-height:44px;margin-top:8px}
+.watch-btn.fia-source{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:10px 0 12px;text-decoration:none}

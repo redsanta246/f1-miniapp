@@ -2511,7 +2511,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
       }
       function fiaNote(){
         return '<p class="watch-note">Даты гонок по местному времени трасс. Расписание сессий пока недоступно.</p>'+
-          '<a class="watch-btn" href="https://www.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced" target="_blank" rel="noopener noreferrer">FIA · 2027 ↗</a>';
+          '<a class="watch-btn fia-source" href="https://www.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced" target="_blank" rel="noopener noreferrer"><span>Календарь FIA</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13L13 3M4 3H13V12"/></svg></a>';
       }
       function fiaRows(rows,query=""){
         const locale=window.RCLocale?.locale()||"ru-RU";
@@ -2525,7 +2525,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           if(!clean([name,country,aliases,date].join(" ")).includes(clean(query)))return "";
           return '<div class="fia-date"><time datetime="'+date+'">'+escapeHtml(format.format(new Date(date+"T12:00Z")))+'</time><div><b>'+escapeHtml(name)+'</b>'+
             (country&&country!==name?'<div class="row-sub">'+escapeHtml(country)+'</div>':"")+
-            (circuit?'<button type="button" class="watch-btn" data-fia-history="'+circuit+'">История автодрома ↗</button>':"")+'</div></div>';
+            (circuit?'<button type="button" class="watch-btn" data-fia-history="'+circuit+'">История автодрома</button>':"")+'</div></div>';
         }).join("");
       }
       function renderNextPanel(data) {
@@ -5324,11 +5324,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         return shareBar(stats[1],stats[2],"Побед","win-share")+
           (driver?shareBar(stats[1],stats[3],"Подиумов","podium-share"):"");
       }
-      function shareBar(starts,wins,label,kind){
-        if(!Number.isInteger(starts)||starts<=0||!Number.isInteger(wins)||wins<0||wins>starts)return "";
-        const pct=100*wins/starts;
+      function shareBar(starts,count,label,kind){
+        if(!Number.isInteger(starts)||starts<=0||!Number.isInteger(count)||count<0||count>starts)return "";
+        const pct=100*count/starts;
         return '<div class="'+kind+'"><span>'+label+'</span> / <span>Стартов</span>'+
-          '<strong>'+wins+' / '+starts+' · '+Number(pct.toFixed(1))+'%</strong>'+
+          '<strong>'+count+' / '+starts+' · '+Number(pct.toFixed(1))+'%</strong>'+
           '<div aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
       }
       function carProfileView(id){
