@@ -23,6 +23,9 @@ jobs:
         run: |
           node tests/test_logic.cjs
           node tests/test_archive.cjs
+          node tests/test_paddock.cjs
+          python tools/build_paddock.py
+          git diff --exit-code -- paddock-data.js
           node tests/test_bot.mjs
           python tools/build_archive.py
           git diff --exit-code -- archive-tracks.js
