@@ -62,10 +62,20 @@ const payload={MRData:{RaceTable:{Races:[past,future]}}};
  assert(Math.abs(Math.max(...dem.cz)*1825-30.8)<.01);
  assert(Math.abs((dem.cz[74]-dem.cz[0])*1825-27.2)<.01);
  for(let i=0;i<dem.count;i++)assert(Math.abs(dem.cz[i]-dem.cz[(i+1)%dem.count])*1825<2.2);
+ const dunes=a.buildTrack3DGeometry(tracks.zandvoort);
+ assert.equal(dunes.count,520);
+ assert.equal(dunes.cz.indexOf(Math.max(...dunes.cz)),149);
+ assert(Math.abs(Math.max(...dunes.cz)*973.49-8.79)<.005);
+ assert(Math.abs(dunes.cz[453]*973.49-3.31)<.005);
+ for(let i=0;i<520;i++)assert(Math.abs(dunes.cz[i]-dunes.cz[(i+1)%520])*973.49<.85);
+ const original=tracks.zandvoort.points[0][0];
+ tracks.zandvoort.points[0][0]+=.001;
+ assert(a.buildTrack3DGeometry(tracks.zandvoort).cz.every(z=>z===0));
+ tracks.zandvoort.points[0][0]=original;
  // Fit all archived and live geometries at ordinary zoom across camera angles and mobile sizes.
  const historic={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../archive-tracks.js"),"utf8"),historic);
  const all=[...Object.entries(tracks),...Object.entries(historic.window.F1_HISTORICAL.layouts)];assert.equal(all.length,186);
- for(const [id,t] of all){const geom=a.buildTrack3DGeometry(t);assert(geom,id);if(id!=="americas")assert(geom.cz.every(z=>z===0),id);for(const [w,h] of [[240,268],[320,500],[600,260]])for(const pitch of [0,.6,1.25])for(let i=0;i<8;i++){const yaw=i*Math.PI/4,f=a.fitTrackCamera(geom,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch),w,h);assert(f.scale>0&&Number.isFinite(f.scale),id);assert(f.cx+f.minX*f.scale>=9&&f.cx+f.maxX*f.scale<=w-9,id);assert(f.cy+f.minY*f.scale>=9&&f.cy+f.maxY*f.scale<=h-9,id)}}
+ for(const [id,t] of all){const geom=a.buildTrack3DGeometry(t);assert(geom,id);if(!["americas","zandvoort"].includes(id))assert(geom.cz.every(z=>z===0),id);for(const [w,h] of [[240,268],[320,500],[600,260]])for(const pitch of [0,.6,1.25])for(let i=0;i<8;i++){const yaw=i*Math.PI/4,f=a.fitTrackCamera(geom,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch),w,h);assert(f.scale>0&&Number.isFinite(f.scale),id);assert(f.cx+f.minX*f.scale>=9&&f.cx+f.maxX*f.scale<=w-9,id);assert(f.cy+f.minY*f.scale>=9&&f.cy+f.maxY*f.scale<=h-9,id)}}
  // One revolution at the default pitch must fit, with no visible zoom pumping.
  for(const [id,t] of all){
    const model=a.buildTrack3DGeometry(t),pitch=55*Math.PI/180;
