@@ -204,6 +204,7 @@ def main():
         expect(page.locator("[data-follow]")).to_have_attribute("aria-pressed","true")
         expect(page.locator(".profile-badge")).to_contain_text("1985")
         expect(page.locator(".win-share strong")).to_have_text("5 / 16 · 31.3%")
+        expect(page.locator(".podium-share strong")).to_have_text("11 / 16 · 68.8%")
         for lang,label in (("en","Starts"),("uk","Стартів"),("ru","Стартов")):
             page.locator("#tab-about").click()
             page.locator("#language-select").select_option(lang)
@@ -462,13 +463,60 @@ def main():
         # Narrow viewport (no horizontal overflow).
         page.set_viewport_size({"width":320,"height":720})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # An unavailable SDK and empty timing feed must still leave a usable date list.
+        fallback=browser.new_page(viewport={"width":320,"height":720})
+        contract_errors=[]
+        fallback.on("pageerror",lambda e:contract_errors.append(str(e)))
+        fallback.clock.set_fixed_time(datetime(2027,1,1,tzinfo=timezone.utc))
+        fallback.route("https://telegram.org/**",lambda r:r.abort())
+        fallback.route("https://api.jolpi.ca/**",lambda r:r.fulfill(json={"MRData":{"RaceTable":{"Races":[]}}},headers={"Access-Control-Allow-Origin":"*"}))
+        fallback.goto(base)
+        expect(fallback.locator("#panel-next .fia-date")).to_contain_text("Bahrain")
+        expect(fallback.locator("#panel-next [data-export-weekend]")).to_have_count(0)
+        fallback.locator("[data-open-calendar]").click()
+        dates=fallback.locator("#calendar-items time")
+        expect(dates).to_have_count(24)
+        values=dates.evaluate_all("els=>els.map(el=>el.dateTime)")
+        assert values==sorted(set(values)) and values[8]=="2027-06-20" and values[16]=="2027-10-03"
+        expect(fallback.locator("#panel-calendar .fia-source")).to_contain_text("Календарь FIA")
+        for lang,label in (("en","FIA calendar"),("uk","Календар FIA"),("ru","Календарь FIA")):
+            fallback.locator("#tab-about").click()
+            fallback.locator("#language-select").select_option(lang)
+            fallback.locator("#tab-calendar").click()
+            expect(fallback.locator("#panel-calendar .fia-source")).to_contain_text(label)
+            expect(dates).to_have_count(24)
+        fallback.locator("#calendar-search").fill("portimao")
+        expect(fallback.locator("#calendar-items .fia-date")).to_have_count(1)
+        fallback.locator("#calendar-search").fill("Стамбул")
+        expect(fallback.locator("#calendar-items")).to_contain_text("Istanbul Park")
+        assert fallback.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        fallback.locator("#calendar-items [data-fia-history]").click()
+        expect(fallback.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","istanbul-1")
+        fallback.locator("#tab-calendar").click()
+        fallback.locator("#calendar-search").fill("Portugal")
+        fallback.locator("#calendar-items [data-fia-history]").click()
+        expect(fallback.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","portimao-1")
+        fallback.close()
         # Signed Telegram launch fixture, with fake profile/reminder API (no real credentials).
         signed=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True)
         account_page=signed.new_page();account_errors=[];account_page.on("pageerror",lambda e:account_errors.append(str(e)))
         account_page.clock.set_fixed_time(NOW)
         account_page.route("https://api.jolpi.ca/**",route_api)
         account_page.route("https://en.wikipedia.org/**",wiki)
-        account_page.route("https://telegram.org/js/telegram-web-app.js",lambda r:r.fulfill(body="window.Telegram={WebApp:{initData:'signed-test-fixture',platform:'android',colorScheme:'dark',ready(){},expand(){},onEvent(){}}};",content_type="application/javascript"))
+        account_page.route("https://telegram.org/js/telegram-web-app.js",lambda r:r.fulfill(body="""
+          window.handlers={};
+          window.Telegram={WebApp:{
+            initData:'signed-test-fixture',platform:'android',colorScheme:'dark',
+            safeAreaInset:{top:24,bottom:10},contentSafeAreaInset:{top:44},
+            ready(){},expand(){},onEvent(name,fn){handlers[name]=fn},
+            BackButton:{onClick(fn){handlers.back=fn},show(){window.backShown=true},hide(){window.backShown=false}}
+          }};
+          Object.defineProperties(navigator,{
+            canShare:{value:({files})=>files[0].type==="text/calendar"},
+            share:{value:async({files})=>{window.sharedCalendar=await files[0].text()}}
+          });
+        """,content_type="application/javascript"))
+
         account_page.route(health_url,lambda r:r.fulfill(json={"service":"Race Control bot","version":"3.6","status":"ready","scheduler":"running"},headers={"Access-Control-Allow-Origin":"*"}))
         cloud={"revision":0,"data":None}; notification={"value":None}; traffic=[]
         def account_route(r):
@@ -488,6 +536,29 @@ def main():
                 r.fulfill(json={"reminders":notification["value"],"user":user},headers=headers)
         account_page.route("https://race-control-bot.alexonetapmachine.workers.dev/api/**",account_route)
         account_page.goto(base)
+        assert account_page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tg-safe-top')")=="68px"
+        account_page.evaluate("Telegram.WebApp.contentSafeAreaInset.top=0;handlers.contentSafeAreaChanged()")
+        assert account_page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tg-safe-top')")=="24px"
+        account_page.locator("#panel-next [data-export-weekend]").click()
+        account_page.wait_for_function("window.sharedCalendar?.includes('BEGIN:VCALENDAR')")
+        assert "signed-test-fixture" not in account_page.evaluate("window.sharedCalendar")
+        account_page.get_by_role("button",name="Открыть Гран-при").click()
+        account_page.locator("#panel-detail [data-track3d-expand]").click()
+        assert account_page.evaluate("window.backShown")
+        account_page.evaluate("handlers.back()")
+        expect(account_page.locator(".track-dialog")).to_have_count(0)
+        expect(account_page.locator("#panel-detail")).to_be_visible()
+        account_page.evaluate("handlers.back()")
+        expect(account_page.locator("#panel-next")).to_be_visible()
+        assert not account_page.evaluate("window.backShown")
+        account_page.locator("#tab-paddock").click()
+        account_page.locator(".person-card").first.click()
+        expect(account_page.locator(".profile-hero")).to_be_visible()
+        assert account_page.evaluate("window.backShown")
+        account_page.evaluate("handlers.back()")
+        expect(account_page.locator("#paddock-list")).to_be_visible()
+        assert not account_page.evaluate("window.backShown")
+        assert not contract_errors,contract_errors
         account_page.get_by_role("tab",name="Настройки").click()
         expect(account_page.locator("#account-slot")).to_contain_text("Локальный режим")
         assert not traffic, traffic
