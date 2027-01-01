@@ -1,4 +1,4 @@
-/* Race Control 4.0 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 4.1 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -241,3 +241,7 @@ button:disabled{cursor:default;opacity:.58}
   .profile-hero .profile-visual:not([hidden])~div{grid-column:2}
   .profile-hero .profile-initials{font-size:64px}
 }
+
+.fia-date{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center;padding:15px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.fia-date time{font-size:14px;font-weight:800;color:var(--f1-red-bright);font-variant-numeric:tabular-nums}
+.fia-date .row-sub{white-space:normal}
