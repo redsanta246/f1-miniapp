@@ -185,3 +185,21 @@ button:disabled{cursor:default;opacity:.58}
 .replay-pit-values>span{overflow-wrap:anywhere}
 @media(max-width:350px){.replay-order-row{grid-template-columns:30px minmax(0,1fr) auto 21px;gap:4px}.replay-order-row>span{font-size:10px}}
 @media(min-width:1040px){.detail-main{grid-column:1;grid-row:1}.detail-rail{grid-column:2;grid-row:1}}
+/* Final visual QA: past races must remain readable in both themes; keyboard
+   skip-link is visually hidden until focused, including during long-page captures. */
+.panel.is-active{animation:rc-panel-in .14s ease-out}
+@keyframes rc-panel-in{from{transform:translateY(3px)}to{transform:none}}
+.rc-skip-link:not(:focus){transform:none;width:1px;height:1px;padding:0;border:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.rc-skip-link:focus{width:auto;height:auto;clip-path:none}
+.race-card.is-past{background:var(--bg-elevated);color:var(--text)}
+.race-card.is-past:hover{background:var(--bg-card-soft)}
+.race-datetime{background:var(--bg-card-soft)}
+.detail-actions .replay-quick{justify-content:space-between;padding:10px 15px;text-align:left}
+.detail-actions .intel-quick{padding:10px 15px}
+.session-row.session-next{padding-left:11px}
+:root[data-theme="light"]{--f1-red-bright:#b71f30;--f1-red-glow:rgba(196,29,42,.075)}
+:root[data-theme="light"] body{background-image:radial-gradient(ellipse at 90% 0%,rgba(196,29,42,.055),transparent 32rem),radial-gradient(ellipse at 0% 50%,rgba(58,96,145,.06),transparent 40rem)}
+:root[data-theme="light"] .badge-offseason{color:var(--f1-red-dark);background:var(--f1-red-glow)}
+:root[data-theme="light"] .replay-gain{color:#177744}
+:root[data-theme="light"] .replay-loss{color:#b71f30}
+@media(prefers-reduced-motion:reduce){.panel.is-active{animation:none!important}}

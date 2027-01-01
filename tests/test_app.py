@@ -73,6 +73,8 @@ def main():
         expect(page.locator("#panel-next [data-bot-reminders]")).to_have_attribute("href","https://t.me/Formula_one_app_bot?start=reminders")
         expect(page.locator("#cd-days")).not_to_have_text("—")
         expect(page.locator("#cd-caption")).to_contain_text("Практика 1")
+        assert page.evaluate("getComputedStyle(document.querySelector('.rc-skip-link')).clipPath === 'inset(50%)'")
+        page.screenshot(path="/tmp/f1-mobile-home-viewport.png",animations="disabled")
         page.get_by_role("button",name="В избранное",exact=True).click()
         expect(page.get_by_role("button",name="В избранном",exact=True)).to_have_attribute("aria-pressed","true")
         with page.expect_download() as dl:
@@ -425,7 +427,10 @@ def main():
         page.locator("#theme-select").select_option("light")
         expect(page.locator("html")).to_have_attribute("data-theme","light")
         page.get_by_role("tab",name="Календарь").click()
-        page.screenshot(path="/tmp/f1-light.png",full_page=True)
+        past_card=page.locator("#calendar-items .race-card.is-past").first
+        expect(past_card).to_be_visible()
+        expect(past_card).to_have_css("background-color","rgb(245, 247, 250)")
+        page.screenshot(path="/tmp/f1-light.png",full_page=True,animations="disabled")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         # Persist preferences and exercise cached fallback on failed network.
         page.unroute("https://api.jolpi.ca/**")
@@ -536,31 +541,35 @@ def main():
         assert desk.locator(".content").bounding_box()["width"]>900
         assert desk.locator(".home-rail").bounding_box()["x"]>desk.locator(".home-main").bounding_box()["x"]
         assert desk.evaluate("document.documentElement.scrollWidth<=innerWidth")
-        desk.screenshot(path="/tmp/f1-desktop-home.png")
+        desk.screenshot(path="/tmp/f1-desktop-home.png",animations="disabled")
         desk.get_by_role("tab",name="Гонка").focus()
         desk.keyboard.press("ArrowRight")
         expect(desk.get_by_role("tab",name="Календарь")).to_be_focused()
         expect(desk.locator("#calendar-items .race-card").first).to_be_visible()
         assert desk.locator("#calendar-items .race-card").nth(1).bounding_box()["x"]>desk.locator("#calendar-items .race-card").first.bounding_box()["x"]
-        desk.screenshot(path="/tmp/f1-desktop-calendar.png")
+        desk.locator("#calendar-year").select_option("2024")
+        expect(desk.locator("#calendar-items .race-card")).to_have_count(24)
+        desk.screenshot(path="/tmp/f1-desktop-calendar.png",animations="disabled")
+        desk.locator("#calendar-year").select_option(str(YEAR))
+        expect(desk.locator("#calendar-items .race-card")).to_have_count(2)
         desk.locator("#calendar-items .race-card").first.click()
         expect(desk.locator("#panel-detail .circuit-3d-canvas")).to_be_visible()
         assert desk.locator(".detail-rail").bounding_box()["x"]>desk.locator(".detail-main").bounding_box()["x"]
-        desk.screenshot(path="/tmp/f1-desktop-detail.png")
+        desk.screenshot(path="/tmp/f1-desktop-detail.png",animations="disabled")
         desk.get_by_role("tab",name="Паддок").click()
         expect(desk.locator(".person-card").first).to_be_visible()
         desk.get_by_role("button",name="Трассы",exact=True).click()
         expect(desk.locator(".atlas-circuit").first).to_be_visible()
         assert desk.locator(".atlas-circuit").nth(1).bounding_box()["x"]>desk.locator(".atlas-circuit").first.bounding_box()["x"]
-        desk.screenshot(path="/tmp/f1-desktop-atlas.png")
+        desk.screenshot(path="/tmp/f1-desktop-atlas.png",animations="disabled")
         desk.get_by_role("button",name="Аналитика",exact=True).click()
         desk.locator('[data-intel-mode="champ"]').click()
         expect(desk.locator(".intel-chart")).to_be_visible()
-        desk.screenshot(path="/tmp/f1-desktop-analytics.png",full_page=True)
+        desk.screenshot(path="/tmp/f1-desktop-analytics.png",full_page=True,animations="disabled")
         desk.get_by_role("tab",name="Настройки").click()
         desk.emulate_media(color_scheme="light")
         expect(desk.locator("html")).to_have_attribute("data-theme","light")
-        desk.screenshot(path="/tmp/f1-desktop-light.png")
+        desk.screenshot(path="/tmp/f1-desktop-light.png",animations="disabled")
         for width in [1024,800,430,320]:
             desk.set_viewport_size({"width":width,"height":900})
             expect(desk.locator("#theme-select")).to_be_visible()
@@ -569,7 +578,11 @@ def main():
             desk.get_by_role("tab",name="Календарь").click()
             expect(desk.locator("#calendar-items .race-card").first).to_be_visible()
             assert desk.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
-            if width==800:desk.screenshot(path="/tmp/f1-tablet-calendar.png")
+            if width==800:
+                desk.locator("#calendar-year").select_option("2024")
+                expect(desk.locator("#calendar-items .race-card")).to_have_count(24)
+                expect(desk.locator("#calendar-items .race-card.is-past").first).to_have_css("background-color","rgb(245, 247, 250)")
+                desk.screenshot(path="/tmp/f1-tablet-calendar.png",animations="disabled")
             desk.get_by_role("tab",name="Настройки").click()
         assert not desktop_errors,desktop_errors
         print("PASS: desktop sidebar, expanded dashboard, two-column race detail, tablet and phone breakpoints, keyboard navigation and system theme")
