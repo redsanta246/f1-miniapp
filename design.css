@@ -1,4 +1,4 @@
-/* Race Control 4.1 — responsive product shell. Uses existing Telegram/theme tokens. */
+/* Race Control 4.2 — responsive product shell. Uses existing Telegram/theme tokens. */
 :root{
   --rc-accent:#e62d43;
   --rc-shell:1472px;
@@ -249,3 +249,19 @@ button:disabled{cursor:default;opacity:.58}
 .podium-share i{background:var(--text-secondary)}
 .fia-date .watch-btn{white-space:normal;height:auto;min-height:44px;margin-top:8px}
 .watch-btn.fia-source{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:10px 0 12px;text-decoration:none}
+
+/* Schedule provenance */
+.schedule-source{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:var(--bg-card);border:1px solid var(--border);font-size:13px;line-height:1.35}
+.schedule-source b{border-left:3px solid var(--f1-red-bright);padding-left:8px}
+.schedule-source span{color:var(--text-secondary);overflow-wrap:anywhere}
+.schedule-source strong{margin-left:auto;font-variant-numeric:tabular-nums;padding:4px 9px;background:var(--bg-elevated);border-radius:8px}
+.schedule-source.stale,.schedule-alert{border-color:var(--border-strong);background:var(--bg-elevated)}
+.schedule-alert{color:var(--text);padding:11px 13px;margin:0 0 12px;border-left:3px solid var(--f1-red-bright);font-size:13px;line-height:1.45;border-radius:6px}
+.race-body .schedule-alert{margin:8px 0 0;font-size:12px;white-space:normal}
+.fia-extra summary{cursor:pointer;font-weight:750;line-height:1.4;padding:12px 0}
+.fia-extra[hidden]{display:none}
+.fia-date time{background:var(--f1-red-glow);padding:8px 5px;text-align:center;border-radius:9px}
+.session-row .session-time{white-space:normal;text-align:right;max-width:46%;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.schedule-source strong{white-space:nowrap;font-size:12px}
+.fia-extra{margin-top:var(--rc-gap)}
+@media(max-width:360px){.schedule-source{gap:6px;padding:10px 8px;font-size:12px}.schedule-source strong{padding:4px}}

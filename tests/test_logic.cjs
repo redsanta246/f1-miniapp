@@ -9,7 +9,7 @@ const document={getElementById(k){if(!elements.has(k))elements.set(k,element());
 const localStorage=new Proxy({getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}, {ownKeys:t=>[...Reflect.ownKeys(t),...storage.keys()],getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})});
 const window={TRACKS:tracks,addEventListener(){},scrollTo(){}},context={document,window,localStorage,console,Intl,Date,URL,Map,Set,Math,TextEncoder,AbortController,Promise,setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},getComputedStyle(){return {getPropertyValue:()=>"#0b0e13"}},matchMedia:()=>({matches:false})};
 vm.createContext(context);
-const rewritten=src.replace(/      \/\/ Initial load[\s\S]*?\}\)\(\);\s*$/, `globalThis.exposed={validUrl,formatKyivDateTime,parseRaceDate,isRacePast,renderNextPanel,renderCalendarPanel,renderStandingsPanel,renderWatch,renderSessions,renderDetailResultsHtml,apiData,apiUrl,state,watchKey,watchSeasonKey,storeValue,rememberRace,renderCalendarItems,buildTrack3DGeometry,fitTrackCamera,getTrackDataForCircuit,renderWikiSectionHtml,calendarText,nextSession,toggleFavorite,favorites,prefs,spoilersHidden,renderSessionClassification};})();`);
+const rewritten=src.replace(/      \/\/ Initial load[\s\S]*?\}\)\(\);\s*$/, `globalThis.exposed={scheduleRows,raceSessions,validUrl,formatKyivDateTime,parseRaceDate,isRacePast,renderNextPanel,renderCalendarPanel,renderStandingsPanel,renderWatch,renderSessions,renderDetailResultsHtml,apiData,apiUrl,state,watchKey,watchSeasonKey,storeValue,rememberRace,renderCalendarItems,buildTrack3DGeometry,fitTrackCamera,getTrackDataForCircuit,renderWikiSectionHtml,calendarText,nextSession,toggleFavorite,favorites,prefs,spoilersHidden,renderSessionClassification};})();`);
 assert.notEqual(rewritten,src);
 vm.runInContext(rewritten,context);
 const a=context.exposed,season=new Date().getUTCFullYear(),race=(round,circuitId,name,date)=>({season:String(season),round:String(round),raceName:name,date,time:"14:00:00Z",Circuit:{circuitId,circuitName:name+" Circuit",Location:{country:"Test"}}});
@@ -17,6 +17,32 @@ const future=race(2,"miami","Miami test","2099-04-09"),past=race(1,"monaco","Mon
 const result=Array.from({length:22},(_,i)=>({position:String(i+1),Driver:{givenName:"Test",familyName:String(i+1)},Constructor:{name:"Team",constructorId:"ferrari"},points:String(25-i),laps:"50",status:"Finished"}));
 const payload={MRData:{RaceTable:{Races:[past,future]}}};
 (async()=>{
+ // The app and reminder worker must agree on UTC starts, including sprint aliases.
+ const {sessions,dueSessions}=await import("../bot/worker.mjs");
+ const fixture={season:"2027",round:"7",raceName:"Fixture",Circuit:{circuitId:"istanbul_park"},
+   date:"2027-07-11",time:"14:00:00Z",FirstPractice:{date:"2027-07-09",time:"09:00Z"},
+   Qualifying:{date:"2027-07-10"},SprintQualifying:{date:"2027-07-09",time:"12:00Z"},
+   SprintShootout:{date:"2027-07-09",time:"12:00Z"}};
+ const [clean]=a.scheduleRows([fixture]);
+ assert.equal(clean.venue,"istanbul");
+ const starts=Array.from(a.raceSessions(clean)).filter(x=>x.parsed.hasTime).map(x=>x.parsed.date.getTime());
+ assert.deepEqual(starts,sessions([fixture]).map(x=>x.time));
+ assert.equal(starts.length,3);
+ const when=Date.parse("2027-07-11T13:30:00Z");
+ assert.equal(dueSessions([fixture],when,30).length,1);
+ const moved={...fixture,time:"16:00:00Z"};
+ assert.equal(dueSessions([moved],when,30).length,0);
+ assert.equal(dueSessions([moved],when+7200000,30).length,1);
+ assert.equal(a.scheduleRows([fixture,{...fixture,round:"9",Circuit:{circuitId:"istanbul"}}]).length,0);
+ assert.equal(a.scheduleRows([{...fixture,date:"2027-02-30"},{...fixture,season:"2026"},null]).length,0);
+ for(const time of [null,"14:00","00:61Z","24:00Z","14:00+02:00"]){
+   const [r]=a.scheduleRows([{...fixture,time}]);
+   assert.equal(r.time,null);
+   assert(!a.calendarText(r,Date.UTC(2027,0,1)).includes("DTSTART:20270711"));
+ }
+ assert.equal(a.formatKyivDateTime("2027-03-28","00:30:00Z").timeText,"02:30 (Киев)");
+ assert.equal(a.formatKyivDateTime("2027-03-28","01:30:00Z").timeText,"04:30 (Киев)");
+ assert.equal(a.formatKyivDateTime("2027-10-31","01:30:00Z").timeText,"03:30 (Киев)");
  assert.equal(a.validUrl("javascript:alert(1)"),"");assert.equal(a.validUrl("https://user:pass@x.test"),"");assert.equal(a.validUrl("https://example.test/path"),"https://example.test/path");
  assert.equal(a.formatKyivDateTime("2026-07-01","12:00:00Z").timeText,"15:00 (Киев)");assert.equal(a.formatKyivDateTime("2026-01-01","12:00:00Z").timeText,"14:00 (Киев)");
  assert.equal(a.formatKyivDateTime("2026-07-01",null).hasTime,false);

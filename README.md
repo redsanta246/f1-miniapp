@@ -228,3 +228,11 @@ The circuit renderer adds directional contrast without modifying coordinates. On
 When Jolpica returns an empty schedule or cannot be reached without a cached schedule, the 2027 calendar lists the remaining venue-local dates from the [FIA event table](https://www.fia.com/media-center/media_accreditation) and links to the [calendar announcement](https://www.fia.com/news/2027-fia-formula-one-world-championship-calendar-announced). Checked 1 January 2027. Recheck the 24 dates against FIA amendments before updating the bulletin. These dates never create race IDs, session times, results, reminders or exports. Portugal and Türkiye link to the existing historical atlas only.
 
 The Telegram Back button closes a fullscreen viewer before its parent detail, profile or atlas. Supported WebViews can share an on-device ICS file through Web Share. Other clients retain the browser download. No new permissions, backend deployments or external calendar services. Driver profiles now include podiums per start. Constructors can have multiple podiums per race, so this ratio is omitted there.
+
+## Race Control 4.2 — schedule source transitions
+
+For the 2027 season the home, calendar and refreshed detail views use one annual Jolpica snapshot, the same endpoint as the existing reminder worker. Only explicit, valid UTC times enter the countdown or ICS. Missing times stay unknown. A fresh empty list clears the timed schedule. Transport failures can show a labelled cached copy, with exports disabled until refresh. The app and worker have independent refresh cycles. Neither imported files nor previously delivered notifications can be recalled.
+
+Partial schedules list additional FIA dates separately. Venue aliases identify returning circuits independent of round numbering. Conflicting duplicate rounds or circuits are excluded. The static bulletin is not a source for alerts, corrected results or 2027 geometry. The calendar UID for new 2027 exports follows the circuit and session across round changes. Check previous imports manually, especially older round-based files. Telegram favourites remain round-based and can require reselection after a round change.
+
+The schedule tests exercise synthetic responses locally, compare valid UTC session starts to the worker's pure functions and never dispatch Telegram notifications.
