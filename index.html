@@ -3628,7 +3628,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           first:k*size,last:Math.min((k+1)*size,segCount),depth:0
         }));
         const detailRuns=spans(8),motionRuns=spans(16);
-        let economy=constrained,slowFrames=0,dragDirty=false;
+        let economy=constrained,slowFrames=0,dragDirty=false,nextFrameTs=0;
         let roadLayer=null,savedCamera=null,orbitLimit=Infinity;
         function discardRoad(){
           if(roadLayer)roadLayer.width=roadLayer.height=0;
@@ -3675,14 +3675,19 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           }
         }
 
+        function pixelRatio(){
+          const inMotion=(!paused&&autoRotate)||camAnim||activePointers.size;
+          return Math.min(window.devicePixelRatio||1,economy&&inMotion?1.25:constrained?1.5:1.75);
+        }
+
         function resizeCanvas() {
           const rect = stageEl.getBoundingClientRect();
           const w = Math.max(1, Math.round(rect.width || stageEl.clientWidth || 300));
           const h = Math.max(1, Math.round(rect.height || stageEl.clientHeight || 268));
-          const nextDpr = Math.min(window.devicePixelRatio || 1, constrained ? 1.5 : 1.75);
+          const nextDpr = pixelRatio();
           if (w === viewW && h === viewH && nextDpr === dpr) return;
           discardRoad();
-          orbitLimit=orbitScaleLimit(geom,w,h,DEFAULT_PITCH,CAM_DIST);
+          if(w!==viewW||h!==viewH)orbitLimit=orbitScaleLimit(geom,w,h,DEFAULT_PITCH,CAM_DIST);
           viewW = w;
           viewH = h;
           dpr = nextDpr;
@@ -3769,7 +3774,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
         function renderFrame() {
           if (destroyed) return;
-          if (viewW <= 0 || viewH <= 0) {
+          if (viewW <= 0 || viewH <= 0 || pixelRatio()!==dpr) {
             resizeCanvas();
             if (viewW <= 0 || viewH <= 0) return;
           }
@@ -4079,8 +4084,12 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           }
 
           // Allow for fractional display timestamps at 60/90/120 Hz.
-          const target=economy&&!dragDirty?30:60;
-          if(lastFrameTs&&ts-lastFrameTs<1000/target-1){rafId=requestAnimationFrame(tick);return}
+          const target=(!economy&&(autoRotate||camAnim))||dragDirty?60:30;
+          const period=1000/target;
+          if(lastFrameTs&&!dragDirty&&ts<nextFrameTs-1){rafId=requestAnimationFrame(tick);return}
+          // Recover phase after a missed refresh without replaying a backlog.
+          const late=lastFrameTs?clamp(ts-nextFrameTs,0,period*.5):0;
+          nextFrameTs=ts+period-late;
           // Fall back only after sustained misses. Resume full detail at rest.
           if(!economy&&lastFrameTs&&autoRotate&&!camAnim){
             slowFrames=Math.max(0,slowFrames+(ts-lastFrameTs>25?2:-1));

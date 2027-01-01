@@ -435,6 +435,7 @@ def main():
         schedule_contract(browser,base)
         context=browser.new_context(viewport={"width":360,"height":800},is_mobile=True,has_touch=True,device_scale_factor=2,color_scheme="dark")
         page=context.new_page();page.clock.set_fixed_time(NOW);errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
+        page.add_init_script("Object.defineProperty(navigator, 'hardwareConcurrency', {get:()=>2})")
         page.route("https://api.jolpi.ca/**",route_api);page.route("https://en.wikipedia.org/**",wiki)
         page.route("https://telegram.org/js/telegram-web-app.js",lambda route:route.fulfill(body=""))
         health_url="https://race-control-bot.alexonetapmachine.workers.dev/health"
@@ -458,7 +459,13 @@ def main():
         expect(page.locator("#panel-detail")).to_be_visible()
         expect(page.locator(".circuit-3d-canvas")).to_be_visible()
         expect(page.locator(".circuit-3d-canvas")).to_have_attribute("width",re.compile(r"^[1-9]\d+$"))
+        stage=page.locator("#panel-detail .circuit-3d-canvas")
+        moving=stage.evaluate("c=>[c.width,c.clientWidth]")
         page.locator("[data-track3d-pause]").click()
+        # Constrained orbit trades backing pixels for speed, then recovers
+        # full detail at rest without moving the layout.
+        still=stage.evaluate("c=>[c.width,c.clientWidth]")
+        assert still[0]>moving[0] and still[1]==moving[1],(moving,still)
         expect(page.locator("[data-track3d-pause]")).to_have_attribute("aria-pressed","true")
         page.locator("[data-track3d-orbit]").click()
         expect(page.locator("[data-track3d-orbit]")).to_have_attribute("aria-pressed","false")
