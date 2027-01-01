@@ -74,6 +74,15 @@ def main():
         page.locator("[data-track3d-pause]").click()
         expect(page.locator("[data-track3d-pause]")).to_have_attribute("aria-pressed","true")
         page.locator('[data-track3d-zoom="in"]').click()
+        original_height=page.locator("#panel-detail .circuit-3d-stage").bounding_box()["height"]
+        page.locator("#panel-detail [data-track3d-expand]").click()
+        expect(page.locator(".track-dialog[open] .circuit-3d-canvas")).to_be_visible()
+        assert page.locator(".track-dialog .circuit-3d-stage").bounding_box()["height"]>original_height
+        page.screenshot(path="/tmp/f1-fullscreen.png")
+        page.keyboard.press("Escape")
+        expect(page.locator(".track-dialog")).to_have_count(0)
+        expect(page.locator("#panel-detail .circuit-3d-canvas")).to_be_visible()
+
         page.screenshot(path="/tmp/f1-detail.png",full_page=True)
         field=page.get_by_role("textbox",name="Моя ссылка на трансляцию")
         field.fill("javascript:alert(1)")
@@ -153,6 +162,11 @@ def main():
         page.locator('[data-atlas-circuit="bahrain"]').click()
         expect(page.locator("#panel-paddock [data-track3d-id]")).to_have_attribute("data-track3d-id","bahrain-3")
         expect(page.locator("#panel-paddock .circuit-3d-canvas")).to_be_visible()
+        page.locator("#panel-paddock [data-track3d-expand]").click()
+        expect(page.locator(".track-dialog[open] .circuit-3d-canvas")).to_be_visible()
+        page.locator(".track-dialog [data-track3d-expand]").click()
+        expect(page.locator("#panel-paddock .circuit-3d-canvas")).to_be_visible()
+
         page.locator("#atlas-layout").select_option("bahrain-1")
         page.locator("#atlas-event").select_option("2020:15")
         page.locator("#atlas-compare").select_option("bahrain-3")

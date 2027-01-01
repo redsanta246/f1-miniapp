@@ -1538,6 +1538,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 /* Circuit atlas: real archived geometry, touch-friendly browser and comparison. */
 .paddock-tabs{flex-wrap:wrap}.paddock-tabs .filter-btn{flex:1 1 calc(33.33% - 6px);min-width:0;white-space:normal;padding:5px 7px}.atlas-intro{padding-bottom:14px}.atlas-search-grid{display:grid;gap:6px}.atlas-search-grid .archive-label{margin:6px 0 3px}.atlas-search-grid .watch-input{width:100%}.atlas-filters{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px}.atlas-filters label{min-width:0}.atlas-filters select{font-size:12px}.atlas-check{display:flex;align-items:center;gap:9px;min-height:42px;font-size:13px;color:var(--text-secondary)}.atlas-check input{width:18px;height:18px;accent-color:var(--f1-red)}.atlas-count{display:flex;gap:6px;font-size:12px;color:var(--text-muted);margin:10px 0}.atlas-count strong{color:var(--text)}.atlas-list{display:grid;gap:8px}.atlas-circuit{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:1px solid var(--border);border-radius:14px;text-align:left;color:var(--text);background:var(--bg-card);cursor:pointer}.atlas-circuit:active{transform:scale(.99)}.atlas-outline{flex:none;display:grid;place-items:center;width:82px;height:82px;background:radial-gradient(ellipse at center,#f4363e19,transparent 70%),#161920;border:1px solid #ffffff15;border-radius:12px;overflow:hidden}.atlas-outline svg{display:block;width:100%;height:100%}.atlas-outline-shadow{stroke:#ed233347;stroke-width:6}.atlas-outline-line{stroke:#f8f8fa;stroke-width:2.7}.atlas-list-body{flex:1;min-width:0;display:grid;gap:4px}.atlas-list-body>strong{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.atlas-tags{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;color:var(--text-muted)}.atlas-tags span{padding:3px 5px;border:1px solid var(--border);border-radius:6px;white-space:nowrap}.atlas-chevron{color:var(--text-muted);font-size:23px}.atlas-more{width:100%;margin-top:12px}.atlas-profile .specs-grid{margin:13px 0 0}.atlas-viewer{margin:12px 0}.atlas-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}.atlas-compare-tile{min-width:0;border:1px solid var(--border);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:12px}.atlas-compare-tile .atlas-outline{width:100%;height:auto;aspect-ratio:1}.atlas-compare-tile>span{font-size:11px;color:var(--text-muted);overflow-wrap:anywhere}.atlas-primary .atlas-outline-line{stroke:#ff5148}.atlas-secondary .atlas-outline-line{stroke:#4caeff}.atlas-secondary .atlas-outline-shadow{stroke:#4caeff44}.atlas-compare-metric{font-weight:850;font-size:18px;font-variant-numeric:tabular-nums}.atlas-compare-tile .watch-btn{margin-top:auto;font-size:12px;padding:6px}.atlas-deltas{margin:12px 0;display:grid;gap:8px}.atlas-deltas>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px;background:var(--bg-elevated);border-radius:9px;font-size:12px}.atlas-deltas strong{white-space:nowrap;font-variant-numeric:tabular-nums}.atlas-event-list{display:grid;gap:4px}.atlas-event-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 0;border:0;border-bottom:1px solid var(--border);color:var(--text);background:none;text-align:left;cursor:pointer}.atlas-event-row>span:first-child{min-width:0;display:grid;gap:4px}.atlas-event-row strong{font-size:13px;overflow-wrap:anywhere}.atlas-event-row small,.atlas-event-row>span:last-child{font-size:11px;color:var(--text-muted)}.atlas-event-row>span:last-child{white-space:nowrap}.atlas-history-link{margin-top:12px;width:100%}@media(min-width:520px){.paddock-tabs .filter-btn{flex:1 1 0}.atlas-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:350px){.atlas-outline{width:66px;height:66px}.atlas-circuit{gap:7px;padding:9px}.atlas-compare-metric{font-size:15px}.atlas-tags{font-size:9px}}
 
+
+.circuit-map-wrap.is-3d .circuit-controls{flex:1 1 100%;max-width:100%}.circuit-map-wrap.is-3d .circuit-controls .circuit-toggle-btn{height:36px;padding:0 8px}.circuit-map-wrap.is-3d .circuit-controls .circuit-zoom-btn{height:34px}.circuit-map-wrap.is-3d .track-expand{flex:1 1 auto;min-width:118px}.track-dialog{position:fixed;box-sizing:border-box;margin:auto;padding:0;border:0;border-radius:14px;background:#10121b;color:#fff;width:min(920px,calc(100vw - 16px));height:min(780px,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 22px));max-width:none;max-height:none;overflow:hidden;z-index:150}html:has(.track-dialog[open]){overflow:hidden}.track-dialog::backdrop{background:#050508d9;backdrop-filter:blur(5px)}.track-dialog .circuit-map-wrap{margin:0;width:100%;height:100%;display:flex;flex-direction:column;border-radius:14px}.track-dialog .circuit-map-toolbar,.track-dialog .circuit-map-caption{flex:none}.track-dialog .circuit-3d-stage{flex:1;min-height:0;height:auto}.track-dialog .circuit-map-name{color:#e3e6ee}.track-dialog .circuit-toggle-btn,.track-dialog .circuit-zoom-btn{color:#fff}.track-dialog .circuit-map-caption{color:#c7ccd8}.track-dialog .circuit-controls{justify-content:space-between}.track-dialog .circuit-controls .track-expand{order:-1}.track-dialog .circuit-3d-note{color:#c7ccd8}
+
 </style>
 </head>
 <body>
@@ -1823,7 +1826,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         applyTheme();
         const t=telegram();if(!t)return;
         try{t.ready();t.expand();updateInsets();}catch(_){}
-        try{if(t.BackButton)t.BackButton.onClick(()=>{if(state.detailRace)closeRaceDetail()});}catch(_){}
+        try{if(t.BackButton)t.BackButton.onClick(()=>{if(state.closeExpandedMap){state.closeExpandedMap();return}if(state.detailRace)closeRaceDetail()});}catch(_){}
         for(const [name,handler] of [["themeChanged",applyTheme],["safeAreaChanged",updateInsets],["contentSafeAreaChanged",updateInsets],["viewportChanged",updateInsets]]){
           try{t.onEvent(name,handler)}catch(_){}
         }
@@ -2983,6 +2986,21 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         };
       }
 
+      function fitTrackCamera(geom,sinY,cosY,sinP,cosP,w,h,zoom=1,camDist=2.65){
+        let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+        for(let i=0;i<geom.count;i++)for(let edge=0;edge<2;edge++){
+          const wx=edge?geom.crx[i]:geom.clx[i],wy=edge?geom.cry[i]:geom.cly[i],wz=geom.cz[i];
+          const rx=wx*cosY-wy*sinY,ry=wx*sinY+wy*cosY;
+          const perspective=camDist/Math.max(.25,camDist-ry*sinP-wz*cosP);
+          const x=rx*perspective,y=(ry*cosP-wz*sinP)*perspective;
+          minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+        }
+        const margin=Math.min(20,Math.max(10,Math.min(w,h)*.075));
+        const base=Math.min(w*.84,h*(.82+.34*sinP),Math.max(1,w-margin*2)/Math.max(.001,maxX-minX),Math.max(1,h-margin*2)/Math.max(.001,maxY-minY));
+        const scale=base*zoom;
+        return {scale,cx:w*.5-(minX+maxX)*.5*scale,cy:h*.5-(minY+maxY)*.5*scale,minX,maxX,minY,maxY};
+      }
+
       function destroyCircuitMapAnimation() {
         if (typeof state.circuitAnimCleanup === "function") {
           state.circuitAnimCleanup();
@@ -3000,6 +3018,9 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const geom = buildTrack3DGeometry(trackInfo.data);
         if (!geom) return;
 
+        const expandBtn = wrap.querySelector("[data-track3d-expand]");
+        const expandLabel = expandBtn?.querySelector("[data-track3d-expand-label]");
+        let expandedDialog=null,expandAnchor=null;
         const resetBtn = wrap.querySelector("[data-track3d-reset]");
         const resetLabel = resetBtn ? resetBtn.querySelector("[data-track3d-reset-label]") : null;
         const pauseBtn = wrap.querySelector("[data-track3d-pause]");
@@ -3085,7 +3106,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             resetBtn.setAttribute("aria-pressed", isTopDown ? "true" : "false");
           }
           if (resetLabel) {
-            resetLabel.textContent = isTopDown ? "3D вид" : "Развернуть";
+            resetLabel.textContent = isTopDown ? "3D вид" : "Вид сверху";
           }
           if (pauseBtn) {
             pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
@@ -3206,15 +3227,11 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
           const w = viewW;
           const h = viewH;
-          const cx = w * 0.5;
-          const cy = h * 0.51;
           const sinP = Math.sin(pitch);
           const cosP = Math.cos(pitch);
           const sinY = Math.sin(yaw);
           const cosY = Math.cos(yaw);
-          // Compensate vertical foreshortening when tilted so the track fills the stage nicely
-          const baseScale = Math.min(w * 0.84, h * (0.82 + 0.34 * sinP));
-          const scale = baseScale * zoom;
+          const {cx,cy,scale}=fitTrackCamera(geom,sinY,cosY,sinP,cosP,w,h,zoom,CAM_DIST);
 
           // 1. Dark background with soft radial gradient
           const bgGrad = ctx.createRadialGradient(cx, h * 0.44, 8, cx, h * 0.5, Math.max(w, h) * 0.72);
@@ -3693,6 +3710,31 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           startCameraTransition(targetYaw, targetPitch, nextZoom, 220);
         }
 
+        function closeExpandedMap(){
+          if(!expandedDialog)return false;
+          const dialog=expandedDialog,anchor=expandAnchor;expandedDialog=null;expandAnchor=null;
+          state.closeExpandedMap=null;state.expandedTrackWrap=null;
+          if(anchor?.parentNode)anchor.replaceWith(wrap);
+          if(dialog.open)dialog.close();dialog.remove();
+          expandBtn?.setAttribute("aria-pressed","false");if(expandLabel)expandLabel.textContent="На весь экран";
+          setTelegramBackButton(Boolean(state.detailRace));
+          if(!destroyed){resizeCanvas();renderFrame();expandBtn?.focus({preventScroll:true});syncPlayback()}
+          return true;
+        }
+        function handleExpandClick(){
+          if(destroyed)return;
+          if(expandedDialog){closeExpandedMap();return}
+          const dialog=document.createElement("dialog");
+          if(typeof dialog.showModal!=="function"){showToast("Полноэкранный режим недоступен в этом браузере");return}
+          dialog.className="track-dialog";dialog.setAttribute("aria-label","3D-просмотр трассы");
+          expandAnchor=document.createComment("track viewer");wrap.before(expandAnchor);dialog.append(wrap);document.body.append(dialog);expandedDialog=dialog;
+          dialog.addEventListener("cancel",e=>{e.preventDefault();if(expandedDialog===dialog)closeExpandedMap()});dialog.addEventListener("close",()=>{if(expandedDialog===dialog)closeExpandedMap()});
+          try{dialog.showModal()}catch(_){closeExpandedMap();return}
+          state.closeExpandedMap=closeExpandedMap;state.expandedTrackWrap=wrap;
+          setTelegramBackButton(true);expandBtn?.setAttribute("aria-pressed","true");if(expandLabel)expandLabel.textContent="Закрыть экран";
+          resizeCanvas();renderFrame();expandBtn?.focus({preventScroll:true});syncPlayback();
+        }
+
         function handleResize() {
           if (destroyed) return;
           resizeCanvas();
@@ -3707,6 +3749,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         canvas.addEventListener("pointermove", handlePointerMove);
         canvas.addEventListener("pointerup", handlePointerUp);
         canvas.addEventListener("pointercancel", handlePointerUp);
+        if (expandBtn) expandBtn.addEventListener("click", handleExpandClick);
         if (resetBtn) resetBtn.addEventListener("click", handleResetClick);
         if (pauseBtn) pauseBtn.addEventListener("click", handlePauseClick);
         if (zoomInBtn) zoomInBtn.addEventListener("click", handleZoomInClick);
@@ -3738,6 +3781,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
 
         state.circuitAnimCleanup = function () {
           destroyed = true;
+          closeExpandedMap();
           stopLoop();
           if (io) {
             io.disconnect();
@@ -3751,6 +3795,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
           canvas.removeEventListener("pointermove", handlePointerMove);
           canvas.removeEventListener("pointerup", handlePointerUp);
           canvas.removeEventListener("pointercancel", handlePointerUp);
+          if (expandBtn) expandBtn.removeEventListener("click", handleExpandClick);
           if (resetBtn) resetBtn.removeEventListener("click", handleResetClick);
           if (pauseBtn) pauseBtn.removeEventListener("click", handlePauseClick);
           if (zoomInBtn) zoomInBtn.removeEventListener("click", handleZoomInClick);
@@ -4032,6 +4077,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
             '<div class="circuit-map-toolbar">' +
               '<span class="circuit-map-name">' + escapeHtml(circuitName) + '</span>' +
               '<div class="circuit-controls">' +
+                '<button type="button" class="circuit-toggle-btn track-expand" data-track3d-expand aria-pressed="false"><span data-track3d-expand-label>На весь экран</span></button>' +
                 '<button type="button" class="circuit-toggle-btn" data-track3d-reset="1" aria-pressed="false" title="Сбросить камеру на вид сверху">' +
                   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
                     '<polyline points="15 3 21 3 21 9"/>' +
@@ -4039,7 +4085,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
                     '<line x1="21" y1="3" x2="14" y2="10"/>' +
                     '<line x1="3" y1="21" x2="10" y2="14"/>' +
                   '</svg>' +
-                  '<span data-track3d-reset-label>Развернуть</span>' +
+                  '<span data-track3d-reset-label>Вид сверху</span>' +
                 '</button>' +
                 '<button type="button" class="circuit-toggle-btn is-secondary" data-track3d-pause="1" aria-pressed="false" title="Остановить или запустить анимацию">' +
                   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-track3d-pause-icon>' +
@@ -4481,7 +4527,7 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const wikiSlot = document.getElementById("detail-wiki-slot");
         if (wikiSlot) {
           const trackInfo = getTrackDataForCircuit(race.Circuit,race);
-          const mounted3D = wikiSlot.querySelector(".circuit-map-wrap.is-3d");
+          const mounted3D = wikiSlot.querySelector(".circuit-map-wrap.is-3d")||state.expandedTrackWrap;
           const specsSlot = document.getElementById("detail-wiki-specs-slot");
           if (trackInfo && mounted3D && mounted3D.getAttribute("data-track3d-id") === trackInfo.id && specsSlot) {
             // Keep the live 3D canvas running smoothly while updating only Wikipedia specs
@@ -5016,14 +5062,14 @@ body{background-image:linear-gradient(155deg,var(--f1-red-glow),transparent 360p
         const others=c.layouts.filter(g=>g.id!==active.id),second=others.find(g=>g.id===atlas.compare)||others[0];atlas.compare=second.id;
         const reference=second.events[0],diff=Number.isFinite(e.length)&&Number.isFinite(reference.length)?reference.length-e.length:null,turnDiff=Number.isFinite(e.turns)&&Number.isFinite(reference.turns)?reference.turns-e.turns:null;
         const tile=(item,accent)=>'<div class="atlas-compare-tile">'+atlasOutline(item.layout,accent)+'<strong>'+h(item.year+' · R'+item.round)+'</strong><span>'+h(item.name)+'</span><div class="atlas-compare-metric">'+h(atlasLength(item.length))+'</div><span>Повороты: '+h(item.turns??"—")+'</span><button class="watch-btn" data-archive-open-year="'+item.year+'" data-archive-open-round="'+item.round+'" type="button">Гран-при ↗</button></div>';
-        return '<div class="card"><h3 class="section-title">Сравнение конфигураций</h3><label for="atlas-compare" class="archive-label">Сравнить с</label><select id="atlas-compare" class="settings-select">'+others.map(g=>'<option value="'+h(g.id)+'"'+(g.id===second.id?' selected':'')+'>'+h(atlasYearRange(g.years)+' · '+g.events[0].name+' · '+atlasLength(g.events[0].length))+'</option>').join("")+'</select><div class="atlas-comparison">'+tile(e,"atlas-primary")+tile(reference,"atlas-secondary")+'</div>'+((diff!==null||turnDiff!==null)?'<div class="atlas-deltas">'+(diff!==null?'<div><span>Разница длины (справа − слева)</span><strong>'+h((diff>0?"+":"")+diff.toFixed(3))+' км</strong></div>':'')+(turnDiff!==null?'<div><span>Разница поворотов</span><strong>'+h((turnDiff>0?"+":"")+turnDiff)+'</strong></div>':'')+'</div>':'')+'<p class="watch-note">Контуры нормированы по размеру для сравнения формы. Длина и число поворотов относятся к указанным этапам F1DB.</p></div>';
+        return '<div class="card"><h3 class="section-title">Сравнение конфигураций</h3><label for="atlas-compare" class="archive-label">Сравнить с</label><select id="atlas-compare" class="settings-select">'+others.map(g=>'<option value="'+h(g.id)+'"'+(g.id===second.id?' selected':'')+'>'+h(atlasYearRange(g.years)+' · '+atlasLength(g.events[0].length))+'</option>').join("")+'</select><div class="atlas-comparison">'+tile(e,"atlas-primary")+tile(reference,"atlas-secondary")+'</div>'+((diff!==null||turnDiff!==null)?'<div class="atlas-deltas">'+(diff!==null?'<div><span>Разница длины (справа − слева)</span><strong>'+h((diff>0?"+":"")+diff.toFixed(3))+' км</strong></div>':'')+(turnDiff!==null?'<div><span>Разница поворотов</span><strong>'+h((turnDiff>0?"+":"")+turnDiff)+'</strong></div>':'')+'</div>':'')+'<p class="watch-note">Контуры нормированы по размеру для сравнения формы. Длина и число поворотов относятся к указанным этапам F1DB.</p></div>';
       }
       function atlasProfile(c){
         const active=c.layouts.find(g=>g.id===atlas.layout)||c.layouts[0];atlas.layout=active.id;
         const e=active.events.find(x=>atlasKey(x)===atlas.event)||active.events[0];atlas.event=atlasKey(e);
         const direction={CLOCKWISE:"По часовой стрелке",ANTI_CLOCKWISE:"Против часовой стрелки",COUNTER_CLOCKWISE:"Против часовой стрелки"};
         const type={RACE:"Стационарная",STREET:"Городская",ROAD:"Дорожная"};
-        const opts=c.layouts.map(g=>'<option value="'+h(g.id)+'"'+(g.id===active.id?' selected':'')+'>'+h(atlasYearRange(g.years)+' · '+g.events[0].name+' · '+atlasLength(g.events[0].length))+'</option>').join("");
+        const opts=c.layouts.map(g=>'<option value="'+h(g.id)+'"'+(g.id===active.id?' selected':'')+'>'+h(atlasYearRange(g.years)+' · '+atlasLength(g.events[0].length))+'</option>').join("");
         const eventButton=x=>'<button type="button" class="atlas-event-row" data-archive-open-year="'+x.year+'" data-archive-open-round="'+x.round+'"><span><strong>'+h(x.name)+'</strong><small>'+h(x.year+' · R'+x.round+' · '+x.date)+'</small></span><span>'+h(atlasLength(x.length))+' ›</span></button>';
         return '<button type="button" class="btn-back" data-atlas-back>‹ Атлас автодромов</button><div class="card atlas-profile"><h2 class="hero-title">'+h(c.name)+'</h2><p class="row-sub">'+h([c.locality,c.country].filter(Boolean).join(" · "))+'</p>'+statGrid([["Первый Гран-при",c.years[0]],["Последний в архиве",c.years.at(-1)],["Гран-при",c.events.length],["Конфигурации",c.layouts.length]])+'</div><div class="card"><h3 class="section-title">Историческая 3D-конфигурация</h3><label class="archive-label" for="atlas-layout">Конфигурация</label><select id="atlas-layout" class="settings-select">'+opts+'</select><div class="atlas-viewer">'+renderTrack3DFigureHtml(c.name,active.id,true)+'</div><details class="archive-more"><summary>Годы использования ('+active.years.length+')</summary><p>'+h(active.years.join(", "))+'</p></details><label for="atlas-event" class="archive-label">Точные характеристики этапа</label><select id="atlas-event" class="settings-select">'+active.events.map(x=>'<option value="'+atlasKey(x)+'"'+(atlasKey(x)===atlas.event?' selected':'')+'>'+h(atlasGPLabel(x))+'</option>').join("")+'</select>'+statGrid([["Длина круга",atlasLength(e.length)],["Повороты",e.turns],["Направление",direction[e.direction]],["Тип трассы",type[e.type]]].filter(x=>x[1]!=null))+'<button class="hero-action secondary" data-archive-open-year="'+e.year+'" data-archive-open-round="'+e.round+'" type="button">Открыть Гран-при ↗</button><p class="watch-note">Схема и характеристики относятся к выбранной конфигурации, рельеф условный.</p></div>'+atlasComparison(c,active,e)+'<div class="card"><h3 class="section-title">Гран-при этой конфигурации · '+active.events.length+'</h3><div class="atlas-event-list">'+active.events.slice(0,6).map(eventButton).join("")+'</div>'+(active.events.length>6?'<details class="archive-more"><summary>Все остальные этапы ('+(active.events.length-6)+')</summary><div class="atlas-event-list">'+active.events.slice(6).map(eventButton).join("")+'</div></details>':'')+'</div>';
       }

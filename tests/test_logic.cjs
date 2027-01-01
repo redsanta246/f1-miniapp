@@ -9,7 +9,7 @@ const document={getElementById(k){if(!elements.has(k))elements.set(k,element());
 const localStorage=new Proxy({getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}, {ownKeys:t=>[...Reflect.ownKeys(t),...storage.keys()],getOwnPropertyDescriptor:()=>({enumerable:true,configurable:true})});
 const window={TRACKS:tracks,addEventListener(){},scrollTo(){}},context={document,window,localStorage,console,Intl,Date,URL,Map,Set,Math,TextEncoder,AbortController,Promise,setInterval:()=>1,clearInterval(){},setTimeout:()=>1,clearTimeout(){},getComputedStyle(){return {getPropertyValue:()=>"#0b0e13"}},matchMedia:()=>({matches:false})};
 vm.createContext(context);
-const rewritten=src.replace(/      \/\/ Initial load[\s\S]*?\}\)\(\);\s*$/, `globalThis.exposed={validUrl,formatKyivDateTime,parseRaceDate,isRacePast,renderNextPanel,renderCalendarPanel,renderStandingsPanel,renderWatch,renderSessions,renderDetailResultsHtml,apiData,apiUrl,state,watchKey,watchSeasonKey,storeValue,rememberRace,renderCalendarItems,buildTrack3DGeometry,getTrackDataForCircuit,renderWikiSectionHtml,calendarText,nextSession,toggleFavorite,favorites,prefs,spoilersHidden,renderSessionClassification};})();`);
+const rewritten=src.replace(/      \/\/ Initial load[\s\S]*?\}\)\(\);\s*$/, `globalThis.exposed={validUrl,formatKyivDateTime,parseRaceDate,isRacePast,renderNextPanel,renderCalendarPanel,renderStandingsPanel,renderWatch,renderSessions,renderDetailResultsHtml,apiData,apiUrl,state,watchKey,watchSeasonKey,storeValue,rememberRace,renderCalendarItems,buildTrack3DGeometry,fitTrackCamera,getTrackDataForCircuit,renderWikiSectionHtml,calendarText,nextSession,toggleFavorite,favorites,prefs,spoilersHidden,renderSessionClassification};})();`);
 assert.notEqual(rewritten,src);
 vm.runInContext(rewritten,context);
 const a=context.exposed,season=new Date().getUTCFullYear(),race=(round,circuitId,name,date)=>({season:String(season),round:String(round),raceName:name,date,time:"14:00:00Z",Circuit:{circuitId,circuitName:name+" Circuit",Location:{country:"Test"}}});
@@ -30,6 +30,10 @@ const payload={MRData:{RaceTable:{Races:[past,future]}}};
  assert.match(special,/Гонка\\, круг\\;/);assert(!special.includes("\r\nX:bad"));
  assert(special.split("\r\n").every(line=>Buffer.byteLength(line)<=75));
  for(const [id,t] of Object.entries(tracks)){assert.equal(t.closed,true,id);assert(t.points.every(p=>p.every(x=>Number.isFinite(x)&&x>=0&&x<=1)),id);assert(a.buildTrack3DGeometry(t),id)}
+ // Fit all archived and live geometries at ordinary zoom across camera angles and mobile sizes.
+ const historic={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../archive-tracks.js"),"utf8"),historic);
+ const all=[...Object.entries(tracks),...Object.entries(historic.window.F1_HISTORICAL.layouts)];assert.equal(all.length,186);
+ for(const [id,t] of all){const geom=a.buildTrack3DGeometry(t);assert(geom,id);for(const [w,h] of [[240,268],[320,500],[600,260]])for(const pitch of [0,.6,1.25])for(let i=0;i<8;i++){const yaw=i*Math.PI/4,f=a.fitTrackCamera(geom,Math.sin(yaw),Math.cos(yaw),Math.sin(pitch),Math.cos(pitch),w,h);assert(f.scale>0&&Number.isFinite(f.scale),id);assert(f.cx+f.minX*f.scale>=9&&f.cx+f.maxX*f.scale<=w-9,id);assert(f.cy+f.minY*f.scale>=9&&f.cy+f.maxY*f.scale<=h-9,id)}}
  for(const id of ["miami","red_bull_ring","monaco","madring"]){let t=tracks[id];assert(t&&Math.abs(t.length_km/t.reference_km-1)<.03,id)}
  a.renderNextPanel({nextRace:future,lastRace:{...past,Results:result},records:[]});
  assert.match(elements.get("panel-next").innerHTML,/Miami test/);assert.match(elements.get("panel-next").innerHTML,/cd-days/);assert.match(elements.get("panel-next").innerHTML,/Квалификация/);
