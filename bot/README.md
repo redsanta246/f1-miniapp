@@ -54,3 +54,9 @@ Worker updates using the Cloudflare REST API must preserve `secret_text` binding
 
 ### 3.6 profile API
 POST /api/profile: actions get, save, delete (save/delete require revision). POST /api/reminders: actions get, save, disable. Both require signed Telegram initData, JSON, and the mini app origin; never put initData or bot tokens in logs. Each profile has an isolated Durable Object name and revision tombstone on deletion. Existing subscription storage and cron remain in the original singleton. No migrations or additional bindings are needed. Results notifications are explicit opt-in, matched by normalized driver/team names against published race results, and deduplicated; no backfill from races before opt-in.
+
+## Draft event filters — do not deploy yet
+
+This review branch advertises eventFilters=1 for explicit reminder saves. Existing subscription rows and legacy round-only payloads remain valid. An opt-in save keeps the existing numeric keys and stores the 2027 identities under event-filter:<chat> in the existing metadata store. No backfill. Missing names, ambiguous identities, cancellations and changed event names never fall through to an unrelated round for an opted-in filter. Legacy saves and unsubscribe discard the companion key.
+
+Before enabling, exercise switchover with pending retries, sent round-key deliveries and a rollback to the previous worker. Delivery keys differ between modes, so switching close to a session could duplicate a reminder. Test cleanup after a rollback when an old client removes or recreates a subscription. Validate the query plan and storage costs on a realistic disposable fixture. No live notifications or production data should be used. Do not expose the capability until these checks pass.
