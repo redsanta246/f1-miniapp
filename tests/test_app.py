@@ -72,10 +72,28 @@ def dashboard_contract(browser,base):
       }""")
     p.goto(base)
     expect(p.locator('.fia-spotlight [data-pending=true]')).to_be_visible()
+    expect(p.locator('#btnRefresh')).to_have_attribute('aria-busy','true')
+    p.emulate_media(reduced_motion="reduce")
+    expect(p.locator('#btnRefresh svg')).to_have_css('animation-name','none')
+    for scheme in ['light','dark']:
+        p.emulate_media(color_scheme=scheme)
+        expect(p.locator("html")).to_have_attribute('data-theme',scheme)
+        assert p.locator('[data-open-calendar]').evaluate(r'''el=>{
+          const lum=c=>c.match(/\d+/g).slice(0,3).reduce((v,x,i)=>{
+            const u=Number(x)/255;
+            return v+[.2126,.7152,.0722][i]*(u<=.04045?u/12.92:((u+.055)/1.055)**2.4)
+          },0);
+          const style=getComputedStyle(el),a=lum(style.color),b=lum(style.backgroundColor);
+          return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5
+        }''')
     p.locator('#tab-about').click()
     p.locator('#language-select').select_option('uk')
     p.locator('#tab-next').click()
     expect(p.locator('.fia-spotlight time').first).to_have_text('14 березня')
+    assert p.locator('.nav-btn').evaluate_all('''els=>els.length===5&&els.every(el=>{
+      const box=el.getBoundingClientRect(),label=el.querySelector('span');
+      return box.height>=44&&box.width>=44&&label.scrollWidth<=label.clientWidth+1
+    })''')
     p.locator('[data-open-calendar]').click()
     expect(p.locator('#calendar-items .fia-date')).to_have_count(24)
     p.locator('#calendar-search').focus()
