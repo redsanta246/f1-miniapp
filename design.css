@@ -434,3 +434,4 @@ button:disabled{cursor:default;opacity:.58}
 #panel-detail .session-next{padding-inline:16px 6px}
 #panel-detail .session-next::before{left:5px}
 #panel-detail .next-session-label{display:block;font-size:12px}
+#panel-detail .circuit-map-toolbar{background:var(--bg-elevated);border-bottom-color:var(--border)}
