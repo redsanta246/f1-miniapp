@@ -587,3 +587,41 @@ body.finder-active{overflow:hidden}
 #finder button:focus-visible{outline-offset:-3px;background:var(--control-tint)}
 @media(hover:hover){#finder button:hover{background:var(--control-tint)}}
 @media(max-width:360px){#finder{padding-inline:12px}#finder-query::placeholder{font-size:13px}}
+
+/* 5.9 · four destinations and contextual controls */
+@media(max-width:1039px){.nav-inner{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-inline:8px}.nav-btn span{font-size:clamp(11px,3vw,13px)}}
+#tab-about{gap:8px}
+#tab-about svg{width:21px;height:21px}
+#tab-about[aria-pressed=true]{color:var(--control-ink);border-color:currentColor}
+@media(max-width:660px){
+ #tab-about span,#btnRefresh span{display:none}
+ #tab-about,#btnRefresh{width:44px;justify-content:center;padding:0}
+ .header-tools{gap:4px}
+ .header-row,.brand{gap:7px}
+}
+@media(max-width:370px){.brand-mark{display:none}.brand-title{font-size:18px}.brand-sub{font-size:11px}}
+.fold{grid-column:1/-1;background:var(--bg-card);border:1px solid var(--border);border-radius:16px;margin:0 0 12px;padding-inline:15px;min-width:0}
+.fold>summary{list-style:none;display:flex;gap:10px;justify-content:space-between;align-items:center;font-weight:650;min-height:54px;font-size:15px;cursor:pointer}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:after{content:"";width:8px;height:8px;border:solid var(--text-secondary);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px;flex:none}
+.fold[open]>summary:after{transform:rotate(225deg);margin-top:7px}
+.fold[open]{padding-bottom:14px}
+.fold .watch-card,.fold .weekend,.archive-fold .card{margin:0;border:0;padding:0;box-shadow:none}
+.fold .weekend .section-title,.archive-fold #archive-race-extra .section-head h3{display:none}
+#preferences .fold{margin-bottom:8px}
+#preferences .settings-item{min-width:0}
+#panel-about>.card{background:transparent;border:0;padding:0;box-shadow:none}
+#panel-about .hero-title{margin-bottom:14px}
+#preferences>.settings-item{padding:10px 14px;background:var(--bg-card);border-radius:14px;margin-bottom:8px}
+#preferences>.settings-item select{min-height:44px;max-width:100%}
+#panel-about .fold>summary{font-size:14px}
+#panel-next .result-slot:empty{display:none}
+.gp-pages{display:flex;background:var(--bg-card);gap:4px;border-radius:15px;padding:4px;margin-bottom:14px;border:1px solid var(--border)}
+.gp-pages button{flex:1;min-width:0;padding:6px 1px;font:inherit;font-size:clamp(12px,3.35vw,15px);font-weight:650;border:0;border-radius:11px;background:transparent;color:var(--text-secondary);min-height:44px;cursor:pointer}
+.gp-pages button[aria-pressed=true]{background:var(--control-action);color:white}
+.detail-topbar .favorite-btn{width:auto;min-height:44px;margin:0;padding-inline:9px;font-size:13px}
+.detail-topbar{gap:6px;flex-wrap:wrap}
+#gp-analysis>.intel-quick{margin-bottom:12px;width:100%}
+#gp-results,#gp-analysis{max-width:1024px;margin-inline:auto}
+.season-more{width:100%;margin-block:12px}
+@media(max-width:480px){.detail-topbar .badge{font-size:11px;padding:4px 6px}}

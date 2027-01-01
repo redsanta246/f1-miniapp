@@ -143,7 +143,7 @@ def dashboard_contract(browser,base):
     p.locator('#language-select').select_option('uk')
     p.locator('#tab-next').click()
     expect(p.locator('.fia-spotlight time').first).to_have_text('14 березня')
-    assert p.locator('.nav-btn').evaluate_all('''els=>els.length===5&&els.every(el=>{
+    assert p.locator('.nav-btn').evaluate_all('''els=>els.length===4&&els.every(el=>{
       const box=el.getBoundingClientRect(),label=el.querySelector('span');
       return box.height>=44&&box.width>=44&&label.scrollWidth<=label.clientWidth+1
     })''')
@@ -450,6 +450,7 @@ def main():
         page.screenshot(path="/tmp/f1-mobile-home-viewport.png",animations="disabled")
         page.get_by_role("button",name="В избранное",exact=True).click()
         expect(page.get_by_role("button",name="В избранном",exact=True)).to_have_attribute("aria-pressed","true")
+        page.locator("#panel-next .home-weekend summary").click()
         with page.expect_download() as dl:
             page.locator("#panel-next [data-export-weekend]").click()
         content=Path(dl.value.path()).read_text()
@@ -498,6 +499,7 @@ def main():
         expect(page.locator("#panel-detail .circuit-3d-canvas")).to_be_visible()
 
         page.screenshot(path="/tmp/f1-detail.png",full_page=True)
+        page.locator("#panel-detail .watch-fold summary").click()
         field=page.get_by_role("textbox",name="Моя ссылка на трансляцию")
         field.fill("javascript:alert(1)")
         page.get_by_role("button",name="Сохранить",exact=True).click()
@@ -522,10 +524,14 @@ def main():
         expect(page.locator("#calendar-items article")).to_have_count(1)
         page.locator("#calendar-items article").click()
         expect(page.locator("#panel-detail .watch-link")).to_have_attribute("href","https://example.org/watch")
+        page.locator("[data-gp-page=results]").click()
         expect(page.locator("#detail-results-slot .result-row")).to_have_count(22)
         # Race analysis is opt-in and joins timing records split across pages.
         page.locator("[data-race-analysis-jump]").click()
-        expect(page.locator("#race-replay-slot")).to_be_focused()
+        expect(page.locator("[data-gp-page=analysis]")).to_be_focused()
+        expect(page.locator("#gp-analysis")).to_be_visible()
+        expect(page.locator("#gp-results")).to_be_hidden()
+        page.locator("[data-gp-page=analysis]").click()
         expect(page.locator("#race-replay-slot .replay-table-row")).to_have_count(22)
         page.locator('[data-replay-action="load"]').click()
         expect(page.locator("[data-replay-lap-label]")).to_have_text("1 / 3",timeout=15000)
@@ -564,11 +570,14 @@ def main():
         page.screenshot(path="/tmp/f1-replay.png",full_page=True)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.evaluate("Object.keys(localStorage).some(k=>k.startsWith('racecontrol_replay_v1_'))")
+        page.locator("[data-gp-page=results]").click()
         page.get_by_role("button",name="Квалификация",exact=True).click()
         expect(page.locator("#session-results-slot")).to_contain_text("1:20.111")
         page.get_by_role("button",name="Спринт",exact=True).click()
         expect(page.locator("#session-results-slot .standing-row")).to_have_count(22)
         page.once("dialog", lambda dialog:dialog.accept())
+        page.locator("[data-gp-page=overview]").click()
+        page.locator("#panel-detail .watch-fold summary").click()
         page.get_by_role("button",name="Удалить",exact=True).click()
         expect(page.locator("#panel-detail .watch-link")).to_have_count(0)
         page.go_back();expect(page.locator("#panel-calendar")).to_be_visible()
@@ -577,6 +586,8 @@ def main():
         page.get_by_role("button",name="Подробнее о Brazilian Grand Prix").click()
         expect(page.locator("[data-track3d-id]")).to_have_attribute("data-track3d-id","jacarepagua-1")
         expect(page.locator("#detail-wiki-specs-slot")).to_contain_text("5.031")
+        page.locator("[data-gp-page=results]").click()
+        page.locator(".archive-fold summary").first.click()
         expect(page.locator("#archive-session")).to_be_visible()
         page.locator("#archive-session").select_option("grid")
         expect(page.locator("#archive-session-rows .archive-result").first).to_be_visible()
@@ -820,7 +831,8 @@ def main():
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size({"width":360,"height":800})
 
-        page.get_by_role("tab",name="Настройки").click()
+        page.get_by_role("button",name="Настройки",exact=True).click()
+        page.locator("#pref-account > summary").click()
         expect(page.locator("#panel-about [data-bot-reminders]")).to_be_visible()
         expect(page.locator("[data-bot-health-label]")).to_have_text("Telegram-бот подключён")
         expect(page.locator("[data-bot-health-detail]")).to_have_text("Планировщик работает")
@@ -840,7 +852,6 @@ def main():
         expect(page.get_by_role("tab",name="Заліки")).to_be_visible()
         page.locator("#language-select").select_option("ru")
         expect(page.get_by_role("tab",name="Зачёты")).to_be_visible()
-        page.get_by_role("tab",name="Настройки").click()
         page.locator("#spoiler-select").select_option("on")
         page.get_by_role("tab",name="Зачёты").click()
         expect(page.locator("#panel-standings .standing-row")).to_have_count(0)
@@ -876,7 +887,7 @@ def main():
         page.locator('[data-intel-mode="champ"]').click()
         expect(page.locator('[data-reveal^="intel:champ:"]')).to_be_visible()
         expect(page.locator(".intel-chart")).to_have_count(0)
-        page.get_by_role("tab",name="Настройки").click()
+        page.get_by_role("button",name="Настройки",exact=True).click()
         page.locator("#theme-select").select_option("light")
         expect(page.locator("html")).to_have_attribute("data-theme","light")
         page.get_by_role("tab",name="Календарь").click()
@@ -981,7 +992,7 @@ def main():
           const range=document.createRange();range.selectNodeContents(el);
           return range.getClientRects().length===1 && el.scrollWidth<=el.clientWidth+1
         })""")
-        assert fallback.locator("#tab-about span").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        assert fallback.locator("#tab-about").bounding_box()["width"]>=44
         fallback.locator(".weekend").scroll_into_view_if_needed()
         fallback.screenshot(path="/tmp/f1-weekend-uk.png")
         fallback.close()
@@ -1027,6 +1038,7 @@ def main():
         assert account_page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tg-safe-top')")=="68px"
         account_page.evaluate("Telegram.WebApp.contentSafeAreaInset.top=0;handlers.contentSafeAreaChanged()")
         assert account_page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tg-safe-top')")=="24px"
+        account_page.locator("#panel-next .home-weekend summary").click()
         account_page.locator("#panel-next [data-export-weekend]").click()
         account_page.wait_for_function("window.sharedCalendar?.includes('BEGIN:VCALENDAR')")
         assert "signed-test-fixture" not in account_page.evaluate("window.sharedCalendar")
@@ -1051,7 +1063,8 @@ def main():
         expect(account_page.locator("#paddock-list")).to_be_visible()
         assert not account_page.evaluate("window.backShown")
         assert not contract_errors,contract_errors
-        account_page.get_by_role("tab",name="Настройки").click()
+        account_page.get_by_role("button",name="Настройки",exact=True).click()
+        account_page.locator("#pref-account > summary").click()
         expect(account_page.locator("#account-slot")).to_contain_text("Локальный режим")
         assert not traffic, traffic
         account_page.locator('[data-account="connect"]').click()
@@ -1091,8 +1104,9 @@ def main():
         offline_page.route("https://telegram.org/js/telegram-web-app.js",lambda r:r.fulfill(body=""))
         offline_page.route(health_url,lambda r:r.fulfill(json={"service":"Race Control bot","status":"ready","scheduler":"running"},headers={"Access-Control-Allow-Origin":"*"}))
         offline_page.goto(base)
-        offline_page.get_by_role("tab",name="Настройки").click()
+        offline_page.get_by_role("button",name="Настройки",exact=True).click()
         expect(offline_page.locator("#offline-slot")).to_contain_text("Оболочка приложения сохранена",timeout=40000)
+        offline_page.locator("#pref-storage > summary").click()
         offline_page.locator("#offline-year").select_option("1950")
         offline_page.locator('[data-offline-action="save"]').click()
         expect(offline_page.locator("#offline-slot")).to_contain_text("Сезон сохранён на устройстве.")
@@ -1120,7 +1134,8 @@ def main():
         offline_page.locator('[data-intel-control="champYear"]').select_option("1950")
         expect(offline_page.locator('#intel-result .plot-data tbody tr')).to_have_count(7)
         offline.set_offline(False)
-        offline_page.get_by_role("tab",name="Настройки").click()
+        offline_page.get_by_role("button",name="Настройки",exact=True).click()
+        offline_page.locator("#pref-storage > summary").click()
         offline_page.locator("#offline-slot details summary").click()
         offline_page.locator('[data-offline-action="remove"][data-year="1950"]').click()
         expect(offline_page.locator("#offline-slot")).to_contain_text("Сезон удалён из офлайн-хранилища.")
@@ -1164,7 +1179,7 @@ def main():
         desk.locator('[data-intel-mode="champ"]').click()
         expect(desk.locator(".intel-chart")).to_be_visible()
         desk.screenshot(path="/tmp/f1-desktop-analytics.png",full_page=True,animations="disabled")
-        desk.get_by_role("tab",name="Настройки").click()
+        desk.get_by_role("button",name="Настройки",exact=True).click()
         desk.emulate_media(color_scheme="light")
         expect(desk.locator("html")).to_have_attribute("data-theme","light")
         desk.screenshot(path="/tmp/f1-desktop-light.png",animations="disabled")
@@ -1181,7 +1196,7 @@ def main():
                 expect(desk.locator("#calendar-items .race-card")).to_have_count(24)
                 expect(desk.locator("#calendar-items .race-card.is-past").first).to_have_css("background-color","rgb(245, 247, 250)")
                 desk.screenshot(path="/tmp/f1-tablet-calendar.png",animations="disabled")
-            desk.get_by_role("tab",name="Настройки").click()
+            desk.get_by_role("button",name="Настройки",exact=True).click()
         assert not desktop_errors,desktop_errors
         print("PASS: desktop sidebar, expanded dashboard, two-column race detail, tablet and phone breakpoints, keyboard navigation and system theme")
         desktop.close()
