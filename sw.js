@@ -1,12 +1,12 @@
-/* Race Control 6.3 offline application shell. No external API or authenticated requests cached. */
+/* Race Control 6.4 offline application shell. No external API or authenticated requests cached. */
 "use strict";
-const CACHE="racecontrol-shell-6.3",base=new URL(self.registration.scope);
+const CACHE="racecontrol-shell-6.4",base=new URL(self.registration.scope);
 const manifest=[
  "manifest.webmanifest","icons/rc-192.png","icons/rc-512.png","icons/rc-180.png",
- "index.html","design.css?v=6.3","tracks.js?v=9781a616daff","archive-tracks.js?v=9c7687fd309f","archive-data.js?v=f77486e72e97","paddock-data.js?v=5eb8b48972e3",
- "archive-core.js?v=6.3","analytics-data.js?v=d6edeb92bda5","analytics-core.js?v=6.3","locales.js?v=6.3",
- "locale-core.js?v=3e4e3d89de3d","profile-sync.js?v=3.6","replay-core.js?v=6.3","replay-ui.js?v=6.3",
- "intelligence-data.js?v=6c1dd8f209f7","intelligence-core.js?v=6.3","intelligence-ui.js?v=6.3","offline.js?v=6.3"
+ "index.html","design.css?v=6.4","tracks.js?v=9781a616daff","archive-tracks.js?v=9c7687fd309f","archive-data.js?v=f77486e72e97","paddock-data.js?v=5eb8b48972e3",
+ "archive-core.js?v=6.4","analytics-data.js?v=d6edeb92bda5","analytics-core.js?v=6.4","locales.js?v=6.4",
+ "locale-core.js?v=3e4e3d89de3d","profile-sync.js?v=3.6","replay-core.js?v=6.4","replay-ui.js?v=6.4",
+ "intelligence-data.js?v=6c1dd8f209f7","intelligence-core.js?v=6.4","intelligence-ui.js?v=6.4","offline.js?v=6.4"
 ];
 // Reject partial or mismatched deferred datasets before activating the new shell.
 const integrity=new Map([
@@ -14,24 +14,24 @@ const integrity=new Map([
  [new URL("icons/rc-192.png",base).href,"sha256-2MgpxrTF9NoHsznrSzVE0cfyFtH2MXd0Fa6cyFkd5j4="],
  [new URL("icons/rc-512.png",base).href,"sha256-G9R/0vbc07pi6STcdzmkZi25+sQbP4PMyEsI964GheM="],
  [new URL("icons/rc-180.png",base).href,"sha256-MSQq6jcfUei6r4ZVGSb5DpJxH4n+l2v5wsQyO9NozXI="],
- [new URL("index.html",base).href,"sha256-RoTgulx6DvnSbgUs/TGC5V+7GadmqiBNBBzhy5ZMeZ4="],
- [new URL("design.css?v=6.3",base).href,"sha256-XjHCDhDg5nMOaPJ/wkhy3U571F1mafwF1O7TXfkxDt0="],
+ [new URL("index.html",base).href,"sha256-xOEMMuAuME9OtnNW70yYp5ctAYJWGvetyymlVdRdDT0="],
+ [new URL("design.css?v=6.4",base).href,"sha256-XjHCDhDg5nMOaPJ/wkhy3U571F1mafwF1O7TXfkxDt0="],
  [new URL("tracks.js?v=9781a616daff",base).href,"sha256-l4GmFtr/u44AYAim2xSwRNROMJcQy4LzF9Fkt8JrIdY="],
  [new URL("archive-tracks.js?v=9c7687fd309f",base).href,"sha256-nHaH/TCfTtto/od+is6vPBxTVcijfFJJ4t5HorZlAic="],
  [new URL("archive-data.js?v=f77486e72e97",base).href,"sha256-93SG5y6XABnDv7aGkz8CF15bSakFA7swXpYRSUfSofc="],
  [new URL("paddock-data.js?v=5eb8b48972e3",base).href,"sha256-Xri0iXLjYN8Aa7XzxSUC8Q/RgrGQQgAxfZCe11WznPM="],
- [new URL("archive-core.js?v=6.3",base).href,"sha256-s6LdWftnRB/Dl+e91Cpap5qdqWv8iMOBd5CfskuOLJs="],
+ [new URL("archive-core.js?v=6.4",base).href,"sha256-s6LdWftnRB/Dl+e91Cpap5qdqWv8iMOBd5CfskuOLJs="],
  [new URL("analytics-data.js?v=d6edeb92bda5",base).href,"sha256-1u3rkr2lrkmJQCrqb0Gmz1qKh5YUpyTI2vnz+FJh6/k="],
- [new URL("analytics-core.js?v=6.3",base).href,"sha256-mLq3m924AhRo6CLcptdn3ZvsiL8wSalhi1bkiVK7z4Y="],
- [new URL("locales.js?v=6.3",base).href,"sha256-lumdceKL4Xlt+uD7pjK/w0zbH1uUzSjPLpV28pc47e0="],
+ [new URL("analytics-core.js?v=6.4",base).href,"sha256-mLq3m924AhRo6CLcptdn3ZvsiL8wSalhi1bkiVK7z4Y="],
+ [new URL("locales.js?v=6.4",base).href,"sha256-lumdceKL4Xlt+uD7pjK/w0zbH1uUzSjPLpV28pc47e0="],
  [new URL("locale-core.js?v=3e4e3d89de3d",base).href,"sha256-Pk49id49n01ej05/w8yo2yVwUcJgrsgvUz6T05dCzRY="],
  [new URL("profile-sync.js?v=3.6",base).href,"sha256-29CxU1lbD8pGRFm9KQQy/vOn42pdYorFj6AQrSO/OWo="],
- [new URL("replay-core.js?v=6.3",base).href,"sha256-QTsUI1XUAYttAaGq7zxysfViXw6VS0zi3xBLojhoEpg="],
- [new URL("replay-ui.js?v=6.3",base).href,"sha256-BuQynRfIlfe2x8ex0Il0BB9QqbM2I2Qvz1OJUwf2ht4="],
+ [new URL("replay-core.js?v=6.4",base).href,"sha256-QTsUI1XUAYttAaGq7zxysfViXw6VS0zi3xBLojhoEpg="],
+ [new URL("replay-ui.js?v=6.4",base).href,"sha256-BuQynRfIlfe2x8ex0Il0BB9QqbM2I2Qvz1OJUwf2ht4="],
  [new URL("intelligence-data.js?v=6c1dd8f209f7",base).href,"sha256-bB3Y8gn3MQ/BzTi7MFgRfMIUt9jr4hN6gQ+slAuAv10="],
- [new URL("intelligence-core.js?v=6.3",base).href,"sha256-ru3PV8XB99EdswYTHbJnsUgQZF6ZpEN1R7xDuxMhhDs="],
- [new URL("intelligence-ui.js?v=6.3",base).href,"sha256-wgw7iTHFhUJB7IZrAdzYzQjmV6nmQamMEjmrsA73Zm8="],
- [new URL("offline.js?v=6.3",base).href,"sha256-hiDsptQbSvCasbgon9OpXLo0ZMIAQA6v/weBT6TjyH8="]
+ [new URL("intelligence-core.js?v=6.4",base).href,"sha256-ru3PV8XB99EdswYTHbJnsUgQZF6ZpEN1R7xDuxMhhDs="],
+ [new URL("intelligence-ui.js?v=6.4",base).href,"sha256-wgw7iTHFhUJB7IZrAdzYzQjmV6nmQamMEjmrsA73Zm8="],
+ [new URL("offline.js?v=6.4",base).href,"sha256-9XcojnAaKvAxi9vcgOBldP8ED9n2U2UpV/gQuPERVzA="]
 ]);
 const urls=new Set(manifest.map(p=>new URL(p,base).href)),index=new URL("index.html",base).href;
 // An incomplete deployment must never take control. Cache.addAll commits atomically.
