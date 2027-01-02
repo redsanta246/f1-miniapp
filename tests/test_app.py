@@ -443,7 +443,7 @@ def chrome_installability(pw,base):
     # Check the actual manifest and browser verdict independently of synthetic events.
     with pw.chromium.launch_persistent_context(user_data_dir="",channel="chromium",args=["--no-sandbox"]) as chrome:
         page=chrome.new_page()
-        page.route("https://**",lambda route:route.abort())
+        page.context.route(re.compile(r"^https://"),lambda route:route.abort())
         page.add_init_script("""window.prompts=0;addEventListener('beforeinstallprompt',()=>prompts++);
             const local=window.fetch.bind(window);
             window.fetch=(url,...args)=>new URL(url.url||url,location.href).origin===location.origin?local(url,...args):Promise.reject(new Error("offline fixture"))""")
@@ -484,10 +484,18 @@ def pwa_contract(browser,base):
         if mode=="standalone":
             p.add_init_script("""const media=window.matchMedia.bind(window);
                 window.matchMedia=q=>q.includes('display-mode: standalone')?{matches:true}:media(q)""")
-        p.route("https://**",lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
-        if mode=="telegram":
-            p.add_init_script("window.Telegram={WebApp:{platform:'ios',colorScheme:'dark',ready(){},expand(){},onEvent(){}}}")
-        p.goto(base+("#tgWebAppPlatform=ios" if mode=="sdk-missing" else ""))
+        # Match the exact SDK request even when a browser normalizes glob patterns.
+        def external(route):
+            if route.request.url.startswith(base):
+                return route.continue_()
+            if mode=="telegram" and route.request.url=="https://telegram.org/js/telegram-web-app.js":
+                return route.fulfill(content_type="application/javascript",body="""
+                    window.Telegram={WebApp:{platform:'ios',colorScheme:'dark',ready(){},expand(){},onEvent(){}}};
+                """)
+            return route.abort()
+        p.context.route(re.compile(r"^https://"),external)
+        p.goto(base+("#tgWebAppPlatform=ios" if mode in ("telegram","sdk-missing") else ""))
+        print("Install fixture",mode,p.evaluate("[window.Telegram?.WebApp?.platform,location.hash,matchMedia('(display-mode: standalone)').matches]"))
         l=p.locator
         l("#tab-about").click()
         if mode=="browser":
@@ -520,7 +528,7 @@ def pwa_contract(browser,base):
             expect(l("#web-install p")).to_contain_text("Share")
             p.screenshot(path="/tmp/f1-web-ios.png")
         else:
-            assert p.evaluate("offer()") is True
+            assert p.evaluate("offer()") is True,mode
             expect(l("#web-install")).to_be_hidden()
             expect(l("#language-select")).to_be_visible()
             expect(l("#haptic-select")).to_be_visible(visible=mode=="telegram")
