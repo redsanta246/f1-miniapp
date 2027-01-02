@@ -650,3 +650,8 @@ body.finder-active{overflow:hidden}
 #install-rc{min-height:48px;width:100%;margin:0 0 10px;display:flex;align-items:center;justify-content:center;gap:10px}
 #install-rc::before{content:"";width:28px;height:28px;border-radius:7px;background:url(icons/rc-192.png) center/cover;flex:none}
 #web-install p{padding:0 14px 14px;margin:0;line-height:1.55}
+
+#connection-status:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding:3px 10px 6px;font-size:13px;font-weight:600}
+#connection-status [hidden]{display:none}
+#network-state::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;background:#e89825;border-radius:50%}
+#apply-shell{margin:0;min-height:44px;padding:4px 12px;font-size:13px}

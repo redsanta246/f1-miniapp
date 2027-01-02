@@ -1,11 +1,11 @@
 /* Offline manager: static shell and explicitly saved archive seasons. */
 (function(root){
 "use strict";
-const CACHE="racecontrol-shell-6.0";let selected=null,busy=false,message="",shell=false,unsupported=false,slot=null,years=[],archive=null,attempt=0;
+const CACHE="racecontrol-shell-6.1";let selected=null,busy=false,message="",shell=false,unsupported=false,slot=null,years=[],archive=null,attempt=0;
 const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function shellReady(){
  try{if(!("caches" in root)||!("serviceWorker" in navigator)){unsupported=true;return false}
- const cache=await caches.open(CACHE);return Boolean(navigator.serviceWorker.controller&&await cache.match(new URL("index.html",location.href).href))}
+ return Boolean(navigator.serviceWorker.controller&&await caches.match(new URL("index.html",location.href).href,{cacheName:CACHE}))}
  catch{return false}
 }
 async function paint(){
@@ -21,7 +21,26 @@ async function paint(){
 function render(el,A,available){slot=el;archive=A;years=available.slice();if(!years.includes(selected))selected=years[0];if(!el)return;paint()}
 async function start(){
  if(!("serviceWorker" in navigator)||!window.isSecureContext){unsupported=true;paint();return}
- try{await navigator.serviceWorker.register("./sw.js");navigator.serviceWorker.addEventListener("controllerchange",()=>paint());navigator.serviceWorker.ready.then(()=>paint()).catch(()=>{});await paint()}catch(_){unsupported=true;paint()}
+ const sw=navigator.serviceWorker;
+ const ask=()=>sw.controller?.postMessage("rc-shell-version");
+ sw.addEventListener("message",e=>{
+   if(e.source===sw.controller&&/^racecontrol-shell-\d+(?:\.\d+)+$/.test(e.data?.shell)&&e.data.shell!==CACHE)
+     window.dispatchEvent(new Event("rc-update-ready"));
+ });
+ sw.addEventListener("controllerchange",()=>{ask();paint()});
+ try{
+   const registration=await sw.register("./sw.js",{updateViaCache:"none"});
+   let last=Date.now();
+   function check(force){
+     if(!navigator.onLine||document.hidden||registration.installing)return;
+     if(!force&&Date.now()-last<300000)return;
+     last=Date.now();registration.update().catch(()=>{});
+   }
+   window.addEventListener("online",()=>check(true));
+   document.addEventListener("visibilitychange",()=>check(false));
+   sw.ready.then(()=>{ask();paint()}).catch(()=>{});
+   await paint();
+ }catch(_){unsupported=true;paint()}
 }
 document.addEventListener("change",e=>{if(e.target.id==="offline-year"){selected=Number(e.target.value);message="";paint()}});
 document.addEventListener("click",async e=>{
