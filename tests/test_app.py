@@ -121,7 +121,7 @@ def finder_contract(browser,base):
     canvas=l(".atlas-viewer canvas")
     expect(canvas).to_have_attribute("tabindex","0")
     l(".atlas-viewer [data-track3d-pause]").click()
-    canvas.press("+")
+    for _ in range(5):canvas.press("+")
     expect(l(".atlas-viewer [data-track3d-orbit]")).to_have_attribute("aria-pressed","false")
     p.wait_for_timeout(450)
     canvas.evaluate("c=>window.beforePan=c.toDataURL()")
