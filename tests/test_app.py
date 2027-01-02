@@ -438,12 +438,115 @@ def launch_contract(browser,base):
     ctx.close()
     print("PASS: deferred archive, integrity rejection, retry, reuse, direct circuit and analytics")
 
+def chrome_installability(pw,base):
+    # Full Chromium is installed by the existing CI workflow alongside headless shell.
+    # Check the actual manifest and browser verdict independently of synthetic events.
+    with pw.chromium.launch_persistent_context(user_data_dir="",channel="chromium",args=["--no-sandbox"]) as chrome:
+        page=chrome.new_page()
+        page.context.route(re.compile(r"^https://"),lambda route:route.abort())
+        page.add_init_script("""window.prompts=0;addEventListener('beforeinstallprompt',()=>prompts++);
+            const local=window.fetch.bind(window);
+            window.fetch=(url,...args)=>new URL(url.url||url,location.href).origin===location.origin?local(url,...args):Promise.reject(new Error("offline fixture"))""")
+        c=page.context.new_cdp_session(page)
+        c.send("Page.enable")
+        page.goto(base)
+        page.wait_for_function("!!navigator.serviceWorker.controller",timeout=15000)
+        manifest=c.send("Page.getAppManifest")
+        assert not manifest["errors"] and manifest["url"]==base+"manifest.webmanifest",manifest
+        errors=c.send("Page.getInstallabilityErrors")["installabilityErrors"]
+        assert not errors,errors
+        page.locator("#tab-about").click()
+        page.wait_for_timeout(1800)
+        offered=page.evaluate("window.prompts")
+        if offered:
+            expect(page.locator("#install-rc")).to_be_visible()
+        print("PASS: full Chromium installability, native prompt events:",offered)
+
+
+def pwa_contract(browser,base):
+    """Local install lifecycle fixtures. Never open an OS prompt or contact a bot."""
+    ios="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1"
+    for mode,width in [("browser",320),("ios",390),("telegram",430),("standalone",1440),("sdk-missing",360)]:
+        opts={"user_agent":ios} if mode in ("ios","telegram","sdk-missing") else {}
+        p=browser.new_page(viewport={"width":width,"height":800},**opts)
+        p.set_default_timeout(12000)
+        errors=[]
+        p.on("pageerror",lambda e:errors.append(str(e)))
+        p.add_init_script("""const local=window.fetch.bind(window);
+          window.fetch=(url,...args)=>new URL(url.url||url,location.href).origin===location.origin?local(url,...args):Promise.reject(new Error('offline fixture'));
+          window.calls=0;
+          window.offer=()=>{
+            const offer=new Event('beforeinstallprompt',{cancelable:true});
+            offer.prompt=()=>{calls++};
+            offer.userChoice=Promise.resolve({outcome:'dismissed'});
+            return dispatchEvent(offer);
+          };""")
+        if mode=="standalone":
+            p.add_init_script("""const media=window.matchMedia.bind(window);
+                window.matchMedia=q=>q.includes('display-mode: standalone')?{matches:true}:media(q)""")
+        # Match the exact SDK request even when a browser normalizes glob patterns.
+        def external(route):
+            if route.request.url.startswith(base):
+                return route.continue_()
+            if mode=="telegram" and route.request.url=="https://telegram.org/js/telegram-web-app.js":
+                return route.fulfill(content_type="application/javascript",body="""
+                    window.Telegram={WebApp:{platform:'ios',colorScheme:'dark',ready(){},expand(){},onEvent(){}}};
+                """)
+            return route.abort()
+        p.context.route(re.compile(r"^https://"),external)
+        p.goto(base+("#tgWebAppPlatform=ios" if mode in ("telegram","sdk-missing") else ""))
+        print("Install fixture",mode,p.evaluate("[window.Telegram?.WebApp?.platform,location.hash,matchMedia('(display-mode: standalone)').matches]"))
+        l=p.locator
+        l("#tab-about").click()
+        if mode=="browser":
+            p.wait_for_function("!!navigator.serviceWorker.controller")
+            manifest=p.evaluate("async()=> (await fetch(document.querySelector('link[rel=manifest]').href)).json()")
+            assert manifest["scope"]==manifest["start_url"]==manifest["id"]=="./"
+            assert manifest["display"]=="standalone" and manifest["name"]=="Race Control"
+            assert {"192x192","512x512"}=={i["sizes"] for i in manifest["icons"]}
+            assert p.evaluate("offer()") is False
+            l("#language-select").select_option("uk")
+            expect(l("#install-rc")).to_have_text("Установити Race Control")
+            p.screenshot(path="/tmp/f1-web-install.png")
+            l("#install-rc").press("Enter")
+            expect(l("#web-install")).to_be_hidden()
+            assert p.evaluate("calls")==1
+            p.evaluate("offer();dispatchEvent(new Event('appinstalled'))")
+            expect(l("#web-install")).to_be_hidden()
+            p.context.set_offline(True)
+            p.reload(wait_until="domcontentloaded")
+            expect(l("#tab-next")).to_be_visible()
+            assert p.evaluate("""async()=>{const m=await(await fetch('manifest.webmanifest')).json();
+              for(const i of [...m.icons,{src:document.querySelector('link[rel=apple-touch-icon]').href,sizes:'180x180'}]){
+                const b=await createImageBitmap(await(await fetch(i.src)).blob());
+                if(b.width+'x'+b.height!==i.sizes)return false;
+              }return true;}""")
+        elif mode=="ios":
+            l("#language-select").select_option("en")
+            l("#theme-select").select_option("light")
+            l("#web-install summary").click()
+            expect(l("#web-install p")).to_contain_text("Share")
+            p.screenshot(path="/tmp/f1-web-ios.png")
+        else:
+            assert p.evaluate("offer()") is True,mode
+            expect(l("#web-install")).to_be_hidden()
+            expect(l("#language-select")).to_be_visible()
+            expect(l("#haptic-select")).to_be_visible(visible=mode=="telegram")
+            assert p.evaluate("!!window.Telegram?.WebApp")== (mode=="telegram"),mode
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors,errors
+        p.context.close()
+    print("PASS: web manifest, cached icons, install event, iOS, standalone, embedded and missing SDK")
+
 def main():
     os.chdir(ROOT)
     server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler);threading.Thread(target=server.serve_forever,daemon=True).start()
     base=f"http://127.0.0.1:{server.server_port}/"
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None,args=["--no-sandbox"])
+        if os.environ.get("GITHUB_ACTIONS")=="true":
+            chrome_installability(pw,base)
+        pwa_contract(browser,base)
         launch_contract(browser,base)
         event_contract(browser,base)
         finder_contract(browser,base)

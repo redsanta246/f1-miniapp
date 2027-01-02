@@ -644,3 +644,9 @@ body.finder-active{overflow:hidden}
 @media(max-height:510px){.track-dialog .relief-strip,.track-dialog .circuit-map-caption{display:none}}
 .circuit-map-wrap[data-mode] .circuit-map-caption{color:#b6c6d6;background:#10121b;padding:9px 12px;margin:0}
 .circuit-map-wrap[data-mode] .circuit-controls .circuit-toggle-btn[aria-pressed=true]{background:#bd1232;color:#fff;border-color:#dc3855}
+
+#web-install{grid-column:1/-1}
+#web-install[hidden],#preferences .settings-item[hidden]{display:none}
+#install-rc{min-height:48px;width:100%;margin:0 0 10px;display:flex;align-items:center;justify-content:center;gap:10px}
+#install-rc::before{content:"";width:28px;height:28px;border-radius:7px;background:url(icons/rc-192.png) center/cover;flex:none}
+#web-install p{padding:0 14px 14px;margin:0;line-height:1.55}
