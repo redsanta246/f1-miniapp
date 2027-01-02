@@ -486,8 +486,7 @@ def pwa_contract(browser,base):
                 window.matchMedia=q=>q.includes('display-mode: standalone')?{matches:true}:media(q)""")
         p.route("https://**",lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
         if mode=="telegram":
-            p.route("https://telegram.org/**",lambda r:r.fulfill(content_type="application/javascript",
-                body="window.Telegram={WebApp:{platform:'ios',colorScheme:'dark',ready(){},expand(){},onEvent(){}}}"))
+            p.add_init_script("window.Telegram={WebApp:{platform:'ios',colorScheme:'dark',ready(){},expand(){},onEvent(){}}}")
         p.goto(base+("#tgWebAppPlatform=ios" if mode=="sdk-missing" else ""))
         l=p.locator
         l("#tab-about").click()
@@ -523,7 +522,9 @@ def pwa_contract(browser,base):
         else:
             assert p.evaluate("offer()") is True
             expect(l("#web-install")).to_be_hidden()
-            assert l("#haptic-select").is_visible()==(mode=="telegram")
+            expect(l("#language-select")).to_be_visible()
+            expect(l("#haptic-select")).to_be_visible(visible=mode=="telegram")
+            assert p.evaluate("!!window.Telegram?.WebApp")== (mode=="telegram"),mode
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors,errors
         p.context.close()
