@@ -538,6 +538,100 @@ def pwa_contract(browser,base):
         p.context.close()
     print("PASS: web manifest, cached icons, install event, iOS, standalone, embedded and missing SDK")
 
+def continuity_contract(browser):
+    """Two local shell revisions, one corrupt rollout, then a good update."""
+    import base64, hashlib, subprocess, sys
+    subprocess.run([sys.executable,"tools/seal_shell.py","--check"],check=True)
+    phase="old"
+    worker=(ROOT/"sw.js").read_text()
+    current=(ROOT/"offline.js").read_bytes()
+    version=re.search(rb'racecontrol-shell-[0-9.]+',current).group()
+    initial=current.replace(version,b"racecontrol-shell-0.1")
+    def digest(data):
+        return base64.b64encode(hashlib.sha256(data).digest()).decode()
+    class UpdateHandler(SimpleHTTPRequestHandler):
+        def log_message(self,*args):pass
+        def do_GET(self):
+            path=urlparse(self.path).path
+            if path=="/sw.js":
+                source=worker
+                if phase=="old":
+                    source=source.replace(version.decode(),"racecontrol-shell-0.1").replace(digest(current),digest(initial))
+                if phase=="broken":source+="\n// incomplete rollout"
+                data=source.encode()
+            elif path=="/offline.js" and phase!="current":
+                data=initial if phase=="old" else b"throw Error('corrupt shell')"
+            else:return super().do_GET()
+            self.send_response(200)
+            self.send_header("Content-Type","application/javascript")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Content-Length",str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+    server=ThreadingHTTPServer(("127.0.0.1",0),UpdateHandler)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    p=browser.new_page(viewport={"width":320,"height":800},color_scheme="dark")
+    p.set_default_timeout(15000)
+    errors=[]
+    p.on("pageerror",lambda e:errors.append(str(e)))
+    p.context.route(re.compile("^https://"),lambda route:route.abort())
+    p.add_init_script("""const local=window.fetch.bind(window);
+        window.fetch=(url,...args)=>new URL(url.url||url,location.href).origin===location.origin?local(url,...args):Promise.reject(Error('fixture'));
+        window.activations=0;navigator.serviceWorker.addEventListener('controllerchange',()=>activations++);""")
+    try:
+        p.goto(f"http://127.0.0.1:{server.server_port}/")
+        p.wait_for_function("navigator.serviceWorker.controller?.state==='activated'")
+        l=p.locator
+        l("#tab-about").click()
+        l("#language-select").select_option("uk")
+        l("#tab-calendar").click()
+        l("#calendar-year").select_option("1950")
+        l("#calendar-search").fill("Mon")
+        l('[data-cal-filter="past"]').click()
+        p.evaluate("window.kept=true")
+        def update():
+            return p.evaluate("""async()=>{
+              const reg=await navigator.serviceWorker.ready;
+              const result=new Promise(resolve=>reg.addEventListener('updatefound',()=>{
+                const next=reg.installing;
+                next.addEventListener('statechange',()=>{
+                  if(['redundant','activated'].includes(next.state))resolve(next.state);
+                });
+              },{once:true}));
+              await reg.update();
+              return result;
+            }""")
+        phase="broken"
+        assert update()=="redundant"
+        expect(l("#apply-shell")).to_be_hidden()
+        assert p.evaluate("window.kept")
+        phase="current"
+        assert update()=="activated"
+        expect(l("#apply-shell")).to_be_visible()
+        assert p.evaluate("window.kept")
+        p.context.set_offline(True)
+        expect(l("#network-state")).to_be_visible()
+        assert p.evaluate("document.documentElement.scrollWidth===innerWidth")
+        p.screenshot(path="/tmp/f1-61-update.png")
+        for attempt in range(2):
+            expect(l("#calendar-year")).to_have_value("1950")
+            expect(l("#calendar-search")).to_have_value("Mon")
+            expect(l('[data-cal-filter="past"]')).to_have_attribute("aria-pressed","true")
+            if attempt==0:
+                with p.expect_navigation(wait_until="domcontentloaded"):
+                    l("#apply-shell").click()
+        expect(l("#apply-shell")).to_be_hidden()
+        expect(l(".nav-btn")).to_have_count(4)
+        p.context.set_offline(False)
+        expect(l("#network-state")).to_be_hidden()
+        expect(l("#calendar-search")).to_have_value("Mon")
+        assert not errors,errors
+        print("PASS: rejected partial shell, live tab, explicit offline activation, calendar restoration and reconnect")
+    finally:
+        p.context.close()
+        server.shutdown()
+        server.server_close()
+
 def main():
     os.chdir(ROOT)
     server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler);threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -547,6 +641,7 @@ def main():
         if os.environ.get("GITHUB_ACTIONS")=="true":
             chrome_installability(pw,base)
         pwa_contract(browser,base)
+        continuity_contract(browser)
         launch_contract(browser,base)
         event_contract(browser,base)
         finder_contract(browser,base)
