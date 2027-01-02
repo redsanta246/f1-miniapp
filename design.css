@@ -658,3 +658,4 @@ body.finder-active{overflow:hidden}
 
 .circuit-3d-canvas:focus-visible{outline:3px solid #8adfff;outline-offset:-4px}
 .circuit-map-caption span{display:block;color:inherit;font-weight:600}
+#panel-paddock :is(.person-card,.atlas-circuit):focus{outline:2px solid var(--control-focus);outline-offset:1px}
